@@ -1,2 +1,58 @@
-import {Icon,categoryIcon} from './icons.js';
-export const BusinessCard={components:{Icon},props:['business','favorite'],emits:['open','favorite'],methods:{categoryIcon},template:`<article class="business"><div class="card-top"><span class="category-icon">{{categoryIcon(business.categories[0])}}</span><span class="muted small">{{business.categories[0]}}</span><button class="icon-button heart" :class="{selected:favorite}" :aria-pressed="favorite" :aria-label="favorite?'Remover dos favoritos':'Adicionar aos favoritos'" @click="$emit('favorite',business.id)"><Icon name="heart"/></button></div><h3><button class="name" @click="$emit('open',business)">{{business.name}}</button></h3><p class="address"><Icon name="pin"/>{{business.address||business.city+', '+business.uf}}</p><div class="card-bottom"><span class="status" :class="{verified:business.verified}">{{business.verified?'Verificado':'A confirmar'}}</span><button class="text-button" @click="$emit('open',business)">Ver detalhes <Icon name="arrow"/></button></div></article>`};
+import { Icon } from './icons.js';
+import { categoryIcon } from '../data/navigation.js';
+import { safeUrl, phoneDigits } from '../data/model.js';
+export const BusinessCard = {
+  components: { Icon },
+  props: ['business', 'favorite', 'detail', 'mode'],
+  emits: ['favorite', 'share'],
+  methods: { categoryIcon, safeUrl, phoneDigits, encodeURIComponent },
+  computed: {
+    example() {
+      return this.business.demo || this.business.id.startsWith('demo-');
+    },
+    publicProfile() {
+      return !this.example && this.mode === 'production' && this.business.verified && this.business.published;
+    },
+    mapLink() {
+      const r = this.business;
+      return (
+        'https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent([r.name, r.address, r.city, r.uf, 'Brasil'].join(', '))
+      );
+    },
+  },
+  template: `
+<article :class="{detail}">
+ <div class="row">
+  <span class="badge" :data-icon="categoryIcon(business.categories[0])"><Icon :name="categoryIcon(business.categories[0])"/></span>
+  <div><small>{{business.categories.join(' · ')}}</small>
+   <h1 v-if="detail">{{business.name}}</h1>
+   <h3 v-else><a :href="'#/comercios/'+encodeURIComponent(business.id)">{{business.name}}</a></h3>
+  </div>
+  <button class="heart" :aria-pressed="favorite" :aria-label="'Favorito: '+business.name" @click="$emit('favorite',business.id)"><Icon name="heart"/></button>
+ </div>
+ <p>{{detail?business.description:[...business.products,...business.services].join(' · ')||business.address||business.city}}</p>
+ <div class="row meta"><Icon name="pin"/>{{business.city}}, {{business.uf}} <small>{{example?'Exemplo fictício':business.verified?'Verificado':'A confirmar'}}</small></div>
+ <template v-if="detail">
+  <h2>Produtos e serviços</h2><p>{{[...business.products,...business.services].join(' · ')||'Ainda não cadastrados.'}}</p>
+  <h2>Localização</h2><p>{{business.address||'Endereço não informado.'}}</p>
+  <h2>Horários</h2><p>Horários não informados.</p>
+  <h2>Contato</h2>
+  <p v-if="example">Contatos indisponíveis na demonstração.</p>
+  <template v-else>
+   <p>{{business.phone||'Telefone não informado.'}} · {{business.whatsapp?'WhatsApp: '+business.whatsapp:'WhatsApp não confirmado.'}}</p>
+   <div v-if="publicProfile" class="wrap">
+    <a v-if="business.address" :href="mapLink" rel="noreferrer" target="_blank">Ver no mapa</a>
+    <a v-if="phoneDigits(business.phone)" :href="'tel:+'+phoneDigits(business.phone)">Ligar</a>
+    <a v-if="phoneDigits(business.whatsapp)" :href="'https://wa.me/'+phoneDigits(business.whatsapp)">WhatsApp</a>
+    <a v-if="safeUrl(business.website)" :href="safeUrl(business.website)" rel="noreferrer" target="_blank">Site</a>
+   </div>
+   <section v-if="mode==='development'"><h2>Origem · uso interno</h2>
+    <p>{{business.source||'Origem não informada.'}} {{business.notes}}</p>
+    <a v-if="safeUrl(business.reference)" :href="safeUrl(business.reference)" rel="noreferrer" target="_blank">Consultar fonte original</a>
+   </section>
+   <button class="primary" @click="$emit('share',business)"><Icon name="share"/>{{publicProfile?'Compartilhar no WhatsApp':'Copiar link local'}}</button>
+  </template>
+ </template>
+</article>`,
+};

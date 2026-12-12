@@ -1,80 +1,55 @@
-# Tudo Seberi v0.1.1 — Guia comercial
+# Tudo Seberi v0.2.0
 
-Primeiro incremento funcional do projeto. **Prévia privada**: os 72 registros em 22 categorias vieram do levantamento anterior; nenhum está verificado ou autorizado para publicação. Não representam 72 empresas distintas confirmadas. O HTML de prévia e a pasta `private/` não devem ser publicados nem enviados a repositórios públicos.
+**Sua cidade em um só lugar.** Guia comunitário de Seberi/RS. A [demonstração no GitHub Pages](https://danielrosajr.github.io/tudo-seberi/) é não comercial e apresenta **100 estabelecimentos fictícios em 20 categorias**. Nenhum exemplo é uma recomendação, contato ou endereço real.
 
-## Abrir imediatamente
+## Executar
 
-O pacote original v0.1 contém `Tudo_Seberi_PREVIA_LOCAL.html` para abrir no navegador. Esse arquivo não acompanha o pacote público. É uma cópia autocontida, com Vue e o CSV incorporados; não precisa de internet. O navegador pode restringir armazenamento e área de transferência em páginas `file://`; para desenvolvimento e favoritos persistentes, use o servidor local.
-
-## Desenvolver no Ubuntu
-
-Requer Node.js 18+ (preferencialmente LTS em suporte). Não há dependências a instalar: Vue 3.5.13 está incluído em `vendor/` com licença MIT.
+Use Node.js 18+ (CI com Node 24). Não há instalação de pacotes. Vue 3.5.13 e sua licença MIT estão em `vendor/`.
 
 ```bash
-cd tudo-seberi
-npm run dev
+npm test
+npm run build
+npm run preview
 ```
 
-Abra http://localhost:5173 no navegador. O servidor escuta apenas em 127.0.0.1. `Ctrl+C` encerra. Se a porta estiver ocupada: `PORT=5174 npm run dev`.
+Abra http://localhost:5173 e encerre com Ctrl+C. Para mudar a porta use `PORT=5174 npm run preview`. O servidor escuta apenas em 127.0.0.1. Rode o build novamente após editar arquivos da demonstração.
 
-Para rodar testes: `npm test`. Para recriar o HTML local após alterações: `node make-local-preview.mjs`.
+## Modos de dados
 
-## O que funciona
+| Modo | Como executar | Fonte |
+| --- | --- | --- |
+| demo | Padrão do config.js. Execute build e preview | Apenas public-data/demo/estabelecimentos_demo.csv |
+| development | npm run dev | O servidor substitui o modo localmente. Com o provedor CSV, usa private/estabelecimentos_preliminares.csv ou o CSV aprovado quando o privado está ausente |
+| production | Em cópia local, mude mode em config.js para production, execute build e preview | public-data/estabelecimentos_aprovados.csv revisado, com JSON derivado no build. Apenas publicados e verificados. Uma base vazia continua vazia |
 
-- Página inicial responsiva, tema claro/escuro, categorias obtidas dos dados, filtros por cidade, categoria, verificação.
-- Pesquisa por nome, categoria, palavras-chave, produtos e serviços preenchidos, ignorando acentos e com tolerância simples a um caractere. Sinônimos de categorias não afirmam a disponibilidade de produtos específicos.
-- Perfis por ID em `#/comercios/ID`, campos não preenchidos exibidos como desconhecidos; links para origem no modo privado. Não presumimos WhatsApp a partir do telefone nem horários de funcionamento.
-- Favoritos locais; não há sincronização entre dispositivos. Carregamento incremental de cards e mensagens de erro/estado vazio.
-- Importação local de CSV/JSON, sem upload ao servidor; temporária, desaparece ao recarregar. Botão de restaurar base original. Não há conversão automática de CSV bruto da Receita: será necessário um adaptador para o formato cadastral e uma etapa de revisão.
-- Na prévia, cópia de link local. Na versão pública, compartilhamento via WhatsApp e links de mapa/telefone/site quando informados e válidos. Links locais não funcionam em outros dispositivos.
+Deixe `mode: 'demo'` na main. O build recusa development. A importação de CSV e JSON fica em development, aceita até 20 MB e substitui os dados apenas na sessão, sem upload. Use “Restaurar base padrão” ou recarregue. O tema e os favoritos ficam no navegador, separados por modo. Importações têm sua própria identificação. As chaves da v0.1.1 não são migradas automaticamente.
 
-## Arquitetura e troca de base
+O levantamento preliminar de 72 registros não foi autorizado para publicação. Nunca envie a pasta `private/`, relatórios ou `Tudo_Seberi_PREVIA_LOCAL.html` ao repositório ou à hospedagem. Com o CSV privado presente, `node make-local-preview.mjs` gera esse HTML autocontido para uso local. Em file:// o navegador pode limitar armazenamento e cópia de links.
+
+## Usar o guia
+
+- Explore categorias e abra perfis em `#/comercios/ID`. Em “Buscar”, combine cidade, categoria, busca instantânea, ordem A–Z e verificação (fora da demo). Carregue mais resultados em lotes de 12. O botão de retorno conserva a pesquisa na sessão.
+- Experimente “pamonha”, “picadão”, “internet rural”, “conserto de celular”, “eletricista”, “gás de cozinha” e “frete”. A pesquisa considera nomes, categorias, palavras-chave, produtos, serviços, sinônimos, acentos e erros simples. Confira o perfil antes de presumir a oferta de um produto.
+- Categorias populares usam a quantidade de registros da cidade com desempate pela ordem da fonte. Os destaques ilustram categorias diferentes, sem métricas de audiência, avaliações ou patrocínio.
+- Salve pelo coração. Nos perfis reais em produção, o compartilhamento abre o WhatsApp e contatos dependem dos campos disponíveis. Na demo, ligações, links externos, mapas e compartilhamento estão desativados.
+- Publicar e Perfil sinalizam desenvolvimento. Ainda não há autenticação, cadastro, aprovação administrativa, CRM, módulos de empregos e classificados, pagamentos ou PWA.
+
+## Arquitetura e dados
+
+Vue 3 com módulos JavaScript, CSS próprio e rotas hash. `src/main.js` coordena estado, páginas e navegação. `src/components/` contém navegação, pesquisa, ícones, cards e detalhes. Em `src/data/`, model valida e normaliza, repository adapta as fontes, modes separa os modos, navigation define atalhos e search filtra os registros. Veja também AGENTS.md.
+
+Use CSV UTF-8 com cabeçalho ou JSON em lista de objetos. Campos canônicos de entrada:
 
 ```
-src/data/model.js       Parser CSV e normalização
-src/data/repository.js  Adaptadores CSV, JSON e Supabase REST
-src/data/search.js      Pesquisa e filtros
-src/data/types.d.ts     Contrato de dados para futura migração TS
-src/components/         Ícones e card reutilizável
-src/main.js             Estado, navegação e interface Vue
-config.js               Configuração de fonte e cidade
-private/                CSV bruto e relatório, uso local
-public-data/            CSV revisado para distribuição pública
-supabase/               SQL inicial, ainda não aplicado
-server.mjs              Servidor local, acesso restrito por lista
-build.mjs               Gera dist/ sem incluir base preliminar
+id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao
 ```
 
-Modelo de entrada: `id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao`. Obrigatórios: id único, nome, município, UF. CSV em UTF-8 com vírgulas e aspas conforme necessário. Separe categorias, palavras-chave, produtos e serviços múltiplos com `|`. JSON usa as mesmas chaves em uma lista de objetos. Valores de `publicar`: true/false; `verificacao`: pendente/verificado. Não preencha campos por suposição.
+Exija ID único e estável, nome, município e UF. Separe categorias, produtos, serviços e palavras-chave com |. Em exemplos, acrescente a coluna demo com valor true, use prefixo demo-, publicar=false, verificacao=pendente e deixe contatos vazios. Não coloque exemplos no CSV aprovado. Não há conversão automática de dados cadastrais brutos.
 
-Para trocar a base da prévia de forma permanente, substitua `private/estabelecimentos_preliminares.csv` por um CSV compatível, mantendo backup do original. Para testar JSON, use o botão de importação. Para outra fonte permanente, ajuste `config.js` (`provider: 'csv' | 'json' | 'supabase'`). Em modo dev, o URL CSV é deliberadamente substituído pela rota de prévia privada; para testar outro CSV permanente, substitua o arquivo privado. A interface sempre recebe o mesmo modelo normalizado. `public-data` contém a base revisada para o build; o JSON público é derivado do CSV revisado.
+Em produção, só inclua estabelecimentos com autorização, licença e campos revisados. Remova dados pessoais, duplicidades e notas internas antes de versionar. Marque publicar=true e verificacao=verificado após aprovação. O build seleciona campos públicos e exclui exemplos por prefixo ou indicador. Revisão humana continua indispensável.
 
-### Supabase (preparado, não conectado)
+O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O SQL de supabase/001_businesses.sql foi preparado com RLS e ainda não foi aplicado ou testado em uma instância real. Nunca inclua senhas, service_role ou dados administrativos no cliente.
 
-Crie um projeto Supabase e revise/execute `supabase/001_businesses.sql` no SQL Editor de um projeto novo. Importe exclusivamente campos comerciais revisados para a tabela `businesses` por ferramenta administrativa. Não importar a base cadastral bruta para uma tabela pública. A política RLS permite leitura anônima só de aprovados e verificados; sem escrita por clientes. Configure `provider: 'supabase'`, `supabaseUrl` e `supabaseAnonKey` em `config.js`. Nunca inclua service_role ou senhas. O adaptador usa REST e paginação; não foi testado contra instância real. Não existe login administrativo nesta versão. `.env.example` documenta variáveis previstas para futura adoção de Vite; ainda não são lidas pelo servidor.
+## Publicação
 
-## Publicação (somente depois de revisar os dados)
-
-1. Confirme a autorização/licença de cada fonte e os contatos comerciais diretamente com os estabelecimentos. Remova dados pessoais, notas internas e duplicidades. Não publique dados extraídos de fontes com restrições de reutilização.
-2. Preencha `public-data/estabelecimentos_aprovados.csv` apenas com campos destinados ao público e marque `publicar=true` e `verificacao=verificado` após revisão. A base inicial pública está vazia de propósito.
-3. `npm run build` gera `dist/`. O build seleciona apenas campos públicos e registros aprovados e verificados; não copia `private/` nem o HTML local. O build não substitui a revisão humana de licença/privacidade.
-4. `npm run preview` abre a versão pública local. No Cloudflare Pages, configure `npm run build` como comando de build, `dist` como pasta de saída. Nunca sirva a raiz do projeto nem a prévia privada.
-5. Para GitHub, a lista `.gitignore` exclui `private/`, o HTML autocontido, `dist/` e configurações locais. Antes de publicar, confira manualmente os arquivos staged. Não publique o ZIP de desenvolvimento inteiro.
-
-## Decisões e limites
-
-A stack sugerida no projeto é Vue 3, TypeScript, Vite, Tailwind, Pinia, Vue Router, Supabase. Como o ambiente não teve acesso ao npm, usei Vue 3 já disponível localmente, JavaScript modular, CSS próprio, estado reativo Vue e navegação hash. Isso evita dependências externas e permite executar agora. O contrato TS facilita a migração, mas não há compilação TypeScript nesta entrega. Não há PWA, autenticação, moderação, CRUD de estabelecimentos, CRM, empregos, brique, destaques pagos, métricas ou metadados Open Graph específicos por perfil. São incrementos futuros, não funcionalidades prontas. O PDF descreve um MVP mais amplo; esta versão é um primeiro recorte do guia comercial, não o MVP final.
-
-Na v0.1 original, 6 testes Node passaram, incluindo parser, base original, pesquisa, validação e filtragem pública. Interface autocontida executada em Chromium por injeção de HTML local, testando pesquisa, favoritos, detalhes e layout; a navegação direta ao servidor local via Chromium foi bloqueada pelo ambiente, mas requisições HTTP de teste ao servidor funcionaram. Supabase e deploy não foram executados.
-
-Próxima etapa sugerida: cadastro/edição e aprovação dos estabelecimentos com Supabase Auth e RLS para papéis administrativos, importação de staging, validação dos contatos e consolidação dos cadastros. Depois, empregos, autônomos e brique.
-
-## GitHub Pages — demonstração não comercial
-
-O pacote para GitHub não contém os 72 registros preliminares. Para testar com eles no Ubuntu, copie o CSV original para `private/estabelecimentos_preliminares.csv` (crie a pasta), que já está no `.gitignore`. Sem ele, a prévia usa a base pública. A demonstração hospedada começa sem registros.
-
-Crie o repositório `tudo-seberi` sem arquivos iniciais, envie o conteúdo deste pacote à branch `main` e configure Settings > Pages > Source > GitHub Actions. Na aba Actions, execute o workflow se necessário. Apenas `dist/` será publicado. `npm test` e `npm run build` funcionam sem o CSV privado.
-
-Não hospede a operação comercial do projeto no GitHub Pages. Para o lançamento comercial, utilize outra hospedagem adequada. Consulte https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits.
-
-Veja [CHANGELOG.md](CHANGELOG.md).
+O workflow .github/workflows/pages.yml roda em pushes na main e por execução manual com GitHub Actions como fonte do Pages. Executa testes, gera dist/, exige o catálogo de demonstração e bloqueia arquivos privados conhecidos e links simbólicos antes do envio. Somente dist/ é publicado. Não sirva a raiz do repositório. A hospedagem comercial será definida posteriormente. Consulte os [limites do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) e o [histórico de versões](CHANGELOG.md).

@@ -7,5 +7,5 @@ export default {
   supabaseAnonKey: '',
   city: 'Seberi',
   uf: 'RS',
-  preview: false,
+  mode: 'demo',
 };

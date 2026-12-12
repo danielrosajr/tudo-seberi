@@ -13,12 +13,12 @@ createServer(async(req,res)=>{
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);return res.end();}
  if(!published && path==='/config.js'){
  res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store'});
- return res.end("import base from '/base-config.js'; export default {...base, preview:true, csvUrl:'/preview-data.csv'};");
+ return res.end("import base from '/base-config.js'; export default {...base, mode:'development', csvUrl:'/preview-data.csv'};");
  }
  let relative=path==='/'?'index.html':path.slice(1);
  if(!published && path==='/base-config.js')relative='config.js';
  else if(!published && path==='/preview-data.csv'){relative='private/estabelecimentos_preliminares.csv';try{await stat(resolve(dir,relative));}catch(e){if(e.code!=='ENOENT')throw e;relative='public-data/estabelecimentos_aprovados.csv';}}
- else if(!/^(index\.html|config\.js|styles\.css|logo\.svg|favicon\.svg|src\/[a-zA-Z0-9_./-]+\.js|vendor\/vue\.global\.js|public-data\/[a-zA-Z0-9_-]+\.(csv|json))$/.test(relative)){res.writeHead(404);return res.end('Não encontrado');}
+ else if(!/^(index\.html|config\.js|styles\.css|logo\.svg|cidade\.svg|favicon\.svg|src\/[a-zA-Z0-9_./-]+\.js|vendor\/vue\.global\.js|public-data\/(demo\/)?[a-zA-Z0-9_-]+\.(csv|json))$/.test(relative)){res.writeHead(404);return res.end('Não encontrado');}
  const file=resolve(dir,relative);
  if(!file.startsWith(dir+sep)||!(await stat(file)).isFile())throw Error('not found');
  res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0] - 2026-12-11
+
+### Adicionado
+- AGENTS.md com diretrizes permanentes, catálogo fictício de 100 estabelecimentos em 20 categorias e modos demo, development e production.
+- Navegação inferior com cinco destinos, sugestões de busca, ordenação alfabética e componentes reutilizáveis.
+- Testes de catálogo, importação, pesquisa, armazenamento e builds isolados.
+
+### Alterado
+- Nova identidade visual, ilustração local, temas, página inicial, seções dinâmicas, cards e perfis.
+- Filtros em diálogo nativo, retorno à busca e melhorias de acessibilidade e uso em celulares.
+
+### Segurança
+- Favoritos e tema separados por modo. Somente dados fictícios na demonstração, sem contatos externos.
+- Build por lista de arquivos, exclusão de exemplos em produção e verificação da demonstração antes do deploy no Pages.
+
 ## [0.1.1] - 2026-12-11
 
 ### Adicionado

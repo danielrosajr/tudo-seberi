@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       - uses: actions/configure-pages@v5
       - run: npm run build
+      - name: Exigir demonstração no Pages
+        run: test -f dist/public-data/demo/estabelecimentos_demo.csv
       - name: Verificar arquivos antes da publicação
         run: |
           if find dist \( -type l -o -name private -o -name estabelecimentos_preliminares.csv -o -name Tudo_Seberi_PREVIA_LOCAL.html \) -print -quit | grep -q .; then
