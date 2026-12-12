@@ -25,6 +25,12 @@ jobs:
       - run: npm test
       - uses: actions/configure-pages@v5
       - run: npm run build
+      - name: Verificar arquivos antes da publicação
+        run: |
+          if find dist \( -type l -o -name private -o -name estabelecimentos_preliminares.csv -o -name Tudo_Seberi_PREVIA_LOCAL.html \) -print -quit | grep -q .; then
+            echo "::error::Arquivo privado ou link simbólico encontrado em dist/"
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
