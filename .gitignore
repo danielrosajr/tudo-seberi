@@ -1,0 +1,7 @@
+private/
+dist/
+node_modules/
+.env
+.env.local
+config.local.js
+Tudo_Seberi_PREVIA_LOCAL.html
