@@ -4,12 +4,17 @@ import { execFileSync } from 'node:child_process';
 import { parseEnv } from 'node:util';
 import { localSettings } from './local.mjs';
 const env = parseEnv(
-  execFileSync('supabase', ['status', '-o', 'env'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  }),
+  execFileSync(
+    'supabase',
+    [...(process.env.SEBERI_TEST ? ['--workdir', process.env.SEBERI_TEST] : []), 'status', '-o', 'env'],
+    {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    },
+  ),
 );
 const settings = localSettings({ SUPABASE_URL: env.API_URL, SUPABASE_PUBLISHABLE_KEY: env.PUBLISHABLE_KEY });
+const port = process.env.SEBERI_TEST ? 5274 : 5174;
 const paths = new Map(
   Object.entries({
     '/': 'admin/index.html',
@@ -17,6 +22,7 @@ const paths = new Map(
     '/logo.svg': '../../logo.svg',
     '/sdk.js': 'node_modules/@supabase/supabase-js/dist/umd/supabase.js',
     '/parse.js': 'parse.js',
+    '/validation.js': 'validation.js',
     '/src/data/model.js': '../../src/data/model.js',
   }),
 );
@@ -26,6 +32,9 @@ for (const file of [
   'api.js',
   'routes.js',
   'panel.js',
+  'field.js',
+  'offers.js',
+  'batch.js',
   'details.js',
   'importer.js',
   'style.css',
@@ -37,11 +46,13 @@ createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-eval'; connect-src 'self' http://127.0.0.1:54321; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self' 'unsafe-eval'; connect-src 'self' " +
+      settings.url +
+      "; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   );
   const path = req.url.split('?')[0];
   if (
-    req.headers.host !== '127.0.0.1:5174' ||
+    req.headers.host !== '127.0.0.1:' + port ||
     req.method !== 'GET' ||
     (!paths.has(path) && path !== '/settings')
   ) {
@@ -70,4 +81,4 @@ createServer(async (req, res) => {
     res.writeHead(500);
     res.end();
   }
-}).listen(5174, '127.0.0.1', () => console.log('Painel local em http://127.0.0.1:5174/#/admin'));
+}).listen(port, '127.0.0.1', () => console.log('Painel local em http://127.0.0.1:' + port + '/#/admin'));

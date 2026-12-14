@@ -10,3 +10,4 @@ estabelecimentos_preliminares.csv
 !.env.example
 supabase/.temp/
 supabase/.branches/
+supabase/snippets/

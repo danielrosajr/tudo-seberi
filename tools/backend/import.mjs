@@ -8,6 +8,8 @@ try {
   console.log(JSON.stringify(report));
   if (report.errors.length || !records.length) process.exitCode = 1;
   else if (flag === '--apply-local') {
+    if (records.some((r) => Object.hasOwn(r, 'telefone_cadastral') || Object.hasOwn(r, 'email_cadastral')))
+      throw Error();
     const token = process.env.LOCAL_USER_ACCESS_TOKEN;
     if (!token) throw Error();
     const client = await localClient(token);

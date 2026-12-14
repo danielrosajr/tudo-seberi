@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { parseEnv } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 
-const url = 'http://127.0.0.1:54321';
+assert.match(process.env.TEST_PROJECT || '', /^seberi-test-[a-z0-9]+$/);
+const url = 'http://127.0.0.1:55321';
 const id = 'fixture-' + randomUUID();
 const run = (cmd, args, input) =>
   execFileSync(cmd, args, {
@@ -20,7 +21,7 @@ const sql = (input) =>
       'unix:///var/run/docker.sock',
       'exec',
       '-i',
-      'supabase_db_tudo-seberi',
+      'supabase_db_' + process.env.TEST_PROJECT,
       'psql',
       '-XqAt',
       '-v',
@@ -50,11 +51,11 @@ async function test() {
       'inspect',
       '--format',
       '{{json .Config.Env}}',
-      'supabase_rest_tudo-seberi',
+      'supabase_rest_' + process.env.TEST_PROJECT,
     ]),
   );
   assert.ok(rest.includes('PGRST_DB_SCHEMAS=public'), 'Esquemas inesperados no PostgREST');
-  const env = parseEnv(run('supabase', ['status', '-o', 'env']));
+  const env = parseEnv(run('supabase', ['--workdir', process.env.SEBERI_TEST, 'status', '-o', 'env']));
   assert.equal(env.API_URL, url);
   const key = env.PUBLISHABLE_KEY;
   process.env.SUPABASE_URL = url;
@@ -147,7 +148,8 @@ async function test() {
   console.log('OK API direta, esquemas privados, escrita, RPCs e autopromoção');
   assert.equal(ok(await stage(admin.api)).added, 1);
   assert.equal(ok(await stage(admin.api)).repeated, true);
-  const queue = ok(await reviewer.api.rpc('panel_list', { section: 'fila', filters: { q: id } }));
+  await denied(reviewer.api.rpc('panel_list', { section: 'fila', filters: { q: id } }));
+  const queue = ok(await reviewer.api.rpc('panel_list', { section: 'fila' }));
   const row = queue.rows[0];
   assert.ok(
     row &&
@@ -213,6 +215,7 @@ async function test() {
   assert.ok(ok(await admin.api.rpc('panel_stats')).Candidatos > 0);
   for (const section of ['lotes', 'historico']) assert.ok((await readList(section)).total > 0);
   console.log('OK painel, duplicidades, justificativa, edição, auditoria, publicação e arquivo');
+  await (await import('./benchmark.mjs')).benchmark(admin.api, ficha);
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);

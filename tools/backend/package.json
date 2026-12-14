@@ -7,8 +7,9 @@
  },
  "scripts": {
   "admin": "node serve.mjs",
+  "catalog": "node ../../server.mjs --catalog",
   "test": "node test-db.mjs",
-  "test:local": "node test-local.mjs",
+  "test:local": "bash isolated.sh",
   "check:local": "node check-local.mjs"
  },
  "dependencies": {

@@ -9,14 +9,17 @@ import { BusinessCard } from './components/business-card.js';
 const { createApp, ref, computed, onMounted, onUnmounted, watch, nextTick } = Vue;
 function read(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(storageKey(config.mode, key))) ?? fallback;
+    return (
+      JSON.parse(localStorage.getItem(storageKey(config.localCatalog ? 'local' : config.mode, key))) ??
+      fallback
+    );
   } catch {
     return fallback;
   }
 }
 function save(key, value) {
   try {
-    localStorage.setItem(storageKey(config.mode, key), JSON.stringify(value));
+    localStorage.setItem(storageKey(config.localCatalog ? 'local' : config.mode, key), JSON.stringify(value));
   } catch {}
 }
 createApp({
@@ -63,7 +66,9 @@ createApp({
       [...new Set(all.value.map((r) => r.city + '|' + r.uf))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
     );
     const cityLabel = computed(() => city.value.replace('|', ', ') || 'Todas as cidades');
-    const cityRows = computed(() => all.value.filter((r) => !city.value || r.city + '|' + r.uf === city.value));
+    const cityRows = computed(() =>
+      all.value.filter((r) => !city.value || r.city + '|' + r.uf === city.value),
+    );
     const categories = computed(() => {
       const counts = new Map();
       for (const r of cityRows.value)
@@ -100,13 +105,11 @@ createApp({
       page.value === '' && !query.value
         ? [
             { title: 'Em destaque', rows: featured.value },
-            ...categories.value
-              .slice(3, 5)
-              .map((c) => ({
-                title: c.name,
-                category: c.name,
-                rows: cityRows.value.filter((r) => r.categories.includes(c.name)).slice(0, 3),
-              })),
+            ...categories.value.slice(3, 5).map((c) => ({
+              title: c.name,
+              category: c.name,
+              rows: cityRows.value.filter((r) => r.categories.includes(c.name)).slice(0, 3),
+            })),
           ].filter((s) => s.rows.length)
         : [
             {
@@ -140,7 +143,9 @@ createApp({
         const next = ['buscar', 'favoritos', 'perfil', 'publicar'].includes(h) ? h : '';
         if (
           (page.value === 'detail' && previous.value !== next) ||
-          (page.value !== 'detail' && next !== page.value && (next !== 'buscar' || page.value === 'favoritos'))
+          (page.value !== 'detail' &&
+            next !== page.value &&
+            (next !== 'buscar' || page.value === 'favoritos'))
         )
           clear();
         page.value = next;
@@ -160,7 +165,30 @@ createApp({
     }
     function setRows(data) {
       all.value = data;
-      if (city.value && cities.value.length && !cities.value.includes(city.value)) city.value = cities.value[0];
+      if (city.value && cities.value.length && !cities.value.includes(city.value))
+        city.value = cities.value[0];
+    }
+    let refreshing = false;
+    async function refresh() {
+      if (refreshing || loading.value || document.hidden) return;
+      refreshing = true;
+      try {
+        setRows(await createRepository(config).list());
+        error.value = '';
+      } catch {
+        setRows([]);
+        error.value = 'Sem conexão com o catálogo local.';
+      } finally {
+        refreshing = false;
+      }
+    }
+    if (config.localCatalog) {
+      const timer = setInterval(refresh, 15000);
+      window.addEventListener('focus', refresh);
+      onUnmounted(() => {
+        clearInterval(timer);
+        window.removeEventListener('focus', refresh);
+      });
     }
     async function load() {
       loading.value = true;
@@ -245,6 +273,7 @@ createApp({
       active,
       clear,
       load,
+      refresh,
       importFile,
       share,
       categoryIcon,
@@ -259,6 +288,7 @@ createApp({
     };
   },
   template: `
+<div class="banner" v-if="config.localCatalog">Catálogo local · Testes fictícios <button @click="refresh">Atualizar</button></div>
 <div class="banner" v-if="config.mode!=='production'"><Icon name="info"/>{{config.mode==='demo'?'Modo demonstração — estabelecimentos fictícios.':'Prévia privada · Não divulgar · '+source}}</div>
 <header><div class="row shell">
  <a class="brand" href="#/"><img src="./logo.svg" alt="" width="42" height="46">Tudo <b>Seberi</b></a>

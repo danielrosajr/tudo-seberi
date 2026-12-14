@@ -1,15 +1,5 @@
 import { normalize, parseCsv } from '../../src/data/model.js';
-function validCnpj(value) {
-  if (!/^\d{14}$/.test(value) || /^(\d)\1+$/.test(value)) return false;
-  for (const size of [12, 13]) {
-    let sum = 0;
-    for (let i = 0; i < size; i++) sum += Number(value[i]) * (2 + ((size - i - 1) % 8));
-    const remainder = sum % 11;
-    if (Number(value[size]) !== (remainder < 2 ? 0 : 11 - remainder)) return false;
-  }
-  return true;
-}
-
+import { validCnpj, canonical, problem, clean } from './validation.js';
 // A Receita usa código de município. Nunca inferir uma cidade pelo nome do arquivo.
 export function prepare(rows, cityMap = {}) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 5000)
@@ -33,17 +23,17 @@ export function prepare(rows, cityMap = {}) {
       continue;
     }
     const field = (k) => String(row[k] ?? '').trim();
-    const cnpj = field('cnpj').replace(/[.\/ -]/g, '');
+    const cnpj = canonical('cnpj', field('cnpj'));
     const id = field('id') || (cnpj ? 'cnpj-' + cnpj : '');
-    const nome = field('nome') || field('nome_fantasia') || field('razao_social');
+    const nome = clean(field('nome') || field('name') || field('nome_fantasia') || field('razao_social'));
     const uf = field('uf').toUpperCase();
-    const local = field('municipio');
+    const local = clean(field('municipio'));
     const municipio = /^\d+$/.test(local) ? cityMap[uf + ':' + local] : local;
     if (!id || !normalize(nome) || !municipio || !/^([A-Z]{2})$/.test(uf)) {
       reject('identificação ou município');
       continue;
     }
-    if (cnpj && !validCnpj(cnpj)) {
+    if (cnpj && (typeof row.cnpj !== 'string' || !validCnpj(cnpj))) {
       reject('CNPJ inválido');
       continue;
     }
@@ -53,6 +43,26 @@ export function prepare(rows, cityMap = {}) {
     }
     const match_key = [uf, normalize(municipio), normalize(nome)].join('|');
     const record = { ...row, id, nome, municipio, uf, cnpj, match_key };
+    const before = errors.length;
+    if (id.length > 160 || typeof row.id === 'number') reject('ID inválido');
+    for (const k of [
+      'nome',
+      'uf',
+      'municipio',
+      'cep',
+      'telefone',
+      'whatsapp',
+      'site',
+      'email',
+      'descricao',
+      'endereco',
+      'palavras_chave',
+    ]) {
+      const issue = problem(k, record[k]);
+      if (issue) reject(k + ' · ' + issue);
+      else if (record[k]) record[k] = canonical(k, record[k]);
+    }
+    if (before !== errors.length) continue;
     for (const k of ['demo', 'publicar', 'verificacao', 'published', 'verified', 'state', 'listing_id'])
       delete record[k];
     if (ids.has(id)) {

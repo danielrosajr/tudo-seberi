@@ -30,11 +30,11 @@ supabase migration list --local
 npm run test:local --prefix tools/backend
 ```
 
-Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as cinco migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
+Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as seis migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
 
 ### Validação local de 14/12/2026
 
-Docker 29.1.3, CLI 3.6.0, SDK 2.120.0, Node 26.15.0 e npm 11.21.3. A suíte cria três contas sintéticas por execução com senhas aleatórias em memória. A credencial privilegiada do Auth serve apenas para criar contas. O proprietário atribui papéis por UUID confirmado via psql no contêiner. As chamadas de negócio usam a chave publicável e as sessões individuais. Use apenas uma instância local de testes. Contas, papéis, histórico e fichas sintéticas permanecem no volume. A publicação temporária é revertida ao fim do teste.
+Docker 29.1.3, CLI 3.6.0, SDK 2.120.0, Node 26.15.0 e npm 11.21.3. A suíte anterior criava três contas sintéticas por execução com senhas aleatórias em memória. A credencial privilegiada do Auth serve apenas para criar contas. O script atribui papéis por UUID confirmado via psql no contêiner. As chamadas de negócio usam a chave publicável e as sessões individuais. Na etapa 4, o comando test:local cria e descarta sua própria instância. Dados anteriores permanecem no volume operacional. A publicação temporária é revertida ao fim do teste.
 
 Passaram login, leitura anônima, controle de escrita, bloqueio de autopromoção por metadados, permissões de RPC, fila sem payload, lote repetido, auditoria com autor e publicação independente. A API local sem chave retornou 200 para o catálogo filtrado, 401 para a fila e 404 para roles. A view recusou UPDATE com SQLSTATE 55000. O teste também confere privilégios, RLS nas dez tabelas, opções da view, search_path vazio nas funções SECURITY DEFINER e exposição exclusiva de public. Esses resultados valem para a configuração local.
 
@@ -45,6 +45,7 @@ Passaram login, leitura anônima, controle de escrita, bloqueio de autopromoçã
 | 3 | 20261212000300_review.sql | Fila paginada e decisões privadas |
 | 4 | 20261214000100_panel.sql | Revogação de acesso direto e RPCs do painel |
 | 5 | 20261214000200_panel_write.sql | Corrige ambiguidade SQL na justificativa de duplicidade |
+| 6 | 20261214000300_refinement.sql | Validação, ofertas, notas, classificação, revisão em lote e paginação |
 
 Exige PostgreSQL 15 ou superior. O SQL antigo supabase/001_businesses.sql criava uma tabela com o mesmo nome da nova view. Ele fica fora das migrations. Se já existir uma tabela public.businesses, interrompa a instalação e planeje a migração dos dados em cópia isolada. A nova migration falha nesse caso sem remover a tabela.
 
@@ -65,7 +66,7 @@ npm install --prefix /tmp/seberi-ui playwright-core
 NODE_PATH=/tmp/seberi-ui/node_modules TEST_BROWSER=1 npm run test:local --prefix tools/backend
 ```
 
-A suíte cobre desktop, celular, login, persistência, negação de acesso, aprovação, edição, importação e recuperação via Mailpit. A expiração visual usa uma resposta 401 simulada no Playwright. A recusa da renovação após logout usa Auth real. Capturas vão para diretório temporário com o identificador de sessão oculto. Execute apenas em base sintética.
+A suíte cobre desktop, celular, login, persistência, negação de acesso, aprovação, edição, importação e recuperação via Mailpit. A expiração visual usa uma resposta 401 simulada no Playwright. A recusa da renovação após logout usa Auth real. Capturas vão para diretório temporário com o identificador de sessão oculto. O script usa uma base descartável sintética.
 
 ### Opcional · testar o leitor de linha de comando
 
@@ -79,7 +80,7 @@ chmod 600 tools/backend/.env.local
 node --env-file=tools/backend/.env.local tools/backend/check-local.mjs
 ```
 
-O SDK oficial é carregado somente pelas ferramentas. A verificação lê uma amostra anônima e aceita uma base vazia. Ela não testa login. As ferramentas recusam outras URLs e redirecionamentos. O navegador da demonstração não lê esse arquivo. O adaptador REST legado do site permanece inalterado e não está conectado. Para o painel futuro, use sessão do usuário no SDK, nunca a chave publicável como token Bearer.
+O SDK oficial é carregado somente pelas ferramentas. A verificação lê uma amostra anônima e aceita uma base vazia. Ela não testa login. As ferramentas recusam outras URLs e redirecionamentos. O navegador da demonstração não lê esse arquivo. O guia integrado consulta uma rota local de leitura anônima. O painel usa a sessão do usuário no SDK.
 
 ## 4. Conta permanente do proprietário local
 
@@ -112,14 +113,14 @@ Somente public está exposto ao PostgREST. RLS continua ativa nas dez tabelas. A
 | Proprietário do banco | Provisionamento controlado de papéis por UUID |
 
 - O cadastro público está desabilitado em auth.enable_signup. Antes de habilitar, implemente a tela pública, confirmação, controles de abuso e revisão de privacidade. Contas sem papel têm acesso comum.
-- panel_list aceita seção, filtros, ID individual e páginas de 15. A busca administrativa por CNPJ depende de candidato vinculado. Os filtros de cidade, prioridade e categoria usam texto exato. panel_stats conta fichas arquivadas como não publicadas.
+- panel_list aceita seção, filtros, ID individual e páginas de 15, 25, 50 ou 100. A busca administrativa por CNPJ depende de candidato vinculado. Os filtros de cidade, prioridade e categoria ignoram caixa e acentos portugueses. panel_stats conta fichas arquivadas como não publicadas.
 - Em Duplicidades, compare entrada e registro existente e justifique a decisão. Nenhuma fusão é automática. Quando ID ou CNPJ colide, a entrada permanece no conflito. Para manter duas empresas distintas, corrija a identificação antes de reimportar. Correspondências por nome confirmadas bloqueiam a aprovação do novo candidato redundante. Rejeite com justificativa.
 - Aprovar não publica. Cadastre uma categoria e crie uma ficha em branco a partir do candidato aprovado ou manualmente. Preencha apenas dados comerciais autorizados. Edições retiram a ficha do catálogo. Publicar exige confirmação. Arquivar oculta a ficha e restaurar devolve um rascunho. Não há exclusão definitiva no painel.
-- Não há detecção infalível de dados pessoais em texto livre. A revisão humana é indispensável. Use exclusivamente registros fictícios. Antes de dados reais, definir base legal, retenção do histórico e backups, MFA, limites de abuso e ciclo de vida das contas de teste. A interface não edita ofertas individuais nesta etapa.
+- Não há detecção infalível de dados pessoais em texto livre. A revisão humana é indispensável. Use exclusivamente registros fictícios. Antes de dados reais, definir base legal, retenção do histórico e backups, MFA, limites de abuso e ciclo de vida das contas de teste. Ofertas são editáveis em Estabelecimentos.
 
 ## 6. Prévia e importação
 
-O comando padrão apenas lê o arquivo e imprime um relatório JSON com contagens, posições de registros (a partir de 1, sem cabeçalho) e códigos de alerta ou erro. Para armazenar o relatório, redirecione a saída a um arquivo novo dentro de private/. Use CSV UTF-8 com vírgulas ou JSON em lista de objetos planos. Forneça IDs e CNPJs como texto. Use id, nome, municipio e uf. Nome fantasia ou razão social podem suprir nome. Sem id, um CNPJ válido gera ID estável. CNPJ é opcional quando há ID. A validação de dígitos suporta o formato numérico desta base. Códigos municipais da Receita exigem mapeamento confirmado na variável CITY_MAP_JSON, objeto cujas chaves são UF:código e valores são nomes oficiais. Não adivinhe o município.
+O comando padrão apenas lê o arquivo e imprime um relatório JSON com contagens, posições de registros (a partir de 1, sem cabeçalho) e códigos de alerta ou erro. Para armazenar o relatório, redirecione a saída a um arquivo novo dentro de private/. Use CSV UTF-8 com vírgulas ou JSON em lista de objetos planos. Forneça IDs e CNPJs como texto. Use id, nome, municipio e uf. Nome fantasia ou razão social podem suprir nome. Sem id, um CNPJ válido gera ID estável. CNPJ é opcional quando há ID. A validação aceita os formatos numérico e alfanumérico. Códigos municipais da Receita exigem mapeamento confirmado na variável CITY_MAP_JSON, objeto cujas chaves são UF:código e valores são nomes oficiais. Não adivinhe o município.
 
 ```bash
 node tools/backend/import.mjs private/estabelecimentos_consolidados.csv
@@ -140,3 +141,79 @@ unset LOCAL_USER_ACCESS_TOKEN
 ```
 
 Repita o teste com a mesma fixture e confira repeated=true. Valide a fila e a decisão no SDK e confira que o candidato aprovado não aparece na view pública. Não carregue dados reais antes de revisar privacidade, retenção, permissões e testes de integração. Encerre os serviços locais com `supabase stop`.
+
+## 7. Etapa 4
+
+### Atualizar e recuperar
+
+Na raiz, com Docker local ativo, execute o backup **antes** da atualização. O script usa o contêiner local do projeto. O segundo comando só é necessário para conferir novamente uma cópia existente.
+
+```bash
+bash tools/backend/backup.sh
+bash tools/backend/backup.sh verify private/backups/DIRETORIO
+tools/backend/node_modules/.bin/supabase migration list --local
+tools/backend/node_modules/.bin/supabase migration up --local
+```
+
+O arquivo lógico em formato custom inclui estrutura, privilégios, usuários e sessões Auth, papéis da aplicação, lotes, carga privada, histórico, diretório, funções públicas e metadados das migrations. Não inclui papéis globais do cluster, objetos de Storage, arquivos privados externos, configurações, chaves da instância ou mensagens do Mailpit. O diretório privado tem modo 700 e os arquivos 600. O conteúdo é sensível e não é criptografado pelo script. Use disco criptografado e defina retenção, acesso e cópia externa protegida antes de uso real.
+
+A verificação confere SHA-256, lista o arquivo e restaura com parada no primeiro erro em **outro banco**, criado de template0 no mesmo cluster, com acesso público revogado. Remove o schema public vazio apenas ali, restaura e consulta administradores, fila, auditoria e catálogo. Depois descarta somente esse banco temporário. A verificação não testa login nem recuperação de uma máquina inteira. Para recuperação permanente, provisione separadamente uma instância compatível com as mesmas roles e extensões, mantenha a API desligada e restaure com pg_restore -e em banco novo vazio sem schema public. Valide contagens, permissões, funções, login e rotação de sessões antes de qualquer troca manual. Nunca direcione a restauração ao banco em uso.
+
+### Operação local
+
+Abra em terminais separados, na raiz.
+
+```bash
+npm run admin --prefix tools/backend
+npm run catalog --prefix tools/backend
+```
+
+Use [painel](http://127.0.0.1:5174/#/admin) e [guia](http://127.0.0.1:5175/#/buscar). O servidor do guia lê anonimamente businesses em páginas de 500, sem sessão do painel e sem fallback. O navegador atualiza ao recuperar foco, a cada 15 segundos em primeiro plano ou pelo botão Atualizar. Os filtros e a busca rodam no navegador, com lotes visuais de 12. Para expansão regional, mover a busca para o servidor e medir tráfego em conexão lenta. Falhas de conexão ocultam resultados. O Pages continua com o CSV demonstrativo.
+
+O formulário aceita endereço rural livre e CEP opcional. Município aceita nova grafia e sugere cidades cadastradas. A gravação reutiliza o município na mesma UF com caixa e acentos normalizados. Não há validação contra cadastro oficial municipal nem consulta de existência de site. Sites aceitam domínios ASCII HTTPS sem porta ou credenciais. O CNPJ fica na área de revisão, calculado conforme o [manual da Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf). O perfil comercial permanece separado. Categoria aceita um nível de subcategorias. Alterar ofertas devolve a ficha a rascunho. Apenas os nomes das ofertas alimentam a busca pública.
+
+Somente administradores pesquisam nomes e CNPJs na fila. Revisores têm leitura de pendências com projeção limitada. Selecione até 100 pendentes na página, escolha classificação ou rejeição, confira todos na prévia e confirme. A RPC valida administrador, versão das linhas, ação, categoria ou motivo e seleção antes de gravar em uma transação auditada. Classificação mantém o payload original e registra o nome escolhido como retrato da decisão. Rejeição não resolve conflitos automaticamente. Publicação é exclusivamente individual.
+
+### Prévia e reconciliação
+
+```bash
+umask 077
+relatorio=$(mktemp private/analise-XXXXXX)
+node tools/backend/analyze.mjs private/estabelecimentos_consolidados.csv private/categorias.json > "$relatorio"
+```
+
+O analisador não se conecta ao banco. Aceita opcionalmente um terceiro arquivo JSON privado, por exemplo `{"columns":{"fonte":"origem"},"categories":{"Exemplo antigo":"Exemplo novo"}}`. Usa o cabeçalho canônico do consolidado, rejeita colisões de colunas e indica linhas com divergências. Sugestões por acentuação precisam de revisão. O código de saída 1 sinaliza pendências ou falha. Confira também alertas de nome e regras fora da taxonomia. O relatório não contém linhas cadastrais. Nunca o versione. Não deduza produtos, serviços ou consentimento pelas regras de CNAE.
+
+A importação de arquivos com colunas de contato cadastral está bloqueada na interface, CLI e RPC. Arquivos sintéticos podem omitir a categoria, mas se fornecida deve existir no banco. A prévia no painel permite percorrer os registros e conferir fonte, prioridade e identificação. A carga real requer autorização posterior e uma etapa revisada para aplicar o mapeamento e validar a política de dados privados. O importador existente registra lotes idempotentes e separa conflitos durante a gravação. Não há mesclagem automática.
+
+### Dados de teste e segurança
+
+```bash
+docker exec -i supabase_db_tudo-seberi psql -U postgres -X -v ON_ERROR_STOP=1 -d postgres < tools/backend/fixtures.sql
+NODE_PATH=/tmp/seberi-ui/node_modules TEST_BROWSER=1 npm run test:local --prefix tools/backend
+```
+
+A primeira operação apenas conta indícios cruzando lote, usuário de teste, auditoria de inclusão e campos conhecidos. Não há marcador confiável nas cargas antigas. Nenhuma exclusão de linhas ou contas operacionais é elegível. O segundo comando cria projeto com ID aleatório, rede em loopback, API 55321, banco 55322, Mailpit 55324, painel 5274 e guia 5275. Os testes usam somente migrations e fixtures geradas. A saída normal ou por erro descarta exclusivamente esse projeto. Não execute test-local.mjs diretamente. Após interrupção abrupta confira o ID aleatório e o diretório temporário antes de limpar recursos. A CI da branch executa testes sem Docker e build, sem job de deploy.
+
+Pendências para produção incluem base legal e transparência, minimização, prazos de retenção e descarte inclusive de histórico e backups, atendimento a titulares, MFA, limitação de tentativas, monitoramento, revisão de dependências e pré-compilação Vue para retirar unsafe-eval. Logs de erros de integração são resumidos. Nunca compartilhe dumps, sessões, saídas de status com chaves ou capturas da instância operacional.
+
+### Medição local de 14/12/2026
+
+Uma execução com Chrome e Supabase local descartável, via SDK e PostgREST, acrescentou 2.000 candidatos sintéticos à pequena amostra dos testes. Tempos de uma chamada por operação, incluindo a ida e volta em loopback. Sem concorrência ou percentis. O tempo de importação exclui a criação dos objetos em JavaScript.
+
+| Operação | ms |
+| --- | ---: |
+| Importar e detectar 20 conflitos | 656,4 |
+| Repetir lote sem inserir | 137,1 |
+| Indicadores do painel | 5,0 |
+| Pesquisa por nome | 21,1 |
+| Filtros combinados com 1.000 resultados | 42,0 |
+| Página 19 com 100 registros | 12,1 |
+| Listar duplicidades | 5,8 |
+| Histórico | 22,5 |
+| Criar produto | 6,1 |
+| Alterar para serviço | 5,3 |
+| Buscar oferta | 5,2 |
+| Remover oferta | 5,2 |
+
+Na primeira execução, a busca levou 79,6 ms, os filtros 138,2 ms e a página 19 levou 40,1 ms. A consulta da fila passou a paginar antes de montar JSON e verificar conflitos. O maior custo medido permanece na carga transacional. A busca parcial ainda percorre candidatos. Medir com uma base regional antes de decidir por índices de trigramas. O teste não simula 2.000 perfis públicos nem 2.000 acessos simultâneos.

@@ -2,6 +2,14 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 4
+- Validação durante a edição, máscaras, controle de alterações não salvas, atalhos, filtros e paginação.
+- Produtos e serviços, subcategorias, notas privadas e decisões em lote com prévia vinculada à versão dos registros.
+- Guia integrado apenas em loopback, sem dados alternativos e com atualização periódica.
+- Análise de taxonomia, conferência de backups, testes descartáveis de carga e CI da branch sem deploy.
+
+### Etapas anteriores
+
 - Migrations para catálogo, revisão privada, papéis, auditoria e importação idempotente.
 - Prévia de CSV/JSON, ferramentas locais, testes de políticas em memória e guia de configuração.
 - Validação local de Auth, PostgREST, SDK, RLS, auditoria e publicação com dados sintéticos. Demonstração preservada na v0.2.0.

@@ -145,10 +145,10 @@ dialog {
   font-size: 32px;
   letter-spacing: -0.03em;
 }
-.cards article:first-child {
+.cards a:first-child {
   background: #145c43;
 }
-.cards article:first-child * {
+.cards a:first-child * {
   color: white;
 }
 .bar {
@@ -338,5 +338,43 @@ dd {
   }
   .login form {
     padding: 22px;
+  }
+}
+.issue {
+  display: block;
+  color: #9b2910;
+  font-weight: 650;
+}
+.dark .issue {
+  color: #ffb8a5;
+}
+[aria-invalid='true'] {
+  border: 2px solid #bd452a;
+}
+.dark [aria-invalid='true'] {
+  border-color: #ffb8a5;
+}
+textarea {
+  min-height: 90px;
+}
+.cards a {
+  display: block;
+  text-decoration: none;
+}
+.cards a:hover {
+  border-color: var(--green);
+}
+@media (min-width: 951px) {
+  .content {
+    max-width: 1660px;
+    padding-inline: 3%;
+  }
+  dialog {
+    width: min(94vw, 860px);
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
   }
 }

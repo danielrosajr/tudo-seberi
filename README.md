@@ -48,11 +48,13 @@ Exija ID único e estável, nome, município e UF. Separe categorias, produtos, 
 
 Em produção, só inclua estabelecimentos com autorização, licença e campos revisados. Remova dados pessoais, duplicidades e notas internas antes de versionar. Marque publicar=true e verificacao=verificado após aprovação. O build seleciona campos públicos e exclui exemplos por prefixo ou indicador. Revisão humana continua indispensável.
 
-O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O protótipo SQL anterior foi arquivado. As migrations e as ferramentas isoladas para a próxima versão estão descritas em [Configuração local do Supabase](docs/SUPABASE_SETUP.md). A integração local com Auth e PostgREST foi validada com dados sintéticos. A interface pública segue desconectada. Nunca inclua senhas, service_role ou dados administrativos no cliente.
+O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O protótipo SQL anterior foi arquivado. As migrations e as ferramentas isoladas para a próxima versão estão descritas em [Configuração local do Supabase](docs/SUPABASE_SETUP.md). A integração local com Auth e PostgREST foi validada com dados sintéticos. O guia integrado usa outro servidor local e consulta somente a visão pública. Nunca inclua senhas, service_role ou dados administrativos no cliente.
 
 ## Administração local · v0.3.0 em preparação
 
-Com Supabase local e as cinco migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos.
+Com Supabase local e as seis migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos.
+
+Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
 
 ## Publicação
 

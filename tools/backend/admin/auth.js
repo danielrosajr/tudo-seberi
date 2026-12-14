@@ -1,9 +1,22 @@
+import { Field } from './field.js';
+import { problem } from '../validation.js';
 import { client, rpc } from './api.js';
 export const Login = {
+  components: { Field },
+  computed: {
+    invalid() {
+      return (
+        (!this.recovery && problem('email', this.email, true)) ||
+        ((!this.reset || this.recovery) && this.password.length < (this.recovery ? 10 : 1))
+      );
+    },
+  },
   props: ['expired', 'recovery', 'notice'],
   data: () => ({ busy: false, email: '', password: '', reset: false, message: '' }),
   methods: {
     async submit() {
+      if (this.busy || this.invalid) return;
+      this.email = this.email.trim();
       this.busy = true;
       this.message = '';
       try {
@@ -39,9 +52,9 @@ export const Login = {
   template: `<main class="login"><form class="box" @submit.prevent="submit"><img src="/logo.svg" width="60" alt=""><p class="eyebrow">Tudo Seberi · Administração</p>
  <h1>{{recovery?'Nova senha':reset?'Recuperar senha':'Entrar no painel'}}</h1>
  <p role="alert" v-if="message||notice||expired">{{message||notice||'Sessão expirada. Entre novamente.'}}</p>
- <label v-if="!recovery">E-mail<input type="email" v-model.trim="email" autocomplete="username" required></label>
+ <Field v-if="!recovery" name="email" label="E-mail" v-model="email" :required="true"/>
  <label v-if="!reset||recovery">Senha<input type="password" v-model="password" :minlength="recovery?10:1" :autocomplete="recovery?'new-password':'current-password'" required></label>
- <button :disabled="busy">{{busy?'Aguarde…':recovery?'Salvar senha':reset?'Enviar link':'Entrar'}}</button>
+ <small v-if="recovery">Use pelo menos dez caracteres.</small><button :disabled="busy||!!invalid">{{busy?'Aguarde…':recovery?'Salvar senha':reset?'Enviar link':'Entrar'}}</button>
  <button v-if="!recovery" class="light" type="button" @click="reset=!reset;message='';password=''">{{reset?'Voltar':'Esqueci minha senha'}}</button>
  <small>Ambiente local · Acesso restrito</small></form></main>`,
 };

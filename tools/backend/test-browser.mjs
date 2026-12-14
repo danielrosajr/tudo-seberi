@@ -8,7 +8,7 @@ import { join } from 'node:path';
 export async function browserTests([member, reviewer, admin]) {
   const { chromium } = createRequire(import.meta.url)('playwright-core');
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const base = 'http://127.0.0.1:5174/';
+  const base = 'http://127.0.0.1:5274/';
   const dir = await mkdtemp(join(tmpdir(), 'seberi-painel-'));
   try {
     const page = await browser.newPage({ viewport: { width: 1376, height: 930 } });
@@ -40,20 +40,23 @@ export async function browserTests([member, reviewer, admin]) {
       [390, 844],
     ]) {
       await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+      if (width === 390) await button('Modo escuro').click();
       await page.getByText('Visão geral', { exact: true }).first().click();
       await page.locator('.cards b').first().waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.screenshot({
         path: join(dir, width + '.png'),
         fullPage: true,
-        style: 'header span:nth-child(2){display:none}',
+        mask: [page.locator('header span:nth-child(2)')],
+        maskColor: '#265e47',
       });
       await page.getByRole('link', { name: 'Estabelecimentos' }).click();
       await button('+ Nova ficha').click();
-      await page.locator('dialog select').waitFor();
+      await page.locator('dialog select[name=categoria]').waitFor();
       await button('Fechar').click();
     }
-    const name = 'Teste UI ' + randomUUID();
+    const name = 'Cantina Fictícia';
     await page.getByRole('link', { name: 'Categorias' }).click();
     await button('+ Nova categoria').click();
     await page.getByLabel('Nome da categoria').fill(name);
@@ -62,10 +65,43 @@ export async function browserTests([member, reviewer, admin]) {
     await page.getByText('Alteração registrada.').waitFor();
     await page.getByRole('link', { name: 'Estabelecimentos' }).click();
     await button('+ Nova ficha').click();
-    await page.locator('dialog select').selectOption({ label: name });
+    await page.locator('dialog select[name=categoria]').selectOption({ label: name });
     await page.getByLabel('Nome comercial').fill(name);
     await page.locator('dialog').getByLabel('Cidade').fill('Cidade de teste');
-    await page.locator('dialog').getByLabel('UF', { exact: true }).fill('RS');
+    await page.locator('dialog').getByLabel('UF').selectOption('RS');
+    const phone = page.getByLabel('Telefone comercial');
+    await phone.fill('00123');
+    assert.ok(await button('Salvar').isDisabled());
+    await page.getByText(/Confira o DDD/).waitFor();
+    await phone.fill('55999998888');
+    assert.equal(await phone.inputValue(), '(55) 99999-8888');
+    await phone.fill('');
+    const site = page.locator('[name=site]');
+    await site.fill('https://user@example.test');
+    assert.ok(await button('Salvar').isDisabled());
+    await page
+      .locator('dialog .issue')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({
+      path: join(dir, 'validacao.png'),
+    });
+    await site.fill('example.test');
+    await site.blur();
+    assert.equal(await site.inputValue(), 'https://example.test');
+    page.once('dialog', (d) => d.dismiss());
+    await button('Fechar').click();
+    assert.equal(await page.getByLabel('Nome comercial').inputValue(), name);
+    await button('Salvar').click();
+    await page.route(
+      '**/rpc/panel_write',
+      (route) => route.fulfill({ status: 400, json: { code: 'P0001', message: 'Teste de falha' } }),
+      { times: 1 },
+    );
+    await button('Confirmar').click();
+    await page.getByText('Teste de falha').waitFor();
+    await button('Voltar').click();
+    assert.equal(await page.getByLabel('Nome comercial').inputValue(), name);
     await button('Salvar').click();
     await button('Confirmar').click();
     await page.getByText('Ficha salva como rascunho.').waitFor();
@@ -77,6 +113,36 @@ export async function browserTests([member, reviewer, admin]) {
     await button('Salvar').click();
     await button('Confirmar').click();
     await page.getByText(name + ' revisado', { exact: true }).waitFor();
+    const openListing = () => page.getByRole('row').filter({ hasText: name }).getByText('Abrir').click();
+    await openListing();
+    await button('Adicionar oferta').click();
+    await page.getByLabel('Nome da oferta').fill('Pamonha sintética');
+    page.once('dialog', (d) => d.accept());
+    await button('Salvar oferta').click();
+    await page.getByText(/Oferta atualizada/).waitFor();
+    await button('Fechar').click();
+    await openListing();
+    await button('Publicar').click();
+    await page.locator('dialog input[type=checkbox]').check();
+    await button('Confirmar').click();
+    await page.getByText('publicado', { exact: true }).last().waitFor();
+    const guide = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    guide.setDefaultTimeout(6000);
+    await guide.goto('http://127.0.0.1:5275/#/buscar');
+    await guide.locator('main input').first().fill('pamonha');
+    await guide
+      .getByText(name + ' revisado', { exact: true })
+      .first()
+      .waitFor();
+    await guide.screenshot({ path: join(dir, 'guia.png'), fullPage: true });
+    await openListing();
+    await button('Despublicar').click();
+    await button('Confirmar').click();
+    await page.getByText('rascunho', { exact: true }).last().waitFor();
+    await guide.getByRole('button', { name: 'Atualizar' }).click();
+    await guide.getByText('Nenhum estabelecimento encontrado').waitFor();
+    await guide.close();
+    console.log('OK validação, oferta, publicação e remoção no guia');
     await page.getByRole('link', { name: 'Importações' }).click();
     const file = {
       name: 'fixture.csv',
@@ -92,6 +158,12 @@ export async function browserTests([member, reviewer, admin]) {
     await page.locator('input[type=search]').fill(name);
     await button('Pesquisar').click();
     const openRow = () => page.getByRole('row').filter({ hasText: name }).getByText('Abrir').click();
+    await page.getByLabel('Selecionar', { exact: true }).check();
+    await page.getByLabel('Operação').selectOption('rejeitar');
+    await page.getByLabel(/Justificativa/).fill('Somente prévia');
+    await button('Ver prévia').click();
+    await button('Confirmar lote').waitFor();
+    await page.getByLabel('Selecionar', { exact: true }).uncheck();
     await openRow();
     await button('Aprovar').click();
     await button('Confirmar').click();
@@ -112,7 +184,7 @@ export async function browserTests([member, reviewer, admin]) {
     await page.getByLabel('E-mail').fill(member.email);
     await button('Enviar link').click();
     await page.getByText(/abra o link/).waitFor();
-    const mail = 'http://127.0.0.1:54324/api/v1/';
+    const mail = 'http://127.0.0.1:55324/api/v1/';
     let msg;
     for (let i = 0; i < 12 && !msg; i++) {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -122,7 +194,7 @@ export async function browserTests([member, reviewer, admin]) {
     assert.ok(msg, 'Mensagem local ausente');
     const body = await (await fetch(mail + 'message/' + msg.ID)).json();
     const link = body.HTML.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&');
-    assert.ok(link.startsWith('http://127.0.0.1:54321/auth/v1/verify?'));
+    assert.ok(link.startsWith('http://127.0.0.1:55321/auth/v1/verify?'));
     await page.goto(link).catch(() => {
       throw Error('Falha ao abrir recuperação');
     });

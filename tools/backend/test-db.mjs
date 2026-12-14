@@ -102,12 +102,75 @@ try {
   await db.exec("update directory.listings set verificacao='verificado',publicar=true where id='draft'");
   for (const user of [reviewer, member, admin]) {
     await identity(user);
-    for (const table of ['candidates','duplicates','batches','history','profiles'])
+    for (const table of ['candidates', 'duplicates', 'batches', 'history', 'profiles'])
       await denied('select * from review.' + table);
     await denied("update review.candidates set state='rejeitado'");
-    await denied("update directory.listings set publicar=true");
+    await denied('update directory.listings set publicar=true');
   }
   assert.equal(await one('select count(*) from public.businesses'), 2);
+  const exec = (op, entry) =>
+    db
+      .query('select public.panel_write($1,$2::jsonb) as id', [op, JSON.stringify(entry)])
+      .then((r) => r.rows[0].id);
+  const category = await exec('categoria', { nome: 'Alimentos' });
+  const child = await exec('categoria', { nome: 'Massas', parent_id: category });
+  assert.equal((await one("select public.panel_list('categorias')")).total,3);
+  await assert.rejects(exec('categoria', { id: category, nome: 'Alimentos', parent_id: child }));
+  const form = { nome: 'Loja teste', categoria: child, municipio: 'Téste', uf: 'RS' };
+  for (const fields of [
+    { site: 'https://a:b@example.test' },
+    { site: 'javascript:alert(1)' },
+    { cep: '234' },
+    { telefone: '00999998888' },
+    { uf: 'XX' },
+    { categoria: admin },
+    { cnpj: '12345678000195' },
+    { descricao: 'x'.repeat(1001) },
+  ])
+    await assert.rejects(exec('salvar', { ...form, ...fields }));
+  const ficha = await exec('salvar', {
+    ...form,
+    cep: '01234567',
+    site: 'https://example.test',
+    whatsapp: '5555999998888',
+  });
+  const offer = await exec('oferta', { listing_id: ficha, kind: 'produto', nome: 'Pamonha' });
+  await exec('publicar', { id: ficha, autorizado: true });
+  assert.equal(await one("select produtos from public.businesses where id='" + ficha + "'"), 'Pamonha');
+  assert.equal(await one("select municipio from public.businesses where id='" + ficha + "'"), 'Teste');
+  await assert.rejects(exec('remover', { listing_id: 'ok', id: offer }));
+  await exec('remover', { listing_id: ficha, id: offer });
+  assert.equal(
+    (await stage([{ ...record, id: 'alfanum', nome: 'Fictício', cnpj: '12ABC34501DE35' }])).added,
+    1,
+  );
+  const ticket = (await one('select public.panel_list(\'fila\',\'{"q":"12.ABC.345/01DE-35"}\')')).rows[0].id;
+  await exec('nota', { id: ticket, nota: 'Nota privada' });
+  const batch = (action, detail, token = null) =>
+    db
+      .query('select public.review_batch($1::uuid[],$2,$3,$4) as result', [[ticket], action, detail, token])
+      .then((r) => r.rows[0].result);
+  await assert.rejects(batch('publicar', 'nada'));
+  const preview = await batch('classificar', child);
+  await assert.rejects(batch('rejeitar', 'Duplicidade', preview.token));
+  assert.equal((await batch('classificar', child, preview.token)).total, 1);
+  await assert.rejects(batch('classificar', child, preview.token));
+  await identity(reviewer);
+  await assert.rejects(batch('rejeitar', 'Duplicidade'), { code: '42501' });
+  await assert.rejects(exec('oferta', { listing_id: ficha, kind: 'produto', nome: 'Pamonha' }), {
+    code: '42501',
+  });
+  assert.ok(!JSON.stringify(await one("select public.panel_list('fila')")).includes('Nota privada'));
+  await identity(admin);
+  const reject = await batch('rejeitar', 'Duplicidade');
+  assert.equal((await batch('rejeitar', 'Duplicidade', reject.token)).total, 1);
+  await db.exec('reset role');
+  assert.equal(
+    await one(
+      "select count(*) from review.history where after_row->>'source_id'='alfanum' and actor=auth.uid()",
+    ),
+    4,
+  );
   await identity(null);
   await denied('select * from review.history');
   assert.equal(await one('select count(*) from public.businesses'), 2);

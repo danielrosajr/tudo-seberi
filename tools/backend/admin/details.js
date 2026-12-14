@@ -1,19 +1,31 @@
+import { normalize } from '../src/data/model.js';
+import { Field } from './field.js';
+import { Offers } from './offers.js';
+import { mask, canonical, problem } from '../validation.js';
 import { list, rpc } from './api.js';
 const fields = {
   nome: 'Nome comercial',
   municipio: 'Cidade',
   uf: 'UF',
+  cep: 'CEP',
   endereco: 'Endereço comercial',
   telefone: 'Telefone comercial',
-  whatsapp: 'WhatsApp comercial (somente números)',
+  whatsapp: 'WhatsApp comercial',
   site: 'Site (https://)',
   descricao: 'Descrição',
   palavras_chave: 'Palavras-chave',
 };
 export const Details = {
-  props: ['row', 'section', 'admin'],
-  emits: ['close', 'refresh'],
+  components: { Field, Offers },
+  props: ['row', 'section', 'admin', 'previous', 'next'],
+  emits: ['close', 'refresh', 'step'],
   data: () => ({
+    initial: '',
+    changed: false,
+    offerDirty: false,
+    cities: [],
+    filter: '',
+    loading: false,
     edit: false,
     form: {},
     fields,
@@ -24,11 +36,86 @@ export const Details = {
     busy: false,
     authorized: false,
   }),
+  computed: {
+    dirty() {
+      return (
+        this.offerDirty || this.reason !== '' || (this.edit && this.initial !== JSON.stringify(this.form))
+      );
+    },
+    issue() {
+      if (!this.edit) return '';
+      if (this.section === 'categorias') return problem('nome', this.form.nome, true) || this.categoryError;
+      for (const key of Object.keys(fields)) {
+        if (problem(key, this.form[key], ['nome', 'uf', 'municipio'].includes(key))) return fields[key];
+      }
+      return this.categoryError;
+    },
+    categoryError() {
+      if (this.section === 'categorias')
+        return this.form.nome?.includes('|') ? 'Remova a barra vertical.' : '';
+      return this.categories.some((c) => c.id === this.form.categoria)
+        ? ''
+        : 'Selecione uma categoria válida.';
+    },
+    options() {
+      return this.categories
+        .filter((c) => c.id === this.form.categoria || normalize(c.nome).includes(normalize(this.filter)))
+        .map((c) => ({ ...c, nome: c.superior ? c.superior + ' / ' + c.nome : c.nome }));
+    },
+    blocked() {
+      return (
+        this.busy ||
+        this.loading ||
+        !!this.issue ||
+        (this.task === 'publicar' && !this.authorized) ||
+        (['rejeitado', 'mesmo', 'distintos'].includes(this.task) && this.reason.trim().length < 3) ||
+        (this.task === 'nota' && !!problem('nota', this.reason))
+      );
+    },
+  },
+  beforeUnmount() {
+    window.removeEventListener('beforeunload', this.unload);
+    window.removeEventListener('hashchange', this.guard, true);
+  },
   async mounted() {
+    this.hash = location.hash;
+    window.addEventListener('beforeunload', this.unload);
+    window.addEventListener('hashchange', this.guard, true);
     this.$refs.dialog.showModal();
     if (!this.row.id) this.start(this.row.origem);
   },
   methods: {
+    mask,
+    unload(e) {
+      if (this.dirty || this.busy) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    },
+    guard(e) {
+      if (this.busy || (this.dirty && !confirm('Descartar alterações?'))) {
+        e.stopImmediatePropagation();
+        history.replaceState(null, '', this.hash);
+      }
+    },
+    close() {
+      if (!this.busy && (!this.dirty || confirm('Descartar alterações?')))
+        this.$emit(
+          this.changed ? 'refresh' : 'close',
+          this.changed ? 'Ofertas atualizadas. Ficha em rascunho.' : '',
+        );
+    },
+    check() {
+      if (this.blocked) {
+        this.$refs.dialog
+          .querySelector(
+            'input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true],input:invalid,select:invalid,textarea:invalid',
+          )
+          ?.focus();
+        return;
+      }
+      this.task = this.section === 'categorias' ? 'categoria' : 'salvar';
+    },
     label(k) {
       return (
         fields[k] ||
@@ -52,25 +139,33 @@ export const Details = {
       this.error = '';
       this.edit = true;
       this.form = Object.fromEntries(
-        Object.keys(fields).map((k) => [k, this.row.id && !source ? this.row[k] || '' : '']),
+        Object.keys(fields).map((k) => [k, this.row.id && !source ? mask(k, this.row[k] || '') : '']),
       );
       if (this.row.id && !source) this.form.id = this.row.id;
       if (source) this.form.origem = source;
       this.form.categoria = this.row.category_id || '';
-      if (this.section === 'categorias') return;
+      if (this.section === 'categorias') this.form.parent_id = this.row.parent_id || '';
+      this.initial = JSON.stringify(this.form);
+      this.loading = true;
       try {
-        let page = 1;
-        this.categories = [];
-        while (true) {
-          const { rows, total } = await list('categorias', {}, page++);
-          this.categories.push(...rows);
-          if (!rows.length || this.categories.length >= total) break;
+        for (const section of this.section === 'categorias' ? ['categorias'] : ['categorias', 'cidades']) {
+          let page = 1;
+          const data = [];
+          while (true) {
+            const { rows, total } = await list(section, { size: 100 }, page++);
+            data.push(...rows);
+            if (!rows.length || data.length >= total) break;
+          }
+          this[section === 'categorias' ? 'categories' : 'cities'] = data;
         }
       } catch (e) {
         this.error = e.message;
+      } finally {
+        this.loading = false;
       }
     },
     async submit() {
+      if (this.blocked) return;
       this.busy = true;
       this.error = '';
       try {
@@ -84,10 +179,12 @@ export const Details = {
         } else {
           const entry =
             op === 'salvar'
-              ? this.form
+              ? Object.fromEntries(Object.entries(this.form).map(([k, v]) => [k, canonical(k, v)]))
               : op === 'categoria'
-                ? { id: this.row.id, nome: this.form.nome }
-                : { id: this.row.id, motivo: this.reason, resultado: op, autorizado: this.authorized };
+                ? { id: this.row.id, nome: canonical('nome', this.form.nome), parent_id: this.form.parent_id }
+                : op === 'nota'
+                  ? { id: this.row.id, nota: this.reason }
+                  : { id: this.row.id, motivo: this.reason, resultado: op, autorizado: this.authorized };
           await rpc('panel_write', {
             operation: ['mesmo', 'distintos'].includes(op) ? 'resolver' : op,
             entry,
@@ -101,32 +198,48 @@ export const Details = {
       }
     },
   },
-  template: `<dialog ref="dialog" @cancel.prevent="!busy&&$emit('close')" aria-label="Detalhes">
- <div class="line"><h2>{{task?'Confirmar ação':edit?'Dados comerciais':'Detalhes'}}</h2><button class="light" :disabled="busy" @click="$emit('close')">Fechar</button></div>
- <p v-if="error" role="alert">{{error}}</p>
+  template: `<dialog ref="dialog" @cancel.prevent="close()" aria-label="Detalhes">
+ <div class="line"><h2>{{task?'Confirmar ação':edit?'Dados comerciais':'Detalhes'}}</h2><button class="light" :disabled="busy" @click="close()">Fechar</button></div>
+ <p role="status" v-if="busy||loading">Aguarde…</p>
+ <p v-if="error"  role="alert">{{error}}</p>
  <form v-if="task" @submit.prevent="submit">
  <p>{{task}} · {{form.nome||row.nome}}</p>
  <p v-if="task==='salvar'">A edição retira a ficha do catálogo até nova publicação.</p>
  <p v-if="task==='mesmo'">A correspondência fica registrada sem juntar fichas. Rejeite o candidato redundante.</p>
  <label v-if="['mesmo','distintos','rejeitado'].includes(task)">Justificativa<textarea required minlength="3" v-model.trim="reason"></textarea></label>
- <label v-if="task==='publicar'"><input type="checkbox" required v-model="authorized"> Revisei os campos e confirmo a autorização para divulgação comercial.</label>
- <div class="actions"><button :disabled="busy">Confirmar</button><button class="light" type="button" @click="task='';error=''" :disabled="busy">Voltar</button></div>
+ <Field v-if="task==='nota'" name="nota" label="Nota interna" v-model="reason"/>
+ <p v-if="['mesmo','distintos','rejeitado'].includes(task)&&reason.trim().length<3">Informe pelo menos três caracteres.</p>
+ <label v-if="task==='publicar'" ><input type="checkbox" required v-model="authorized"> Revisei os campos e confirmo a autorização para divulgação comercial.</label>
+ <div class="actions"><button :disabled="blocked">Confirmar</button><button class="light" type="button" @click="task='';error='';reason='';authorized=false" :disabled="busy">Voltar</button></div>
  </form>
- <form v-else-if="edit" @submit.prevent="task=section==='categorias'?'categoria':'salvar'">
- <label v-if="section==='categorias'">Nome da categoria<input v-model.trim="form.nome" required></label>
- <template v-else><p>Preencha somente dados comerciais autorizados. Não inclua dados pessoais do cadastro.</p>
- <label>Categoria<select required v-model="form.categoria"><option value="">Selecione</option><option v-for="c in categories" :value="c.id">{{c.nome}}</option></select></label>
- <p v-if="!categories.length">Cadastre uma categoria antes de salvar.</p>
- <div class="grid"><label v-for="(title,k) in fields">{{title}}<input v-model.trim="form[k]" :required="['nome','municipio','uf'].includes(k)" :maxlength="k==='uf'?2:500"></label></div>
+ <form v-else-if="edit" novalidate @submit.prevent="check">
+ <small>* Campo obrigatório</small>
+ <template v-if="section==='categorias'">
+ <Field name="nome" label="Nome da categoria" :required="true" :error="categoryError" v-model="form.nome"/>
+ <Field name="parent_id" label="Categoria superior (opcional)" :options="categories.filter(c=>!c.parent_id&&c.id!==row.id)" v-model="form.parent_id"/>
+ </template>
+ <template v-else><p>Informe apenas dados comerciais autorizados. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
+ <label>Filtrar categorias<input v-model="filter" type="search"></label>
+ <Field name="categoria" label="Categoria" :required="true" v-model="form.categoria" :options="options" :error="categoryError"/>
+ <p v-if="!loading&&!categories.length">Cadastre uma categoria antes de salvar.</p>
+ <div class="grid"><Field v-for="(title,k) in fields" :key="k" :name="k" :label="title" v-model="form[k]" :required="['nome','municipio','uf'].includes(k)" :choices="k==='municipio'?cities.filter(c=>!form.uf||c.uf===form.uf).map(c=>c.nome):null"/></div>
  <h3>Prévia pública</h3><p>{{form.nome}} · {{form.municipio}} {{form.uf}}</p><p>{{form.descricao}}</p></template>
- <button>Salvar</button></form>
+ <p v-if="issue" role="status">{{dirty?'Para salvar, confira '+issue:'Preencha os campos obrigatórios para salvar.'}}</p>
+ <button type="button" v-if="issue" class="light" @click="check">Ir ao campo</button>
+ <button :disabled="blocked">Salvar</button></form>
  <template v-else>
  <div v-if="section==='conflitos'" class="compare"><section><h3>Entrada</h3>{{row.nome}} · {{row.municipio}}<p>{{row.cnpj}} · {{row.entrada}}</p></section>
  <section><h3>Existente</h3>{{row.anterior}} · {{row.cidade_anterior}}<p>{{row.cnpj_anterior}} · {{row.existente}}</p></section></div>
  <section v-if="section==='fichas'" class="box"><small>Prévia do perfil público</small><h2>{{row.nome}}</h2>{{row.categoria}} · {{row.municipio}} / {{row.uf}}<p>{{row.descricao}}</p><p v-for="k in ['endereco','telefone','whatsapp','site']">{{row[k]}}</p></section>
+ <template v-if="section==='fila'">
+ <div class="line"><button :disabled="!previous" @click="$emit('step',-1)">Anterior</button><button :disabled="!next" @click="$emit('step',1)">Próximo</button></div>
+ <p v-for="k in (admin?['cnpj','categoria','prioridade','fonte']:['categoria','prioridade'])" v-show="!row[k]">{{label(k)}} não informado</p>
+ <button v-if="admin" @click="task='nota';reason=row.nota||''">Anotação interna</button></template>
+ <Offers v-if="admin&&section==='fichas'&&row.situacao!=='arquivado'" :listing="row.id" @dirty="offerDirty=$event" @changed="changed=true"/>
+ <p v-if="changed" role="status">Oferta atualizada. Feche e reabra a ficha para revisar o rascunho.</p>
  <h3>Informações internas</h3>
- <dl><template v-for="(value,k) in row"><template v-if="value!==null&&value!==''"><dt>{{label(k)}}</dt><dd>{{typeof value==='boolean'?(value?'Sim':'Não'):value}}</dd></template></template></dl>
- <div class="actions" v-if="admin">
+ <dl><template v-for="(value,k) in row"><template v-if="value!==null&&value!==''"><dt>{{label(k)}}</dt><dd>{{k==='cnpj'||k==='cnpj_anterior'?mask('cnpj',value):typeof value==='boolean'?(value?'Sim':'Não'):value}}</dd></template></template></dl>
+ <div class="actions" v-if="admin&&!changed&&!offerDirty">
  <template v-if="section==='fila'&&row.situacao==='pendente'"><button :disabled="row.conflito" @click="task='aprovado'">Aprovar</button><button class="light" @click="task='rejeitado'">Rejeitar</button></template>
  <button v-if="section==='fila'&&row.situacao==='aprovado'&&!row.ficha" @click="start(row.origem)">Criar ficha em branco</button>
  <template v-if="section==='conflitos'&&row.situacao==='pendente'"><button @click="task='mesmo'">Confirmar correspondência</button><button class="light" @click="task='distintos'">São distintos</button></template>
