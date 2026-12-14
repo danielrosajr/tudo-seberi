@@ -32,7 +32,7 @@ O levantamento preliminar de 72 registros não foi autorizado para publicação.
 - Experimente “pamonha”, “picadão”, “internet rural”, “conserto de celular”, “eletricista”, “gás de cozinha” e “frete”. A pesquisa considera nomes, categorias, palavras-chave, produtos, serviços, sinônimos, acentos e erros simples. Confira o perfil antes de presumir a oferta de um produto.
 - Categorias populares usam a quantidade de registros da cidade com desempate pela ordem da fonte. Os destaques ilustram categorias diferentes, sem métricas de audiência, avaliações ou patrocínio.
 - Salve pelo coração. Nos perfis reais em produção, o compartilhamento abre o WhatsApp e contatos dependem dos campos disponíveis. Na demo, ligações, links externos, mapas e compartilhamento estão desativados.
-- Publicar e Perfil sinalizam desenvolvimento. Ainda não há autenticação, cadastro, aprovação administrativa, CRM, módulos de empregos e classificados, pagamentos ou PWA.
+- Publicar e Perfil sinalizam desenvolvimento. Na demonstração ainda não há autenticação, cadastro, aprovação administrativa, CRM, módulos de empregos e classificados, pagamentos ou PWA.
 
 ## Arquitetura e dados
 
@@ -49,6 +49,10 @@ Exija ID único e estável, nome, município e UF. Separe categorias, produtos, 
 Em produção, só inclua estabelecimentos com autorização, licença e campos revisados. Remova dados pessoais, duplicidades e notas internas antes de versionar. Marque publicar=true e verificacao=verificado após aprovação. O build seleciona campos públicos e exclui exemplos por prefixo ou indicador. Revisão humana continua indispensável.
 
 O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O protótipo SQL anterior foi arquivado. As migrations e as ferramentas isoladas para a próxima versão estão descritas em [Configuração local do Supabase](docs/SUPABASE_SETUP.md). A integração local com Auth e PostgREST foi validada com dados sintéticos. A interface pública segue desconectada. Nunca inclua senhas, service_role ou dados administrativos no cliente.
+
+## Administração local · v0.3.0 em preparação
+
+Com Supabase local e as cinco migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos.
 
 ## Publicação
 

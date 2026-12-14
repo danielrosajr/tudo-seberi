@@ -6,6 +6,7 @@
   "node": ">=22"
  },
  "scripts": {
+  "admin": "node serve.mjs",
   "test": "node test-db.mjs",
   "test:local": "node test-local.mjs",
   "check:local": "node check-local.mjs"

@@ -54,7 +54,7 @@ try {
         await one(
           'with touched as (update directory.listings set publicar=false returning *) select count(*) from touched',
         ).catch((e) => {
-          if (!id && e.code === '42501') return 0;
+          if (e.code === '42501') return 0;
           throw e;
         }),
         0,
@@ -66,19 +66,22 @@ try {
     }
     if (!id) await denied('select * from review.candidates');
     if (id === member) {
-      assert.equal(await one('select count(*) from review.profiles'), 1);
-      assert.equal(await one('select count(*) from review.history'), 0);
+      assert.equal(await one('select count(*) from public.my_role()'), 1);
+      await denied('select * from review.history');
     }
   }
   console.log('OK visibilidade, escrita e bloqueio de autopromoção');
+  await db.exec('reset role');
   assert.equal(await one("select review.valid_cnpj('12345678000195')"), true);
+  await identity(admin);
   await assert.rejects(stage([{ ...record, cnpj: '12345678000190' }]));
   await assert.rejects(stage([record, { ...record, id: 'b', uf: '?' }]));
-  assert.equal(await one('select count(*) from review.batches'), 0);
+  await denied('select * from review.batches');
   assert.equal((await stage([record])).added, 1);
   assert.equal((await stage([record])).repeated, true);
   assert.equal((await stage([{ ...record, nome: 'Alterado' }])).conflicts, 1);
   assert.equal((await stage([record, { ...record, id: 'test-b' }])).conflicts, 1);
+  await db.exec('reset role');
   assert.equal(await one('select count(*) from review.duplicates'), 2);
   assert.equal(await one('select count(*) from review.candidates'), 2);
   assert.equal(await one('select count(*) from public.review_queue() where possible_duplicate'), 2);
@@ -97,18 +100,13 @@ try {
     code: '23514',
   });
   await db.exec("update directory.listings set verificacao='verificado',publicar=true where id='draft'");
-  await identity(reviewer);
-  assert.equal(await one('select count(*) from review.candidates'), 2);
-  assert.equal(
-    await one(
-      "with t as (update review.candidates set state='rejeitado' returning *) select count(*) from t",
-    ),
-    0,
-  );
-  await identity(member);
-  assert.equal(await one('select count(*) from review.candidates'), 0);
-  assert.equal(await one('select count(*) from review.duplicates'), 0);
-  assert.equal(await one('select count(*) from review.batches'), 0);
+  for (const user of [reviewer, member, admin]) {
+    await identity(user);
+    for (const table of ['candidates','duplicates','batches','history','profiles'])
+      await denied('select * from review.' + table);
+    await denied("update review.candidates set state='rejeitado'");
+    await denied("update directory.listings set publicar=true");
+  }
   assert.equal(await one('select count(*) from public.businesses'), 2);
   await identity(null);
   await denied('select * from review.history');

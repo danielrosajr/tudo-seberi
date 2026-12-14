@@ -101,6 +101,8 @@ test('build isolado com arquivos privados simulados, demo e produção', async (
   ])
     await cp(file, join(cwd, file), { recursive: true });
   await mkdir(join(cwd, 'private'));
+  await mkdir(join(cwd, 'tools/backend/admin'), { recursive: true });
+  await writeFile(join(cwd, 'tools/backend/admin/main.js'), 'PRIVADO');
   for (const file of [
     'private/estabelecimentos_preliminares.csv',
     'Tudo_Seberi_PREVIA_LOCAL.html',

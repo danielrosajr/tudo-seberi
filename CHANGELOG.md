@@ -4,7 +4,10 @@
 
 - Migrations para catálogo, revisão privada, papéis, auditoria e importação idempotente.
 - Prévia de CSV/JSON, ferramentas locais, testes de políticas em memória e guia de configuração.
-- Validação local de Auth, PostgREST, SDK, RLS, auditoria e publicação com dados sintéticos. Interface administrativa pendente. Demonstração preservada na v0.2.0.
+- Validação local de Auth, PostgREST, SDK, RLS, auditoria e publicação com dados sintéticos. Demonstração preservada na v0.2.0.
+- Painel local em Vue com login, recuperação via Mailpit, sessão persistente, dashboard, fila, categorias, fichas, conflitos, importação assistida e histórico.
+- Duas migrations para restringir o acesso direto, disponibilizar RPCs autorizadas e corrigir a justificativa de duplicidades. Cadastro público desativado.
+- Testes reais do painel com Chrome e Playwright em desktop e celular, Auth, PostgREST e SDK oficial.
 
 ## [0.2.0] - 2026-12-11
 
