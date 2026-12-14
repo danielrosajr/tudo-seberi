@@ -1,4 +1,4 @@
--- Executar somente em um projeto Supabase novo ou após revisão do schema.
+-- PROTÓTIPO ARQUIVADO. Não executar junto às migrations. Consulte docs/SUPABASE_SETUP.md.
 -- Tabela de dados comerciais destinados à publicação, NÃO a base bruta/CRM.
 create table public.businesses (
  id text primary key, nome text not null, categoria text not null default 'Outros',

@@ -1,5 +1,11 @@
 # Changelog
 
+## Em preparação · v0.3.0
+
+- Migrations para catálogo, revisão privada, papéis, auditoria e importação idempotente.
+- Prévia de CSV/JSON, ferramentas locais, testes de políticas em memória e guia de configuração.
+- Validação local de Auth, PostgREST, SDK, RLS, auditoria e publicação com dados sintéticos. Interface administrativa pendente. Demonstração preservada na v0.2.0.
+
 ## [0.2.0] - 2026-12-11
 
 ### Adicionado

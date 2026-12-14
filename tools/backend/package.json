@@ -1,0 +1,20 @@
+{
+ "name": "tudo-seberi-backend-tools",
+ "private": true,
+ "type": "module",
+ "engines": {
+  "node": ">=22"
+ },
+ "scripts": {
+  "test": "node test-db.mjs",
+  "test:local": "node test-local.mjs",
+  "check:local": "node check-local.mjs"
+ },
+ "dependencies": {
+  "@supabase/supabase-js": "^2.0.0"
+ },
+ "devDependencies": {
+  "@electric-sql/pglite": "0.6.3",
+  "supabase": "3.6.0"
+ }
+}

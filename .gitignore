@@ -6,3 +6,7 @@ node_modules/
 config.local.js
 Tudo_Seberi_PREVIA_LOCAL.html
 estabelecimentos_preliminares.csv
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

@@ -48,7 +48,7 @@ Exija ID único e estável, nome, município e UF. Separe categorias, produtos, 
 
 Em produção, só inclua estabelecimentos com autorização, licença e campos revisados. Remova dados pessoais, duplicidades e notas internas antes de versionar. Marque publicar=true e verificacao=verificado após aprovação. O build seleciona campos públicos e exclui exemplos por prefixo ou indicador. Revisão humana continua indispensável.
 
-O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O SQL de supabase/001_businesses.sql foi preparado com RLS e ainda não foi aplicado ou testado em uma instância real. Nunca inclua senhas, service_role ou dados administrativos no cliente.
+O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O protótipo SQL anterior foi arquivado. As migrations e as ferramentas isoladas para a próxima versão estão descritas em [Configuração local do Supabase](docs/SUPABASE_SETUP.md). A integração local com Auth e PostgREST foi validada com dados sintéticos. A interface pública segue desconectada. Nunca inclua senhas, service_role ou dados administrativos no cliente.
 
 ## Publicação
 
