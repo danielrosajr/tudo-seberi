@@ -72,6 +72,33 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
   assert.equal((await list({})).total, 0);
   assert.equal(await query("select count(*) from public.review_queue() where nome='Loja de Ensaio'"), 0);
   await assert.rejects(query('select public.registry_stats()'), { code: '42501' });
+  for (const op of ['quality_page', 'smart_batch', 'pair_batch'])
+    await assert.rejects(query('select public.' + op + '()'), { code: '42501' });
+  await identity(admin);
+  assert.equal(await query('select public.app_contract()'), '20261215000700');
+  assert.equal((await query('select public.smart_batch()')).eligible, 0);
+  const pairs = await query('select public.pair_batch()');
+  assert.equal(pairs.eligible, 0);
+  assert.equal(pairs.rows.length, 1);
+  await assert.rejects(query("select public.pair_batch('{}',1,$1)", [pairs.token]), { code: 'TS601' });
+  assert.equal((await query('select public.quality_page()')).counts.Conflito, 2);
+  // Exclusivamente PGlite. Exercita o ramo de fontes independentes que a chave única normalmente impede.
+  await db.exec('reset role;begin;alter table review.candidates drop constraint candidates_cnpj_key');
+  await db.query('update review.candidates set cnpj=$1,payload=payload||$2::jsonb where source_id=$3', [
+    candidate.cnpj,
+    JSON.stringify({ cnpj: candidate.cnpj, matriz_filial: 'Filial', razao_social: candidate.razao_social }),
+    second.id,
+  ]);
+  assert.equal((await query('select public.pair_batch()')).eligible, 0);
+  await db.query(
+    "update review.candidates set payload=payload||jsonb_build_object('matriz_filial','Matriz') where source_id=$1",
+    [second.id],
+  );
+  const strong = await query('select public.pair_batch()');
+  assert.equal(strong.selected, 1);
+  assert.equal((await query("select public.pair_batch('{}',1,$1)", [strong.token])).done, 1);
+  assert.ok((await query("select public.pair_batch('{}',1,$1)", [strong.token])).repeated);
+  await db.exec('rollback');
   await identity(admin);
   assert.equal((await query('select public.registry_stats()')).Candidatos, 2);
   for (const q of ['Sociedade', '0000001', 'ZZ.ZZZ.000/0001-04']) assert.equal((await list({ q })).total, 1);

@@ -1,5 +1,10 @@
 export const routes = {
   inicio: 'Visão geral',
+  triagem: 'Triagem inteligente',
+  pares: 'Resolver duplicidades elegíveis',
+  qualidade: 'Qualidade cadastral',
+  acoes: 'Próximas ações',
+  suporte: 'Diagnóstico e suporte',
   fila: 'Fila de revisão',
   fichas: 'Estabelecimentos',
   conflitos: 'Duplicidades',

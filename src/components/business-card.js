@@ -5,7 +5,7 @@ export const BusinessCard = {
   components: { Icon },
   props: ['business', 'favorite', 'detail', 'mode'],
   emits: ['favorite', 'share'],
-  methods: { photo(id){return '/media?ficha='+encodeURIComponent(this.business.id)+'&asset='+encodeURIComponent(id)},categoryIcon, safeUrl, phoneDigits, encodeURIComponent },
+  methods: { photo(id){if(this.mode==='preview')return id;return '/media?ficha='+encodeURIComponent(this.business.id)+'&asset='+encodeURIComponent(id)},categoryIcon, safeUrl, phoneDigits, encodeURIComponent },
   computed: {
     example() {
       return this.business.demo || this.business.id.startsWith('demo-');
@@ -30,7 +30,7 @@ export const BusinessCard = {
    <h1 v-if="detail">{{business.name}}</h1>
    <h3 v-else><a :href="'#/comercios/'+encodeURIComponent(business.id)">{{business.name}}</a></h3>
   </div>
-  <button class="heart" :aria-pressed="favorite" :aria-label="'Favorito: '+business.name" @click="$emit('favorite',business.id)"><Icon name="heart"/></button>
+  <button v-if="mode!=='preview'" class="heart" :aria-pressed="favorite" :aria-label="'Favorito: '+business.name" @click="$emit('favorite',business.id)"><Icon name="heart"/></button>
  </div>
  <p>{{detail?business.description:[...business.products,...business.services].join(' · ')||business.address||business.city}}</p>
  <div class="row meta"><Icon name="pin"/>{{business.city}}, {{business.uf}} <small>{{example?'Exemplo fictício':business.verified?'Verificado':'A confirmar'}}</small></div>
@@ -60,7 +60,7 @@ export const BusinessCard = {
     <p>{{business.source||'Origem não informada.'}} {{business.notes}}</p>
     <a v-if="safeUrl(business.reference)" :href="safeUrl(business.reference)" rel="noreferrer" target="_blank">Consultar fonte original</a>
    </section>
-   <button class="primary" @click="$emit('share',business)"><Icon name="share"/>{{publicProfile?'Compartilhar no WhatsApp':'Copiar link local'}}</button>
+   <button v-if="mode!=='preview'" class="primary" @click="$emit('share',business)"><Icon name="share"/>{{publicProfile?'Compartilhar no WhatsApp':'Copiar link local'}}</button>
   </template>
  </template>
 </article>`,

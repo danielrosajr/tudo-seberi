@@ -1,0 +1,86 @@
+import { diagnose } from '/errors.js';
+export const health = Vue.reactive({
+  build: '',
+  current: '',
+  contract: '',
+  migration: '20261215000700',
+  online: false,
+  stale: false,
+  logs: [],
+  latest: null,
+  limit: 50,
+});
+export function failure(error, status, operation, write = false) {
+  const issue = diagnose(error, status, operation, write, health.build);
+  health.latest = issue;
+  health.logs.unshift(issue.report);
+  health.logs.splice(health.limit);
+  return Object.assign(Error(issue.message), { issue });
+}
+export async function check(write = false) {
+  try {
+    const response = await fetch('/version', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw Error();
+    const v = await response.json();
+    health.build ||= v.build;
+    health.current = v.build;
+    health.contract = v.contract;
+    health.online = true;
+    health.stale = v.build !== health.build || v.contract !== health.migration || v.front !== 61;
+  } catch {
+    health.online = false;
+    if (write) throw failure({}, 0, 'version');
+    return;
+  }
+  if (write && health.stale) throw failure({ code: 'TS602' }, 409, 'version');
+}
+export const Support = {
+  props: ['full'],
+  data: () => ({ h: health, query: '', day: '', level: '', copied: '', checks: {} }),
+  computed: {
+    filtered() {
+      return this.h.logs.filter(
+        (x) =>
+          [x.codigo, x.modulo, x.operacao].join(' ').toLowerCase().includes(this.query.toLowerCase()) &&
+          x.data.startsWith(this.day) &&
+          (!this.level || x.gravidade === this.level),
+      );
+    },
+  },
+  mounted() {
+    if (this.full) this.test();
+  },
+  methods: {
+    async test() {
+      await check();
+      try {
+        this.checks = await (await fetch('/health')).json();
+      } catch {
+        this.checks = { serviços: false };
+      }
+    },
+    async copy(value) {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
+        this.copied = 'Relatório copiado.';
+      } catch {
+        this.copied = 'Selecione e copie os detalhes manualmente.';
+      }
+    },
+    reload() {
+      if (confirm('Atualizar agora? Alterações não salvas serão descartadas.')) location.reload();
+    },
+  },
+  template: `<section v-if="full" class="box"><h2>Diagnóstico e suporte</h2>
+ <p>Painel 0.3.0 · etapa 6.1 · {{h.build}} · servidor {{h.current}}</p><p>Banco {{h.online?'acessível':'sem resposta'}} · contrato {{h.contract||'indisponível'}} · migration necessária {{h.migration}} · {{!h.online?'sem confirmação':h.stale?'incompatível':'compatível'}}</p>
+ <p v-for="(ok,name) in checks">{{name}} · {{ok?'disponível':'sem resposta'}}</p>
+ <button @click="test">Verificar serviços</button><h3>Erros desta página</h3><p>Somente em memória até fechar ou atualizar. Horários em UTC. A auditoria é independente.</p>
+ <div class="grid"><label>Módulo, operação ou código<input v-model="query"></label><label>Data<input type="date" v-model="day"></label><label>Gravidade<select v-model="level"><option value="">Todas</option><option>alta</option><option>aviso</option></select></label>
+ <label>Máximo de erros<select v-model.number="h.limit" @change="h.logs.splice(h.limit)"><option>10</option><option>50</option><option>100</option></select></label></div>
+ <button @click="copy({versao:h.build,contrato:h.contract,servicos:checks,erros:filtered})">Copiar relatório</button>{{copied}}
+ <details v-for="r in filtered"><summary>{{r.data}} · {{r.codigo}} · {{r.operacao}}</summary><code>{{r}}</code></details></section>
+ <div v-else><section v-if="h.stale" role="alert" class="box"><strong>Nova versão ou contrato incompatível</strong><p>Gravações bloqueadas. Guarde suas alterações antes de atualizar. Se persistir, confira as migrations.</p><button @click="reload">Atualizar página</button></section>
+ <section v-if="h.latest" class="box" role="alert"><b>{{h.latest.title}}</b><p>{{h.latest.reason}} {{h.latest.action}} {{h.latest.report.resultado}}</p>{{h.latest.report.codigo}}
+ <details><summary>Detalhes técnicos</summary><code>{{h.latest.report}}</code></details>
+ <button @click="copy(h.latest.report)">Copiar para suporte</button> {{copied}} <button v-if="h.latest.report.operacao==='version'" @click="test">Tentar novamente</button><button @click="h.latest=null">Dispensar</button></section></div>`,
+};

@@ -65,10 +65,10 @@ export const Registry = {
         this.$emit('dirty', false);
       }
     },
-    search() {
+    search(term = '') {
       if (confirm('Enviar somente o nome fantasia exibido ao Google para pesquisa externa?'))
         window.open(
-          'https://www.google.com/search?q=' + encodeURIComponent(this.row.fantasia),
+          'https://www.google.com/search?q=' + encodeURIComponent([this.row.fantasia, term].join(' ').trim()),
           '_blank',
           'noopener,noreferrer',
         );
@@ -102,7 +102,8 @@ export const Registry = {
  <p>{{row.fonte||'Sem fonte'}} · {{row.municipio}} / {{row.uf}}</p>
  <p v-if="row.cadastro">Situação {{row.cadastro}} na fonte · {{row.unidade}} · abertura {{row.abertura}}</p>
  <p>CNPJ · {{row.cnpj||'Não informado'}}</p><p>Razão social · {{row.razao||'Sem informação'}}</p><p>Nome fantasia · {{row.fantasia||'Sem informação'}}</p>
- <button v-if="row.fantasia" class="light" @click="search">Pesquisar nome fantasia ↗</button>
+ <button v-if="row.fantasia" class="light" @click="search()">Pesquisar nome fantasia ↗</button>
+ <template v-if="row.fantasia"><button class="light" v-for="term in ['site oficial','redes sociais','contato comercial']" @click="search(term)">Pesquisar {{term}} ↗</button></template>
  <p v-if="row.cnae">CNAE principal · {{row.cnae}}</p>
  <details v-if="row.secundarios"><summary>CNAEs secundários</summary>{{row.secundarios}}</details>
  <p v-if="row.preliminar">Referência preliminar · {{row.preliminar}}</p></section>

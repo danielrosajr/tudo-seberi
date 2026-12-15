@@ -104,7 +104,16 @@ export const Work = {
       return '';
     },
   },
+  beforeUnmount() {
+    window.removeEventListener('beforeunload', this.leave);
+    window.removeEventListener('hashchange', this.leave, true);
+  },
   async mounted() {
+    if (!this.row) {
+      this.originHash = location.hash;
+      window.addEventListener('beforeunload', this.leave);
+      window.addEventListener('hashchange', this.leave, true);
+    }
     if (this.section !== 'nova') await this.load();
     if (this.section !== 'usuarios') {
       try {
@@ -120,6 +129,17 @@ export const Work = {
     }
   },
   methods: {
+    leave(event) {
+      if (!this.form) return;
+      if (event.type === 'beforeunload') {
+        event.preventDefault();
+        event.returnValue = true;
+      } else if (this.busy || !confirm('Descartar alterações privadas?')) {
+        event.stopImmediatePropagation();
+        history.replaceState(null, '', this.originHash);
+      }
+    },
+
     date: (v) => new Date(v).toLocaleString('pt-BR', { timeZone: zone }),
     async load() {
       this.busy = true;

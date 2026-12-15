@@ -104,7 +104,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '13',
+    '15',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']
@@ -241,6 +241,7 @@ async function test() {
   await (
     await import('./test-work.mjs')
   ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });
+  await (await import('./test-intelligence.mjs')).exercise({ sql, admin, ok, guest });
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);
@@ -255,7 +256,11 @@ test().catch((error) => {
     error.stack
       ?.split('\n')
       .find(
-        (s) => s.includes('test-work.mjs') || s.includes('test-browser.mjs') || s.includes('test-local.mjs'),
+        (s) =>
+          s.includes('test-intelligence.mjs') ||
+          s.includes('test-work.mjs') ||
+          s.includes('test-browser.mjs') ||
+          s.includes('test-local.mjs'),
       ),
   );
   process.exitCode = 1;

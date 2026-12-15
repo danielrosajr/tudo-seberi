@@ -30,7 +30,7 @@ supabase migration list --local
 npm run test:local --prefix tools/backend
 ```
 
-Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as doze migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
+Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as treze migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
 
 ### Validação local de 14/12/2026
 
@@ -278,3 +278,13 @@ Para ensaiar a restauração, use somente uma pilha descartável vazia como a de
 Uma execução de test:local com Playwright, 2.000 candidatos sintéticos adicionais e Storage local mediu em ms importação 644,5, repetição 114,7, painel 5,5, pesquisa 27,5, filtros 47,4, página 19 16,3, comparação 7, histórico comercial 5,3, agenda 4,4, painel comercial 5,1, cinco colunas 23,4, upload 305,5 e imagem pública 13,1. São amostras individuais locais. A conversão síncrona de imagens merece isolamento antes de uso concorrente.
 
 Para a etapa seguinte, revisar contas antigas individualmente, unificar a prévia com o perfil final, validar recuperação integral em outra máquina, testar falhas de rede durante a cópia e ampliar cobertura de edição simultânea. Manter a entrada pública e a coleta desligadas até concluir os controles acima. Permanecem as pendências de produção, LGPD, retenção, MFA, monitoramento e recuperação.
+
+## 10. Etapa 6.1
+
+Antes de alterar a instância, faça a cópia verificada da seção 7 com o Storage da seção 9. A migration 20261215000700_intelligence.sql adiciona contrato público somente de versão, consultas administrativas, avaliações privadas e recibos com RLS. Execute apenas `supabase migration up --local` no projeto local correto. Reinicie painel e catálogo. Acesse /version e /health na porta 5174. Atualize manualmente abas anteriores à versão 6.1 após guardar alterações. O número do contrato identifica a última migration exigida. Não substitui a conferência da lista de migrations.
+
+Consulte [suporte](SUPORTE.md), [triagem](TRIAGEM.md) e [qualidade](QUALIDADE.md). A implantação não executa a triagem. Não use as operações administrativas na base real como teste. O script test-intelligence.mjs roda exclusivamente no ambiente descartável de test:local. A massa adicional de 2.000 candidatos é sintética e simula o tipo de lote real. Os 127 pares encadeados deixam 1.872 selecionáveis para medir a aprovação com geração de fichas. No teste em memória apenas, uma transação temporária simula duas fontes com CNPJ coincidente e é revertida integralmente. A restrição de unicidade é preservada em todas as migrations.
+
+Na última execução local, prévia 78,8 ms, análise de pares 190,2 ms, aprovação com rascunhos 2.895,9 ms, nova prévia 57,2 ms, qualidade 57,2 ms, filtros e tabela paginada 92,7 ms e pesquisa com fila 111,1 ms. A etapa mais longa é a criação transacional de rascunhos. Use seleções menores quando necessário. São medições individuais sem garantia de latência. Para evitar gravações duplicadas após perda de conexão, consulte o histórico e os recibos antes de uma nova seleção.
+
+Pendências do piloto incluem vincular competência a cada arquivo, refinar evidências de identidade sem enfraquecer a unicidade, enriquecer os relatórios de exclusão, expandir diagnóstico para fluxos legados e homologar as telas com o proprietário. Mantêm-se desligadas solicitações públicas e coleta de métricas.

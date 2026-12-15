@@ -55,6 +55,7 @@ export const Panel = {
             'cnpj',
             'vinculo',
             'ticket',
+            'id',
             'fase',
             'etapa',
             'contato',
@@ -162,6 +163,8 @@ export const Panel = {
     },
     title(item) {
       const names = {
+        'review.field_checks': 'Avaliação privada',
+        'review.receipts': 'Operação em lote',
         'review.work': 'Atividade administrativa',
         'directory.presentation': 'Perfil comercial',
         'review.roles': 'Permissão',

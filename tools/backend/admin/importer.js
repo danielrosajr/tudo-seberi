@@ -1,3 +1,4 @@
+import {failure} from './support.js';
 import { parseFile, syntheticOnly } from '/parse.js';
 import { mask } from '../validation.js';
 import { list, rpc } from './api.js';
@@ -29,7 +30,7 @@ export const Importer = {
         preview.private = !syntheticOnly(preview.records);
         this.preview = preview;
       } catch (e) {
-        this.error = e.message;
+        this.error = failure({code:'TS605'},400,'import').message;
       } finally {
         this.busy = false;
       }

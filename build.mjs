@@ -13,6 +13,7 @@ for (const p of [
   'logo.svg',
   'cidade.svg',
   'src/main.js',
+  'src/errors.js',
   'src/components/business-card.js',
   'src/components/icons.js',
   'src/components/layout.js',

@@ -1,18 +1,32 @@
+import { check, failure } from './support.js';
+await check();
+setInterval(() => check(), 60000);
+window.addEventListener('focus', () => check());
 const { url, key } = await (await fetch('/settings')).json();
 export const client = supabase.createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
 });
 export async function rpc(name, args = {}) {
+  const write =
+    [
+      'check_field',
+      'panel_write',
+      'decide_candidate',
+      'stage_candidates',
+      'save_work',
+      'review_batch',
+      'resolve_pair',
+      'smart_batch',
+      'pair_batch',
+    ].includes(name) ||
+    !!args.action_name ||
+    !!args.changes;
+  if (write) await check(true);
   const { data, error, status } = await client.rpc(name, args);
   if (error) {
-    if (status === 401 || error.code === '42501') window.dispatchEvent(new Event('unauthorized'));
-    throw Error(
-      error.code === '23505'
-        ? 'Já existe um registro com esses dados.'
-        : error.code === 'P0001'
-          ? error.message
-          : 'Não foi possível concluir. Confira os campos e a conexão local.',
-    );
+    const problem = failure(error, status, name, write);
+    if (problem.issue.report.codigo === 'TS-AUTH-001') window.dispatchEvent(new Event('unauthorized'));
+    throw problem;
   }
   return data;
 }

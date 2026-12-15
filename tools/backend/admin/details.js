@@ -269,7 +269,7 @@ export const Details = {
  <div class="line"><button :disabled="!previous" @click="$emit('step',-1)">Anterior</button><button :disabled="!next" @click="$emit('step',1)">Próximo</button></div>
  <p v-for="k in (admin?['cnpj','categoria','prioridade','fonte']:['categoria','prioridade'])" v-show="!row[k]">{{label(k)}} não informado</p>
  <button v-if="admin" @click="task='nota';reason=row.nota||''">Anotação interna</button></template>
- <Profile v-if="row.id&&admin&&!workDirty&&!offerDirty&&section==='fichas'&&row.situacao!=='arquivado'" :id="row.id" @busy="busy=$event" @dirty="profileDirty=$event" @changed="changed=true"/>
+ <Profile :row="row" v-if="row.id&&admin&&!workDirty&&!offerDirty&&section==='fichas'&&row.situacao!=='arquivado'" :id="row.id" @busy="busy=$event" @dirty="profileDirty=$event" @changed="changed=true"/>
  <Offers v-if="row.id&&admin&&!workDirty&&!profileDirty&&section==='fichas'&&row.situacao!=='arquivado'" :listing="row.id" @dirty="offerDirty=$event" @changed="changed=true"/>
  <p v-if="changed" role="status">Oferta atualizada ou perfil alterado. Feche e reabra a ficha para revisar o rascunho.</p>
  <p role="alert" v-if="row.publicada">Envolve uma ficha publicada. Confira a exposição antes de decidir.</p>

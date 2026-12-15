@@ -23,3 +23,9 @@
 - Use Semantic Versioning e Conventional Commits. Atualize CHANGELOG.md em cada versão, README.md quando necessário e sincronize package.json e indicadores de versão.
 - Execute npm test e npm run build antes de enviar. Nunca faça force push. Evite mudanças alheias à tarefa e grandes refatorações sem justificativa. Documente decisões técnicas, limitações e pendências.
 - Preserve o workflow do GitHub Pages para demonstração não comercial. A hospedagem comercial será definida depois.
+
+## Padrão obrigatório de operação e suporte
+
+Todos os módulos devem seguir [o padrão de suporte](docs/SUPORTE.md). Identifique versão e contrato, bloqueie gravações incompatíveis e avise sobre atualizações sem recarregar à força. Use linguagem compreensível, códigos estáveis, causas honestas, orientação para recuperação e diagnósticos sanitizados por lista de permissão. Proteja dados privados. Nunca envie relatórios automaticamente.
+Preserve alterações não salvas, filtros e rascunhos. Valide durante a edição. Garanta acessibilidade, teclado, contraste, modos claro e escuro e uso em celulares com conexão lenta. Priorize moradores idosos e pessoas sem formação técnica.
+Diferencie dados confirmados, históricos, ausentes e não verificados. Exija autorização, prévia, confirmação, limite, transação, revalidação, controle de concorrência, idempotência, auditoria e resultado verificável para lotes. Teste erros, permissões, versões incompatíveis, concorrência e recuperação com dados sintéticos em ambiente descartável.

@@ -18,6 +18,10 @@ const settings = localSettings({ SUPABASE_URL: env.API_URL, SUPABASE_PUBLISHABLE
 const port = process.env.SEBERI_TEST ? 5274 : 5174;
 const paths = new Map(
   Object.entries({
+    '/src/components/business-card.js': '../../src/components/business-card.js',
+    '/src/components/icons.js': '../../src/components/icons.js',
+    '/src/data/navigation.js': '../../src/data/navigation.js',
+    '/errors.js': '../../src/errors.js',
     '/': 'admin/index.html',
     '/vue.js': '../../vendor/vue.global.js',
     '/logo.svg': '../../logo.svg',
@@ -28,6 +32,8 @@ const paths = new Map(
   }),
 );
 for (const file of [
+  'support.js',
+  'intelligence.js',
   'main.js',
   'auth.js',
   'api.js',
@@ -57,10 +63,42 @@ createServer(async (req, res) => {
       "; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   );
   const path = req.url.split('?')[0];
+  if (req.headers.host === '127.0.0.1:' + port && ['/health', '/version'].includes(path)) {
+    res.setHeader('Content-Type', 'application/json');
+    const probe = async (path) => {
+      try {
+        return await fetch(settings.url + path, {
+          headers: { apikey: settings.key },
+          signal: AbortSignal.timeout(3000),
+          redirect: 'error',
+        });
+      } catch {
+        return null;
+      }
+    };
+    if (path === '/health') {
+      const [auth, storage] = await Promise.all(['/auth/v1/health', '/storage/v1/status'].map(probe));
+      return res.end(JSON.stringify({ Autenticação: !!auth?.ok, Storage: !!storage?.ok }));
+    }
+    const backend = await probe('/rest/v1/rpc/app_contract');
+    if (!backend?.ok && backend?.status !== 404) {
+      res.writeHead(503);
+      return res.end();
+    }
+    let build = 'local';
+    try {
+      build = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      }).trim();
+    } catch {}
+    return res.end(JSON.stringify({ build, front: 61, contract: backend.ok ? await backend.json() : null }));
+  }
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
     try {
       return await media(req, res);
-    } catch {
+    } catch (e) {
+      if (e.invalid) res.setHeader('X-Seberi-Error', 'TS604');
       res.writeHead(404);
       return res.end();
     }

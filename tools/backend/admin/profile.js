@@ -1,4 +1,6 @@
-import { client, rpc } from './api.js';
+import { BusinessCard } from '/src/components/business-card.js';
+import { check, failure } from './support.js';
+import { client, rpc, list } from './api.js';
 import { Field } from './field.js';
 import { problem, canonical } from '../validation.js';
 const fields = {
@@ -47,10 +49,11 @@ function validate(k, v) {
   return problem(k, v);
 }
 export const Profile = {
-  props: ['id'],
-  components: { Field },
+  props: ['id', 'row'],
+  components: { Field, BusinessCard },
   emits: ['busy', 'dirty', 'changed'],
   data: () => ({
+    card: null,
     fields,
     days,
     options,
@@ -99,14 +102,45 @@ export const Profile = {
       this.$emit('busy', true);
       try {
         await fn();
-      } catch {
-        this.error = 'Confira o formato, o limite e a conexão. Se houve outra edição, reabra a ficha.';
+      } catch (e) {
+        this.error = e.issue ? e.message : failure(e, 0, 'media', true).message;
       } finally {
         this.busy = false;
         this.$emit('busy', false);
       }
     },
+    showCard() {
+      this.run(async () => {
+        const offers = [];
+        for (let n = 1; ; n++) {
+          const part = await list('ofertas', { listing_id: this.id, size: 100 }, n);
+          offers.push(...part.rows);
+          if (!part.rows.length || offers.length >= part.total) break;
+        }
+        for (const k of Object.keys(this.photos))
+          if (!this.urls[k]) this.urls[k] = URL.createObjectURL(await (await this.request('GET', k)).blob());
+        const r = this.row;
+        this.card = {
+          id: this.id,
+          name: r.nome,
+          address: r.endereco,
+          description: r.descricao,
+          city: r.municipio,
+          uf: r.uf,
+          phone: r.telefone,
+          whatsapp: r.whatsapp,
+          website: r.site,
+          categories: [r.categoria],
+          details: this.form,
+          photos: this.urls,
+          verified: r.situacao === 'publicado',
+          products: offers.filter((x) => x.kind === 'produto').map((x) => x.nome),
+          services: offers.filter((x) => x.kind === 'servico').map((x) => x.nome),
+        };
+      });
+    },
     async load() {
+      this.card = null;
       const r = await rpc('profile_edit', { ficha: this.id });
       this.form = {
         ...Object.fromEntries(Object.keys(fields).map((k) => [k, ''])),
@@ -122,11 +156,18 @@ export const Profile = {
     async request(method, slot, file) {
       const asset = this.photos[slot] || '';
       const token = (await client.auth.getSession()).data.session.access_token;
+      await check(true);
       const response = await fetch(
         '/media?' + new URLSearchParams({ ficha: this.id, asset, previous: asset, slot }),
         { method, body: file, headers: { Authorization: 'Bearer ' + token } },
       );
-      if (!response.ok) throw Error();
+      if (!response.ok)
+        throw failure(
+          { code: response.headers.get('X-Seberi-Error') },
+          response.status,
+          'media',
+          method !== 'GET',
+        );
       return response;
     },
     async preview(key) {
@@ -162,7 +203,7 @@ export const Profile = {
   },
   template: `<details class="box"><summary>Endereço, links, horários, características e imagens</summary>
  <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status">Processando…</p>
- <template v-if="form">
+ <template v-if="form"><button :disabled="busy" @click="showCard">Visualizar perfil completo</button><BusinessCard v-if="card" :business="card" mode="preview" :detail="true"/>
  <form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
  <h3>Horários confirmados</h3><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>
  <div class="grid"><Field v-for="day in days" :name="day" :label="day" v-model="form.horarios[day]" :choices="['Fechado','Agendamento']" :error="validate(day,form.horarios[day])"/></div>

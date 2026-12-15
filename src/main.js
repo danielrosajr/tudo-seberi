@@ -1,3 +1,4 @@
+import {diagnose} from './errors.js';
 import config from '../config.js';
 import { createRepository, readLocalFile } from './data/repository.js';
 import { filterBusinesses } from './data/search.js';
@@ -177,7 +178,7 @@ createApp({
         error.value = '';
       } catch {
         setRows([]);
-        error.value = 'Sem conexão com o catálogo local.';
+        error.value = diagnose({},0,'catalog').message;
       } finally {
         refreshing = false;
       }

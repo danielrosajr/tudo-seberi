@@ -2,6 +2,14 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 6.1
+
+- Monitor de versão e contrato, avisos de incompatibilidade e diagnóstico local sanitizado.
+- Triagem paginada com aprovação cadastral, rascunhos condicionais e recibos idempotentes.
+- Análise conservadora de duplicidades, avaliação de campos, pontuações e fila de próximas ações.
+- Prévia com o componente do catálogo, pesquisas manuais e proteção adicional de edições.
+- Testes de permissões, incompatibilidade, concorrência, privacidade e carga. Roadmap e padrões permanentes atualizados.
+
 ### Etapa 6
 
 - Controle de acessos, auditoria, verificações contínuas de publicação e recuperação de candidatos.

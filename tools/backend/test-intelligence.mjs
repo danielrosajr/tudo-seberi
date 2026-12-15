@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+export async function exercise({ sql, admin, ok, guest }) {
+  if (!process.env.TEST_PROJECT?.startsWith('seberi-test-')) throw Error();
+  // Massa de ensaio restrita à pilha descartável. Simula o contrato privado sem dados reais.
+  sql(`set request.jwt.claim.sub='${admin.uid}';
+ with b as (insert into review.batches(fingerprint,total,kind) values('ensaio-61',2000,'real') returning id)
+ insert into review.candidates(source_id,batch_id,payload,match_key)
+ select 'ensaio-'||i,b.id,jsonb_build_object('nome','Loja simulada '||i,'nome_fantasia','Marca simulada '||i,'categoria','Ensaios','prioridade','Alta','origem','Simulação','municipio','Cidade modelo','uf','RS'),'ensaio-'||i from b,generate_series(1,2000) i;
+ insert into review.duplicates(batch_id,incoming_id,existing_id,reason,incoming)
+ select batch_id,source_id,'ensaio-'||(split_part(source_id,'-',2)::int+1),'nome',payload from review.candidates where source_id like 'ensaio-%' and split_part(source_id,'-',2)::int between 1 and 127;`);
+  async function measure(label, name, args) {
+    const start = performance.now();
+    const result = ok(await admin.api.rpc(name, args));
+    console.log(label, (performance.now() - start).toFixed(1), 'ms');
+    return result;
+  }
+  const criteria = { priority: 'Alta', area: 'Ensaios', drafts: true };
+  const preview = () => measure('Prévia', 'smart_batch', { criteria });
+  const first = await preview();
+  assert.equal(first.selected, 1872);
+  assert.equal(first.rows.length, 25);
+  const pairs = await measure('Análise de pares', 'pair_batch', {});
+  assert.equal(pairs.eligible, 0);
+  assert.ok(pairs.total >= 127);
+  assert.equal(
+    (
+      await admin.api.rpc('smart_batch', {
+        criteria,
+        omitted: [first.rows[0].ticket],
+        confirmation: first.token,
+      })
+    ).error.code,
+    'TS601',
+  );
+  assert.equal(
+    ok(await admin.api.rpc('smart_batch', { criteria, only_marked: true, omitted: [first.rows[0].ticket] }))
+      .selected,
+    1,
+  );
+  const args = { criteria, confirmation: first.token };
+  const before = ok(await guest.from('businesses').select('id')).length;
+  const applied = await measure('Aprovação e rascunhos', 'smart_batch', args);
+  assert.equal(applied.drafts, 1872);
+  assert.ok(ok(await admin.api.rpc('smart_batch', args)).repeated);
+  assert.equal((await preview()).eligible, 0);
+  assert.equal(ok(await guest.from('businesses').select('id')).length, before);
+  const filters = { area: 'Ensaios', state: 'aprovado', priority: 'Alta', missing: ['WhatsApp'] };
+  for (const [name, f, page_no] of [
+    ['Painel de qualidade', {}, 1],
+    ['Filtros e tabela', filters, 2],
+    ['Pesquisa e fila', { ...filters, q: 'simulada', action: 'Encontrar telefone' }, 5],
+  ]) {
+    const v = await measure(name, 'quality_page', { filters: f, page_no });
+    assert.equal(v.rows.length, 25);
+    if (f.area) {
+      assert.equal(v.total, 1872);
+      assert.equal(v.rows[0].profile, 50);
+    }
+    if (page_no === 2) {
+      const r = v.rows[0],
+        check = {
+          person: r.ticket,
+          field_name: 'WhatsApp',
+          decision: 'Não se aplica',
+          source_note: 'Fonte simulada',
+          revision_seen: r.revision,
+          version_seen: null,
+        };
+      assert.ok(ok(await admin.api.rpc('check_field', check)));
+      assert.equal((await admin.api.rpc('check_field', check)).error.code, 'TS606');
+      assert.equal(
+        ok(await admin.api.rpc('quality_page', { filters: { person: r.ticket } })).rows[0].checks.WhatsApp
+          .status,
+        'Não se aplica',
+      );
+    }
+  }
+}

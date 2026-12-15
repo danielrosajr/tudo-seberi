@@ -51,6 +51,12 @@ export async function browserTests([member, reviewer, admin]) {
         mask: [page.locator('header span:nth-child(2)')],
         maskColor: '#265e47',
       });
+      for (const route of ['triagem', 'qualidade', 'acoes', 'pares', 'suporte']) {
+        await page.goto(base + '#/admin/' + route);
+        if (route === 'suporte') await button('Copiar relatório').waitFor();
+        else await button('Anterior').waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      }
       await page.getByRole('link', { name: 'Estabelecimentos' }).click();
       await button('+ Nova ficha').click();
       await page.locator('dialog select[name=categoria]').waitFor();
@@ -105,7 +111,11 @@ export async function browserTests([member, reviewer, admin]) {
       { times: 1 },
     );
     await button('Confirmar').click();
-    await page.getByText('Teste de falha').waitFor();
+    await page
+      .locator('dialog')
+      .getByText(/TS-SYS-001/)
+      .waitFor();
+    assert.equal(await page.getByText('Teste de falha').count(), 0);
     await button('Voltar').click();
     assert.equal(await page.getByLabel('Nome comercial').inputValue(), name);
     await button('Salvar').click();
@@ -128,6 +138,9 @@ export async function browserTests([member, reviewer, admin]) {
     await page.getByText(/Oferta atualizada/).waitFor();
     await button('Fechar').click();
     await openListing();
+    await page.getByText('Endereço, links, horários, características e imagens', { exact: true }).click();
+    await button('Visualizar perfil completo').click();
+    await page.locator('dialog article').getByText('Pamonha sintética').waitFor();
     await button('Publicar').click();
     await page.locator('dialog input[type=checkbox]').check();
     await button('Confirmar').click();
@@ -223,6 +236,15 @@ export async function browserTests([member, reviewer, admin]) {
     await button('Ver Kanban').click();
     await button('Ver tabela').waitFor();
     console.log('OK comparação, escolha, reabertura e Kanban');
+    await page.route('**/version', (route) =>
+      route.fulfill({ json: { front: 60, build: 'abcdef0', contract: 'antigo' } }),
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await button('Atualizar página').waitFor();
+    await page.unroute('**/version');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await button('Atualizar página').waitFor({ state: 'hidden' });
+    console.log('OK versões, diagnóstico, qualidade e triagem');
     await page.route('**/rest/v1/rpc/panel_list', (route) =>
       route.fulfill({ status: 401, json: { code: 'PGRST301', message: 'JWT expired' } }),
     );

@@ -1,5 +1,5 @@
 import { rpc } from './api.js';
-import { mask } from '../validation.js';
+import { mask, validCnpj } from '../validation.js';
 const labels = {
   nome: 'Nome de origem',
   fantasia: 'Nome fantasia',
@@ -77,8 +77,20 @@ export const Conflicts = {
       return this.sides.find((x) => x.ticket === this.keep);
     },
     suggested() {
+      if (
+        this.sides.some((x) => !x.ticket) ||
+        (this.sides.every((x) => x.cnpj) && this.info.a.cnpj !== this.info.b.cnpj)
+      )
+        return '';
       const scores = this.sides.map(
-        (x) => ['fantasia', 'cnpj', 'razao', 'cnae', 'fonte', 'abertura', 'ficha'].filter((k) => x[k]).length,
+        (x) =>
+          (validCnpj(x.cnpj || '') ? 5 : 0) +
+          (x.cadastro === '02' && x.razao ? 2 : 0) +
+          (x.verificacao === 'Verificado' ? 8 : 0) +
+          (x.ficha ? 6 : 0) +
+          (x.fantasia ? 2 : 0) +
+          (x.cnae ? 1 : 0) +
+          (x.dependencias?.length ? 3 : 0),
       );
       return scores[0] === scores[1] ? '' : scores[0] > scores[1] ? 'A' : 'B';
     },
@@ -171,7 +183,7 @@ export const Conflicts = {
  <section v-else class="decision box">
  <h3>{{options[choice][0]}}</h3>
  <template v-if="!preview"><template v-if="choice==='mesmo'">
- <p v-if="suggested">Sugestão · {{suggested}} tem mais dados de identificação preenchidos. Confira a origem antes de decidir.</p>
+ <p v-if="suggested">Sugestão · {{suggested}} tem maior peso de identificação e vínculos. Verificação vale 8, ficha 6, CNPJ válido 5, vínculos 3, razão social ativa e fantasia 2 cada e CNAE 1. Confira a origem antes de decidir.</p>
  <label v-for="(s,i) in sides"><span><input type="radio" v-model="keep" :value="s.ticket" @change="fields=[]"> Manter {{i?'B':'A'}} · {{s.nome}} · {{s.fonte}}</span></label>
  <template v-if="keep"><h3>Referências privadas opcionais</h3>
  <label v-for="k in ['fantasia','nome','categoria','subcategoria','cnae']" v-show="other[k]"><input type="checkbox" :value="k" v-model="fields">{{labels[k]}} · {{other[k]}}</label></template></template>

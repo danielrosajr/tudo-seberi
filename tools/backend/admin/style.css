@@ -411,3 +411,12 @@ dialog.conflicts{width:min(96vw,1000px)}
 .decision label,.decision button{margin:8px 4px 8px 0}
 .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
 .board .box{padding:12px;margin:6px 0}
+.smart fieldset{min-width:0;border:0;padding:0;margin:1rem 0}
+.smart .scroll{overflow:auto;max-width:100%}
+.smart [aria-pressed=true]{outline:3px solid currentColor;text-decoration:underline}
+.smart .box,code{overflow-wrap:anywhere}
+.smart .box{margin-block:.5rem}
+.smart .cards button{color:inherit;text-align:left}
+.smart input[type=checkbox]{width:auto}
+.smart .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media(max-width:600px){.smart .pair{grid-template-columns:1fr}}

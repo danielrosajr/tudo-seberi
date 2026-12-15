@@ -118,15 +118,21 @@ export function mediaServer(env, settings, port) {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > max) throw Error();
+        if (size > max) throw Object.assign(Error(), { invalid: true });
         chunks.push(chunk);
       }
-      const image = execFileSync('python3', ['-I', fileURLToPath(new URL('./image.py', import.meta.url))], {
-        input: Buffer.concat(chunks),
-        timeout: 12000,
-        maxBuffer: 12582912,
-        stdio: 'pipe',
-      });
+      let image;
+      try {
+        image = execFileSync('python3', ['-I', fileURLToPath(new URL('./image.py', import.meta.url))], {
+          input: Buffer.concat(chunks),
+          timeout: 12000,
+          maxBuffer: 12582912,
+          stdio: 'pipe',
+        });
+      } catch (e) {
+        if (e.status === 1) throw Object.assign(Error(), { invalid: true });
+        throw e;
+      }
       await ensureBucket(client);
       key = (await rpc('photo_access', { ficha: id, reserve: true })).asset;
       if (!uuid.test(key)) throw Error();

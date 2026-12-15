@@ -1,3 +1,4 @@
+import { failure } from './support.js';
 import { Field } from './field.js';
 import { problem } from '../validation.js';
 import { client, rpc } from './api.js';
@@ -38,11 +39,8 @@ export const Login = {
           });
           if (error) throw error;
         }
-      } catch {
-        this.message =
-          this.reset || this.recovery
-            ? 'Não foi possível recuperar a senha. Confira o link ou aguarde e tente novamente.'
-            : 'Confira e-mail, senha e conexão local.';
+      } catch (e) {
+        this.message = failure(e, e.status, 'login').message;
       } finally {
         this.password = '';
         this.busy = false;
@@ -108,8 +106,8 @@ export function watchAuth(state) {
         }
         state.email = session.user.email;
         state.role = role;
-      } catch {
-        if (current === version) await logout(true);
+      } catch (e) {
+        if (current === version) state.notice = e.message;
       } finally {
         if (current === version) state.loading = false;
       }
