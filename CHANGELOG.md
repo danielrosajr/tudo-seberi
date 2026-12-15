@@ -2,6 +2,11 @@
 
 ## Em preparação · v0.3.0
 
+### Homologação manual
+
+- Projeto Supabase independente com painel, catálogo, Storage e contas de ensaio, aviso permanente e comandos de ciclo de vida na raiz.
+- Carga sintética para testar a jornada comercial e roteiro com endereços e instruções de recuperação.
+
 ### Etapa 6.2
 
 - Revisão assistida com confirmação por par, prévia coletiva, revalidação e relato individual.

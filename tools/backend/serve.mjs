@@ -1,3 +1,4 @@
+import { panelPort, markEnvironment } from './environment.mjs';
 import { mediaServer } from './media.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ const env = parseEnv(
   ),
 );
 const settings = localSettings({ SUPABASE_URL: env.API_URL, SUPABASE_PUBLISHABLE_KEY: env.PUBLISHABLE_KEY });
-const port = process.env.SEBERI_TEST ? 5274 : 5174;
+const port = panelPort;
 const paths = new Map(
   Object.entries({
     '/src/components/business-card.js': '../../src/components/business-card.js',
@@ -129,7 +130,7 @@ createServer(async (req, res) => {
               ? 'application/json'
               : 'text/javascript') + '; charset=utf-8',
     );
-    res.end(data);
+    res.end(markEnvironment(path,data));
   } catch {
     res.writeHead(500);
     res.end();

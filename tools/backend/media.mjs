@@ -1,3 +1,4 @@
+import { apiPort } from './environment.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,7 @@ const project = process.env.TEST_PROJECT || 'tudo-seberi';
 const quota = Math.min(8, Math.max(1, Number(process.env.PHOTO_COUNT) || 8));
 const max = Math.min(12, Math.max(1, Number(process.env.PHOTO_MB) || 6)) * 1048576;
 export function storage(env) {
-  const url = 'http://127.0.0.1:' + (process.env.SEBERI_TEST ? 55321 : 54321);
+  const url = 'http://127.0.0.1:' + apiPort;
   if (env.API_URL !== url) throw Error('API local necessária');
   return createClient(url, env.SECRET_KEY || env.SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },

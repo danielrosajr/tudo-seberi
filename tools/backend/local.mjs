@@ -1,7 +1,8 @@
+import { apiPort } from './environment.mjs';
 export function localSettings(env) {
   const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = env;
   if (
-    url?.replace(/\/$/, '') !== 'http://127.0.0.1:' + (process.env.SEBERI_TEST ? 55321 : 54321) ||
+    url?.replace(/\/$/, '') !== 'http://127.0.0.1:' + apiPort ||
     !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key || '')
   )
     throw Error('Esperada API local e chave publicável.');

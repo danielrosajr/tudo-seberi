@@ -56,6 +56,10 @@ Com Supabase local e as quatorze migrations aplicadas, execute `npm run admin --
 
 Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
 
+### Ambiente independente para homologação
+
+Na raiz, execute `npm run homolog:start` e abra o [painel fictício](http://127.0.0.1:5374/#/admin) e o [catálogo fictício](http://127.0.0.1:5375/#/buscar). Acesso local em `private/homolog/acesso.txt`. Use `npm run homolog:status` para conferir e `npm run homolog:stop` para parar. O comando `npm run homolog:reset` descarta apenas os ensaios e troca suas senhas. Leia o [roteiro e os pré-requisitos](docs/HOMOLOGACAO.md).
+
 ### Etapa 6.2 · homologação local
 
 Consulte o [roteiro por módulo](docs/HOMOLOGACAO.md) e os [critérios para a etapa 7](docs/ETAPA_7.md). Abra [Revisão assistida](http://127.0.0.1:5174/#/admin/pares) para preparar decisões humanas independentes. A triagem mostra relatórios e recuperação individual de aprovações. Qualidade separa ausência de conteúdo e pendência de trabalho.

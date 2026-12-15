@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "homolog:start": "bash tools/backend/homolog.sh start",
+    "homolog:status": "bash tools/backend/homolog.sh status",
+    "homolog:stop": "bash tools/backend/homolog.sh stop",
+    "homolog:reset": "bash tools/backend/homolog.sh reset",
     "dev": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
     "build": "node build.mjs",

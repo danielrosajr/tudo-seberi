@@ -1,3 +1,4 @@
+import {panelPort,apiPort,markEnvironment} from './tools/backend/environment.mjs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -6,7 +7,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const catalog = process.argv.includes('--catalog');
 const published = process.argv.includes('--public');
 const dir = resolve(root, published ? 'dist' : '.');
-const port = catalog ? (process.env.SEBERI_TEST ? 5275 : 5175) : Number(process.env.PORT || 5173);
+const port = catalog ? panelPort + 1 : Number(process.env.PORT || 5173);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -48,7 +49,7 @@ createServer(async (req, res) => {
         );
       }
       if(path==='/media'){
-        const image=await fetch('http://127.0.0.1:'+(process.env.SEBERI_TEST?5274:5174)+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error'});
+        const image=await fetch('http://127.0.0.1:'+panelPort+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error'});
         if(!image.ok)throw Error();
         res.setHeader('Content-Type','image/webp');return res.end(Buffer.from(await image.arrayBuffer()));
       }
@@ -58,7 +59,7 @@ createServer(async (req, res) => {
           for (let offset = 0; ; offset += 500) {
             const response = await fetch(
               'http://127.0.0.1:' +
-                (process.env.SEBERI_TEST ? 55321 : 54321) +
+                apiPort +
                 '/rest/v1/businesses?select=id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao,details,photos&publicar=eq.true&verificacao=eq.verificado&order=id.asc&limit=500&offset=' +
                 offset,
               { redirect: 'error', signal: AbortSignal.timeout(6000) },
@@ -107,7 +108,7 @@ createServer(async (req, res) => {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
-    res.end(req.method === 'HEAD' ? undefined : await readFile(file));
+    res.end(req.method === 'HEAD' ? undefined : markEnvironment(path,await readFile(file)));
   } catch {
     res.writeHead(404);
     res.end('Não encontrado');
