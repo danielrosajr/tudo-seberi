@@ -1,3 +1,4 @@
+import { mediaServer } from './media.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -36,22 +37,34 @@ for (const file of [
   'offers.js',
   'batch.js',
   'registry.js',
+  'profile.js',
+  'work.js',
+  'conflicts.js',
   'details.js',
   'importer.js',
   'style.css',
 ])
   paths.set('/' + file, 'admin/' + file);
+const media = mediaServer(env, settings, port);
 createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-eval'; connect-src 'self' " +
+    "default-src 'self'; img-src 'self' blob:; script-src 'self' 'unsafe-eval'; connect-src 'self' " +
       settings.url +
       "; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   );
   const path = req.url.split('?')[0];
+  if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
+    try {
+      return await media(req, res);
+    } catch {
+      res.writeHead(404);
+      return res.end();
+    }
+  }
   if (
     req.headers.host !== '127.0.0.1:' + port ||
     req.method !== 'GET' ||

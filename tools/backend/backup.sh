@@ -10,10 +10,12 @@ case "${1:-backup}" in
  chmod 700 private/backups
  dest=$(mktemp -d "private/backups/$(date -u +%Y%m%dT%H%M%SZ)-v0.3.0-dev-XXXXXX")
  run pg_dump -U supabase_admin -Fc -n auth -n directory -n review -n public -n supabase_migrations postgres > "$dest/data.dump"
+ node tools/backend/storage-backup.mjs backup "$dest"
  (cd "$dest" && sha256sum data.dump > checksum)
  echo "$dest"
  bash "$0" verify "$dest";;
  verify)
+ if [[ -d "${2:?diretório}/media" ]]; then node tools/backend/storage-backup.mjs verify "$2"; fi
  cd "${2:?diretório do backup}"
  sha256sum -c checksum
  run pg_restore -l < data.dump >/dev/null

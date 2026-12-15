@@ -24,13 +24,13 @@ Execute na raiz, em máquina de confiança. Crie a rede antes do primeiro start.
 ```bash
 export PATH="$PWD/tools/backend/node_modules/.bin:$PATH"
 docker network create --driver bridge --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 supabase_network_tudo-seberi
-supabase start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor
+supabase start -x realtime,imgproxy,edge-runtime,logflare,vector,supavisor
 docker ps --format '{{.Names}} {{.Ports}}'
 supabase migration list --local
 npm run test:local --prefix tools/backend
 ```
 
-Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as oito migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
+Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as doze migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
 
 ### Validação local de 14/12/2026
 
@@ -226,7 +226,7 @@ Na primeira execução, a busca levou 79,6 ms, os filtros 138,2 ms e a página 1
 
 O upload no painel e a opção de escrita de import.mjs são apenas para arquivos sintéticos. Use id, nome, municipio e uf. Opcionalmente informe cnpj, categoria, prioridade e origem. O preparador calcula match_key. Campos extras, instruções de publicação e IDs reservados da carga privada não são aceitos em gravações. A importação geral permanece desabilitada para o material cadastral bruto.
 
-A ferramenta Python 3.10+ é específica do consolidado autorizado da etapa 5. Use somente na máquina de confiança, na raiz. Não substitua os originais. Proteja private com modo 700. Faça e verifique um backup conforme a seção 7. Confira os serviços, oito migrations locais, API restrita a public e existência de um único administrador confirmado fora do padrão das contas de teste. Não use em projetos vinculados ou remotos.
+A ferramenta Python 3.10+ é específica do consolidado autorizado da etapa 5. Use somente na máquina de confiança, na raiz. Não substitua os originais. Proteja private com modo 700. Faça e verifique um backup conforme a seção 7. Confira os serviços, migrations locais atualizadas, API restrita a public e existência de um único administrador confirmado fora do padrão das contas de teste. Não use em projetos vinculados ou remotos.
 
 ```bash
 python3 -B tools/backend/registry/prepare.py
@@ -252,3 +252,29 @@ A transação confere permissões, RLS, contagens, dados de cada candidato, pres
 ### Antes da produção
 
 Definir base legal e finalidade por fonte, licenças, política de retenção inclusive de cópias e auditoria, processo de atendimento a pedidos de acesso, correção e exclusão e evidência da autorização comercial. Revisar contas privilegiadas antigas e adotar MFA, acesso mínimo, gestão de segredos, backups externos criptografados e exercícios de recuperação integral. Planejar hospedagem isolada, HTTPS, limites de abuso, CSP sem compilação dinâmica, atualização de dependências, monitoramento com dados minimizados, alertas, revogação de sessões e resposta a incidentes. O processo de operador local não deve ser exposto como serviço de produção.
+
+## 9. Etapa 6
+
+As migrations locais terminadas em access, resolution, work e profiles adicionam os controles administrativos, decisões de identidade, agenda e apresentação comercial. Antes da atualização, interrompa edições e valide o backup da versão anterior. Use a rede limitada a loopback da seção inicial e habilite storage-api. Para reiniciar a pilha preservando volumes, use a parada normal da CLI, sem descartar backups. Aplique somente no destino local e reinicie os servidores do painel e do catálogo. Nunca use reset no banco de trabalho.
+
+### Operação
+
+- Em Usuários, confira o papel e o último acesso. O padrão de e-mail de teste é apenas um indício. Investigue antes de revogar. Desativar bloqueia as funções administrativas e aplica banimento longo no Auth. Encerrar sessões isoladamente corta a renovação, mas o token atual pode durar até expirar. Não há promoção pelo painel.
+- Em Duplicidades, confira os dois registros e os demais pares. Escolha São distintos ou Investigar quando couber. Para o mesmo estabelecimento, use Confirmar correspondência, marque A ou B como principal e selecione referências privadas. Confira a prévia, justifique e confirme. As referências não alteram os campos originais. Uma entrada sem candidato independente não pode ser rejeitada como outro cadastro. A operação não encerra outros pares.
+- Para corrigir, filtre por resolvidos e use Reabrir conflito com justificativa e nova prévia. Alterações posteriores, acompanhamento, fichas e vínculos podem bloquear a operação. Trate dependências primeiro. Para rejeições comuns, abra o candidato e use Recuperar candidato. O motivo comum integra o texto da decisão. Uma prévia desatualizada exige nova consulta.
+- No Comercial, abra o candidato para registrar contato autorizado, finalidade, interação ou compromisso. A agenda usa horário de São Paulo. Não há mensagens automáticas. A lista e o Kanban usam páginas. Acompanhe a verificação, aprove, crie a ficha em branco, salve o rascunho e confira o perfil antes de publicar explicitamente. Revogar a verificação de candidato real ou abrir conflito retira a publicação. A resolução não republica.
+- Na ficha, registre correção ou reivindicação para análise interna. A decisão não altera o perfil nem concede papel. As métricas só consultam agregados diários. Não há captura pública. Antes de ativar, implementar controle de abuso, deduplicação de eventos sem rastrear visitantes, validação de identidade para pedidos e revisão de privacidade.
+
+### Imagens e restauração
+
+O painel local precisa de Docker via socket Unix, CLI local e Python 3 com Pillow atualizado e suporte a WebP. Verifique com `python3 -I -c "from PIL import features; assert features.check('webp')"`. Não exponha o processo com acesso a Docker na internet. O catálogo consulta o painel para servir mídia publicada. Use somente arquivos autorizados. JPEG, PNG ou WebP estático até 16 MP, PHOTO_MB padrão 6 e máximo 12, PHOTO_COUNT padrão e máximo 8 fotos além de logo e capa. A conversão limita o lado maior a 1600 pixels. O bucket commercial-local é privado.
+
+Suspenda gravações durante toda a cópia porque banco e objetos são lidos separadamente. Execute `bash tools/backend/backup.sh` e depois `bash tools/backend/backup.sh verify DIRETORIO`. Além do dump da seção 7, a pasta media guarda os WebP e um manifesto SHA-256 do bucket comercial. Outros buckets, chaves e configuração do serviço ficam fora. Preserve o conjunto em volume criptografado. A verificação testa a restauração SQL temporária e os hashes dos arquivos. Ela não envia imagens ao Storage.
+
+Para ensaiar a restauração, use somente uma pilha descartável vazia como a de isolated.sh, com SEBERI_TEST apontando para o diretório temporário e TEST_PROJECT para o projeto de teste correspondente, API em loopback na porta 55321. Após conferir o destino, execute `node tools/backend/storage-backup.mjs restore-test DIRETORIO`. O comando cria o bucket privado, insere sem sobrescrever e verifica cada arquivo baixado. O teste local exercita isso com mídia sintética. Para recuperação completa em ambiente isolado, restaure também o dump da mesma cópia conforme seção 7, confira referências, contagens, controles de acesso e arquivos antes de qualquer troca manual. Não há restauração automática sobre a instância operacional.
+
+### Medições e continuidade
+
+Uma execução de test:local com Playwright, 2.000 candidatos sintéticos adicionais e Storage local mediu em ms importação 644,5, repetição 114,7, painel 5,5, pesquisa 27,5, filtros 47,4, página 19 16,3, comparação 7, histórico comercial 5,3, agenda 4,4, painel comercial 5,1, cinco colunas 23,4, upload 305,5 e imagem pública 13,1. São amostras individuais locais. A conversão síncrona de imagens merece isolamento antes de uso concorrente.
+
+Para a etapa seguinte, revisar contas antigas individualmente, unificar a prévia com o perfil final, validar recuperação integral em outra máquina, testar falhas de rede durante a cópia e ampliar cobertura de edição simultânea. Manter a entrada pública e a coleta desligadas até concluir os controles acima. Permanecem as pendências de produção, LGPD, retenção, MFA, monitoramento e recuperação.

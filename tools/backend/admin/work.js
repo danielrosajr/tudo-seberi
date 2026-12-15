@@ -1,0 +1,236 @@
+import { rpc } from './api.js';
+import { canonical, problem } from '../validation.js';
+const zone = 'America/Sao_Paulo';
+const local = (date) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })
+    .format(new Date(date))
+    .replace(' ', 'T');
+const stamp = (v) => (v ? new Date(v + ':00-03:00').toISOString() : null);
+const labels = {
+  interacao: 'Interação',
+  agenda: 'Compromisso',
+  contato: 'Contato comercial',
+  pedido: 'Solicitação',
+};
+const titles = {
+  resumo: 'Resumo',
+  canal: 'Canal',
+  resultado: 'Resultado',
+  observacoes: 'Observações privadas',
+  proxima: 'Próxima ação',
+  retorno: 'Retorno',
+  assunto: 'Tipo',
+  prioridade: 'Prioridade',
+  fonte: 'Origem',
+  finalidade: 'Finalidade',
+  motivo: 'Justificativa',
+};
+const choices = {
+  interacao: {
+    canal: [
+      'Ligação',
+      'WhatsApp',
+      'Visita presencial',
+      'E-mail',
+      'Pesquisa online',
+      'Contato espontâneo',
+      'Outro',
+    ],
+    resultado: [
+      'Não contatado',
+      'Contato realizado',
+      'Sem resposta',
+      'Interessado',
+      'Não interessado',
+      'Solicitou retorno',
+      'Informações confirmadas',
+      'Cadastro concluído',
+    ],
+  },
+  agenda: {
+    assunto: [
+      'Retornar contato',
+      'Visitar estabelecimento',
+      'Confirmar informações',
+      'Revisar cadastro',
+      'Resolver pendências',
+      'Acompanhar solicitação',
+      'Outro',
+    ],
+    prioridade: ['Alta', 'Média', 'Baixa'],
+  },
+  contato: { canal: ['Telefone', 'WhatsApp', 'E-mail'] },
+  pedido: { assunto: ['Correção', 'Reivindicação'] },
+};
+export const Work = {
+  props: ['section', 'row'],
+  emits: ['dirty', 'busy', 'select'],
+  data: () => ({
+    labels,
+    titles,
+    choices,
+    filters: {
+      estado: '',
+      periodo: '',
+      ...Object.fromEntries(new URLSearchParams(location.hash.split('?')[1])),
+    },
+    rows: [],
+    total: 0,
+    num: 1,
+    error: '',
+    message: '',
+    busy: false,
+    form: null,
+    users: [],
+  }),
+  computed: {
+    contact() {
+      return this.form?.tipo === 'contato'
+        ? { 'E-mail': 'email', WhatsApp: 'whatsapp', Telefone: 'telefone' }[this.form.data.canal]
+        : '';
+    },
+    issue() {
+      const f = this.form;
+      if (!f) return '';
+      if (f.data.resumo.trim().length < 3) return 'Informe ao menos três caracteres.';
+      if (this.contact)
+        return (
+          problem(this.contact, f.data.resumo, true) ||
+          (!f.data.fonte?.trim() || !f.data.finalidade?.trim() || f.data.confirmado !== 'sim'
+            ? 'Confirme origem, finalidade e autorização.'
+            : '')
+        );
+      if (f.tipo === 'pedido' && f.id && !(f.data.motivo?.trim().length >= 3)) return 'Justifique a decisão.';
+      return '';
+    },
+  },
+  async mounted() {
+    if (this.section !== 'nova') await this.load();
+    if (this.section !== 'usuarios') {
+      try {
+        let page = 1;
+        while (true) {
+          const part = await rpc('manage_accounts', { page_no: page++ });
+          this.users.push(...part.rows.filter((r) => r.papel === 'admin' && !r.bloqueado));
+          if (!part.rows.length || (page - 1) * 25 >= part.total) break;
+        }
+      } catch (e) {
+        this.error = e.message;
+      }
+    }
+  },
+  methods: {
+    date: (v) => new Date(v).toLocaleString('pt-BR', { timeZone: zone }),
+    async load() {
+      this.busy = true;
+      this.error = '';
+      try {
+        const r =
+          this.section === 'metricas'
+            ? await rpc('metric_list', { page_no: this.num })
+            : this.section === 'usuarios'
+              ? await rpc('manage_accounts', { page_no: this.num })
+              : await rpc('work_list', {
+                  section: this.section,
+                  filters: { ...this.filters, id: this.row?.id },
+                  page_no: this.num,
+                });
+        this.rows = r.rows;
+        this.total = r.total;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.busy = false;
+      }
+    },
+    async change(account, action_name) {
+      const reason = prompt(action_name + ' · ' + account.email + ' — informe a justificativa');
+      if (!reason || !confirm('Confirmar ' + action_name + ' para ' + account.email + '?')) return;
+      this.busy = true;
+      try {
+        await rpc('manage_accounts', { action_name, target: account.id, reason });
+        this.message = 'Acesso atualizado.';
+        await this.load();
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.busy = false;
+      }
+    },
+    start(tipo, r) {
+      this.message = '';
+      this.error = '';
+      const data = r
+        ? { ...r.dados }
+        : { resumo: '', ...Object.fromEntries(Object.entries(choices[tipo]).map(([k, v]) => [k, v[0]])) };
+      if (data.retorno) data.retorno = local(data.retorno);
+      this.form = {
+        tipo,
+        id: r?.id,
+        versao: r?.versao,
+        ficha: tipo === 'pedido' ? this.row?.id : undefined,
+        candidato: tipo !== 'pedido' ? this.row?.id : undefined,
+        responsavel: r?.responsavel || this.users.find((u) => u.propria)?.id,
+        quando: local(r?.data || Date.now()),
+        data,
+      };
+      this.$emit('dirty', true);
+    },
+    cancel() {
+      this.form = null;
+      this.$emit('dirty', false);
+    },
+    async save(estado) {
+      if (this.busy || this.issue || !confirm('Confirmar registro privado · ' + estado + '?')) return;
+      this.busy = true;
+      this.$emit('busy', true);
+      try {
+        const { quando, ...f } = this.form;
+        const data = { ...f.data };
+        if (data.retorno) data.retorno = stamp(data.retorno);
+        if (this.contact) data.resumo = canonical(this.contact, data.resumo);
+        await rpc('save_work', { entry: { ...f, estado, data: data, quando: stamp(quando) } });
+        this.cancel();
+        this.message = 'Registro salvo.';
+        this.num = 1;
+        if (this.section !== 'nova') await this.load();
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.busy = false;
+        this.$emit('busy', false);
+      }
+    },
+  },
+  template: `<section class="box"><p v-if="error" role="alert">{{error}}</p><p v-if="message" role="status">{{message}}</p>
+ <p v-if="busy" role="status">Aguarde…</p>
+ <template v-if="section==='metricas'"><p>Coleta pública desativada. Somente totais agregados por ficha.</p><article class="box" v-for="r in rows"><b>{{r.nome}}</b><p v-for="k in ['Visualização','WhatsApp','Telefone','Site','Compartilhamento']">{{k}} · {{r.eventos?.[k]||0}}</p></article></template>
+ <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas um token emitido pode durar até expirar.</p>
+ <section class="box" v-for="u in rows"><b>{{u.email}}</b> · {{u.papel==='admin'?'Administrador':u.papel==='reviewer'?'Revisor':'Sem papel administrativo'}} · {{u.bloqueado?'Desativada':'Ativa'}}
+ <p v-if="u.indicio">Padrão de conta de teste · revisar antes de agir</p><p>Último acesso · {{u.acesso?date(u.acesso):'Sem registro'}} · {{u.sessoes}} sessões</p>
+ <div class="actions" v-if="!u.propria"><button class="light" v-for="a in [u.bloqueado?'Reativar':'Desativar','Encerrar sessões','Revogar papel']" :disabled="busy||(a==='Revogar papel'&&u.papel==='member')" @click="change(u,a)">{{a}}</button></div><small v-else>Sua conta · protegida</small></section></template>
+ <template v-else-if="form"><form @submit.prevent="save('ativo')"><h3>{{labels[form.tipo]}}</h3>
+ <label v-if="form.tipo!=='pedido'">Data e hora · São Paulo<input type="datetime-local" required v-model="form.quando"></label>
+ <label>Responsável<select v-model="form.responsavel"><option v-for="u in users" :value="u.id">{{u.email}}</option></select></label>
+ <label v-for="(values,k) in choices[form.tipo]">{{titles[k]}}<select :disabled="form.tipo==='pedido'&&!!form.id" v-model="form.data[k]"><option v-for="v in values">{{v}}</option></select></label>
+ <label>{{contact?'Contato confirmado manualmente':'Resumo privado'}}<textarea :readonly="form.tipo==='pedido'&&!!form.id" maxlength="1000" v-model.trim="form.data.resumo"></textarea></label>
+ <template v-if="contact"><label>Fonte<input v-model="form.data.fonte"></label><label>Finalidade<input v-model="form.data.finalidade"></label><label><input type="checkbox" true-value="sim" false-value="nao" v-model="form.data.confirmado"> Confirmei o uso comercial e a autorização</label></template>
+ <template v-if="form.tipo==='interacao'"><label>Observações privadas<textarea maxlength="1000" v-model="form.data.observacoes"></textarea></label><label>Próxima ação<input v-model="form.data.proxima"></label><label>Retorno previsto (crie um compromisso para agendar)<input type="datetime-local" v-model="form.data.retorno"></label></template>
+ <p v-if="issue">{{issue}}</p><div class="actions">
+ <template v-if="form.tipo==='pedido'&&form.id"><label>Justificativa<textarea v-model="form.data.motivo"></textarea></label><button type="button" v-for="s in ['aprovado','rejeitado']" :disabled="!!issue||busy" @click="save(s)">{{s==='aprovado'?'Aprovar solicitação':'Rejeitar solicitação'}}</button></template>
+ <button v-else :disabled="!!issue||busy">Salvar registro</button>
+ <template v-if="form.id&&form.tipo!=='pedido'"><button v-if="form.tipo==='agenda'" type="button" :disabled="busy" @click="save('concluido')">Concluir</button><button type="button" :disabled="busy" @click="save('cancelado')">Cancelar registro</button></template>
+ <button type="button" class="light" :disabled="busy" @click="cancel">Voltar</button></div></form></template>
+ <template v-else>
+ <div v-if="section==='empresa'" class="actions"><button v-for="k in ['interacao','agenda','contato']" @click="start(k)">+ {{labels[k]}}</button></div>
+ <button v-else-if="section==='nova'" @click="start('pedido')">Registrar correção ou reivindicação</button>
+ <form v-else class="filters" @submit.prevent="num=1;load()"><label>Empresa<input v-model="filters.q"></label>
+ <label v-if="section==='agenda'">Período · São Paulo<select v-model="filters.periodo"><option value="">Todos</option><option>Hoje</option><option>Futuros</option><option>Atrasados</option></select></label>
+ <label>Situação<select v-model="filters.estado"><option value="">Todas</option><option v-for="s in section==='agenda'?['ativo','concluido','cancelado']:['ativo','aprovado','rejeitado']">{{s}}</option></select></label>
+ <button :disabled="busy">Pesquisar</button><button type="button" class="light" @click="filters={};num=1;load()">Limpar</button></form>
+ <article class="box" v-for="r in rows"><b>{{r.nome}} · {{r.dados.assunto||r.dados.canal}}</b><p>{{date(r.data)}} · {{r.estado}} {{r.aviso}} · {{r.autor}}</p>
+ <p v-for="(v,k) in r.dados" v-show="titles[k]&&v">{{titles[k]}} · {{k==='retorno'&&v?date(v):v}}</p>
+ <button class="light" v-if="r.estado==='ativo'" @click="start(r.tipo,r)">{{r.tipo==='pedido'?'Analisar':'Editar'}}</button></article>
+ <p v-if="!busy&&!rows.length&&section!=='nova'">Nenhum registro.</p></template>
+ <div v-if="!form&&section!=='nova'" class="line"><button class="light" :disabled="busy||num===1" @click="num--;load()">Anterior</button>{{total}} registros<button class="light" :disabled="busy||num*(section==='usuarios'?25:15)>=total" @click="num++;load()">Próxima</button></div></section>`,
+};

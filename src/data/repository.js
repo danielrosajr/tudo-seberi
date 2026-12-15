@@ -41,7 +41,9 @@ export function createRepository(settings) {
           if (batch.length < size) break;
         }
       } else throw new Error('Provedor desconhecido.');
-      return selectRows(validateRows(rows), mode);
+      const result=validateRows(rows);
+      if(config.localCatalog)result.forEach((r,i)=>{r.details=rows[i].details||{};r.photos=rows[i].photos||{}});
+      return selectRows(result, mode);
     },
   };
 }

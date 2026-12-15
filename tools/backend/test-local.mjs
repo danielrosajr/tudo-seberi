@@ -104,7 +104,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '10',
+    '13',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']
@@ -167,7 +167,9 @@ async function test() {
   assert.equal(ok(await admin.api.rpc('stage_candidates', { records: [second] })).conflicts, 1);
   assert.ok((await decide(admin.api)).error);
   const conflict = (await readList('conflitos', { q: id })).rows[0];
-  await write('resolver', { id: conflict.id, resultado: 'distintos', motivo: 'Teste sintético' });
+  const args = { pair: conflict.id, choice: 'distintos', reason: 'Teste sintético' };
+  const preview = ok(await admin.api.rpc('resolve_pair', args));
+  ok(await admin.api.rpc('resolve_pair', { ...args, confirmation: preview.token }));
   const reject = { candidate_id: second.id, decision: 'rejeitado' };
   assert.ok((await admin.api.rpc('decide_candidate', reject)).error);
   ok(await admin.api.rpc('decide_candidate', { ...reject, justification: 'Teste sintético' }));
@@ -236,6 +238,9 @@ async function test() {
   assert.equal((await readList('fila', { base: 'real', q: 'Sociedade' })).total, 1);
   assert.deepEqual(ok(await guest.from('businesses').select()), []);
   console.log('OK carga privada isolada, leitura restrita e catálogo vazio');
+  await (
+    await import('./test-work.mjs')
+  ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);
@@ -247,7 +252,11 @@ test().catch((error) => {
     'Falha na integração local',
     error.code,
     error.name,
-    error.stack?.split('\n').find((s) => s.includes('test-browser.mjs') || s.includes('test-local.mjs')),
+    error.stack
+      ?.split('\n')
+      .find(
+        (s) => s.includes('test-work.mjs') || s.includes('test-browser.mjs') || s.includes('test-local.mjs'),
+      ),
   );
   process.exitCode = 1;
 });

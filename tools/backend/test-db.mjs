@@ -20,7 +20,8 @@ try {
  create role anon nologin;
  create role authenticated nologin;
  create schema auth;
- create table auth.users(id uuid primary key);
+ create table auth.users(id uuid primary key,email text,banned_until timestamptz,deleted_at timestamptz,last_sign_in_at timestamptz);
+ create table auth.sessions(user_id uuid);
  insert into auth.users values ('${admin}'),('${member}'),('${reviewer}');
  create function auth.uid() returns uuid language sql stable as
  $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -144,8 +145,9 @@ try {
     (await stage([{ ...record, id: 'alfanum', nome: 'Fictício', cnpj: '12ABC34501DE35' }])).added,
     1,
   );
-  const ticket = (await one('select public.panel_list(\'fila\',\'{"q":"12.ABC.345/01DE-35"}\')')).rows[0].id;
-  await exec('nota', { id: ticket, nota: 'Nota privada' });
+  const currentRow = (await one('select public.panel_list(\'fila\',\'{"q":"12.ABC.345/01DE-35"}\')')).rows[0];
+  const ticket = currentRow.id;
+  await exec('nota', { id: ticket, versao: currentRow.versao, nota: 'Nota privada' });
   const batch = (action, detail, token = null) =>
     db
       .query('select public.review_batch($1::uuid[],$2,$3,$4) as result', [[ticket], action, detail, token])

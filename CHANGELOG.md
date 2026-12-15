@@ -2,6 +2,14 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 6
+
+- Controle de acessos, auditoria, verificações contínuas de publicação e recuperação de candidatos.
+- Comparação responsiva, escolha manual do principal, referências privadas, rejeição e reabertura transacionais.
+- Central comercial, interações, agenda, solicitações internas e consulta de métricas agregadas com coleta desligada.
+- Horários, características, links e fotos no perfil integrado. Storage privado com cópia verificada.
+- Testes em ambiente descartável de concorrência, acesso à mídia, restauração e revisão pelo navegador.
+
 ### Etapa 5
 
 - Reconciliação privada de categorias e análise de correspondências com proveniência e preservação dos arquivos originais.

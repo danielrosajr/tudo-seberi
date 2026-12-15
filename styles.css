@@ -664,3 +664,4 @@ footer small {
     transition: none;
   }
 }
+.local-photo,.local-cover{max-width:100%;height:auto;max-height:380px;object-fit:contain;border-radius:12px}.local-photo{width:min(100%,300px)}

@@ -47,6 +47,11 @@ createServer(async (req, res) => {
           "import base from '/base-config.js'; export default {...base,mode:'production',provider:'json',jsonUrl:'/catalog.json',localCatalog:true}",
         );
       }
+      if(path==='/media'){
+        const image=await fetch('http://127.0.0.1:'+(process.env.SEBERI_TEST?5274:5174)+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error'});
+        if(!image.ok)throw Error();
+        res.setHeader('Content-Type','image/webp');return res.end(Buffer.from(await image.arrayBuffer()));
+      }
       if (path === '/catalog.json') {
         const rows = [];
         try {
@@ -54,7 +59,7 @@ createServer(async (req, res) => {
             const response = await fetch(
               'http://127.0.0.1:' +
                 (process.env.SEBERI_TEST ? 55321 : 54321) +
-                '/rest/v1/businesses?select=id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao&publicar=eq.true&verificacao=eq.verificado&order=id.asc&limit=500&offset=' +
+                '/rest/v1/businesses?select=id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao,details,photos&publicar=eq.true&verificacao=eq.verificado&order=id.asc&limit=500&offset=' +
                 offset,
               { redirect: 'error', signal: AbortSignal.timeout(6000) },
             );

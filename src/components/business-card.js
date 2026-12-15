@@ -5,7 +5,7 @@ export const BusinessCard = {
   components: { Icon },
   props: ['business', 'favorite', 'detail', 'mode'],
   emits: ['favorite', 'share'],
-  methods: { categoryIcon, safeUrl, phoneDigits, encodeURIComponent },
+  methods: { photo(id){return '/media?ficha='+encodeURIComponent(this.business.id)+'&asset='+encodeURIComponent(id)},categoryIcon, safeUrl, phoneDigits, encodeURIComponent },
   computed: {
     example() {
       return this.business.demo || this.business.id.startsWith('demo-');
@@ -23,8 +23,9 @@ export const BusinessCard = {
   },
   template: `
 <article :class="{detail}">
+ <img v-if="detail&&business.photos?.capa" class="local-cover" :src="photo(business.photos.capa)" :alt="'Capa de '+business.name">
  <div class="row">
-  <span class="badge" :data-icon="categoryIcon(business.categories[0])"><Icon :name="categoryIcon(business.categories[0])"/></span>
+  <img v-if="business.photos?.logo" width="60" height="60" loading="lazy" alt="" :src="photo(business.photos.logo)"><span v-else class="badge" :data-icon="categoryIcon(business.categories[0])"><Icon :name="categoryIcon(business.categories[0])"/></span>
   <div><small>{{business.categories.join(' · ')}}</small>
    <h1 v-if="detail">{{business.name}}</h1>
    <h3 v-else><a :href="'#/comercios/'+encodeURIComponent(business.id)">{{business.name}}</a></h3>
@@ -36,7 +37,15 @@ export const BusinessCard = {
  <template v-if="detail">
   <h2>Produtos e serviços</h2><p>{{[...business.products,...business.services].join(' · ')||'Ainda não cadastrados.'}}</p>
   <h2>Localização</h2><p>{{business.address||'Endereço não informado.'}}</p>
-  <h2>Horários</h2><p>Horários não informados.</p>
+  <template v-if="business.details">
+   <p>{{[business.details.numero,business.details.complemento,business.details.bairro].filter(Boolean).join(' · ')}}</p>
+   <div class="wrap"><template v-for="(v,k) in business.photos"><img v-if="k!=='logo'&&k!=='capa'" class="local-photo" loading="lazy" :src="photo(v)" :alt="'Foto de '+business.name"></template></div>
+   <section v-if="Object.values(business.details.horarios||{}).some(Boolean)"><h2>Horários informados</h2><template v-for="d in ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo']"><p v-if="business.details.horarios[d]">{{d}} · {{business.details.horarios[d]}}</p></template></section>
+   <p v-if="business.details.pagamentos">Pagamento · {{business.details.pagamentos}}</p>
+   <template v-for="(v,k) in business.details.opcoes"><p v-if="v">{{k}} · {{v}}</p></template>
+   <div class="wrap"><template v-for="(label,k) in {instagram:'Instagram',facebook:'Facebook',link:'Mais informações'}"><a v-if="business.details[k]&&safeUrl(business.details[k])" rel="noreferrer" :href="safeUrl(business.details[k])">{{label}}</a></template></div>
+   <p v-if="business.details.email">{{business.details.email}}</p>
+  </template><template v-else><h2>Horários</h2><p>Horários não informados.</p></template>
   <h2>Contato</h2>
   <p v-if="example">Contatos indisponíveis na demonstração.</p>
   <template v-else>

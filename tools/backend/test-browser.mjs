@@ -59,7 +59,7 @@ export async function browserTests([member, reviewer, admin]) {
     await page.getByRole('link', { name: 'Visão geral' }).click();
     await page.locator('.cards a').filter({ hasText: 'Candidatos' }).click();
     await page.getByText('Nenhum registro encontrado.').waitFor();
-    assert.equal(await page.getByRole('combobox', {name:'Base',exact:true}).inputValue(), 'real');
+    assert.equal(await page.getByRole('combobox', { name: 'Base', exact: true }).inputValue(), 'real');
     await button('Limpar filtros').click();
     await page.getByText('Nenhum registro encontrado.').waitFor();
     const name = 'Cantina Fictícia';
@@ -195,6 +195,34 @@ export async function browserTests([member, reviewer, admin]) {
     assert.equal(await page.getByLabel('Nome comercial').inputValue(), '');
     await button('Fechar').click();
     console.log('OK aprovação sem cópia de dados privados');
+    const staged = await admin.api.rpc('stage_candidates', {
+      records: ['um', 'dois'].map((id) => ({
+        id: 'dupla-' + id,
+        nome: 'Oficina de ensaio',
+        municipio: 'Fictícia',
+        uf: 'RS',
+        match_key: 'dupla-ui',
+      })),
+    });
+    assert.equal(staged.data?.conflicts, 1);
+    await page.goto(base + '#/admin/conflitos');
+    for (const action of ['Confirmar correspondência', 'Reabrir conflito', 'São distintos']) {
+      await page.locator('tbody tr').filter({ hasText: 'Oficina de ensaio' }).getByRole('button').click();
+      const modal = page.locator('dialog.conflicts');
+      await button(action).click();
+      assert.ok(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+      if (action === 'Confirmar correspondência') await modal.getByRole('radio').first().check();
+      await modal.getByLabel('Justificativa obrigatória').fill('Decisão de ensaio sintético');
+      await button('Conferir prévia').click();
+      await modal.getByLabel('Continuar revisando').uncheck();
+      await button('Confirmar decisão').click();
+      await modal.waitFor({ state: 'detached' });
+      await page.setViewportSize({ width: 1376, height: 930 });
+    }
+    await page.goto(base + '#/admin/comercial');
+    await button('Ver Kanban').click();
+    await button('Ver tabela').waitFor();
+    console.log('OK comparação, escolha, reabertura e Kanban');
     await page.route('**/rest/v1/rpc/panel_list', (route) =>
       route.fulfill({ status: 401, json: { code: 'PGRST301', message: 'JWT expired' } }),
     );

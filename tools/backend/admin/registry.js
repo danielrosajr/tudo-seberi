@@ -78,7 +78,10 @@ export const Registry = {
       this.busy = true;
       this.$emit('busy', true);
       try {
-        await rpc('panel_write', { operation: 'acompanhar', entry: { id: this.row.id, ...this.form } });
+        await rpc('panel_write', {
+          operation: 'acompanhar',
+          entry: { id: this.row.id, versao: this.row.versao, ...this.form },
+        });
         this.$emit('refresh', 'Acompanhamento registrado. Aprovação e publicação permanecem separadas.');
       } catch (e) {
         this.error = e.message;
@@ -89,7 +92,10 @@ export const Registry = {
     },
   },
   template: `<section>
- <h2>{{row.nome}}</h2><p>Identificação de origem · {{row.base}} · {{row.situacao}}</p>
+ <h2>{{row.nome}}</h2><section class="box"><b>Antes de publicar</b>
+ <p>Obrigatório · {{row.conflito?'Resolver conflitos':'Sem conflitos abertos'}} · {{row.situacao==='aprovado'?'Aprovação registrada':'Aprovar o candidato'}} · {{row.ficha?'Ficha criada':'Criar ficha'}} · {{row.acompanhamento?.etapa==='Verificado'?'Verificação registrada':'Confirmar fonte e informações'}}</p>
+ <small>Recomendado · descrição e contato comercial autorizado. Opcional · horários, fotos e serviços.</small></section>
+ <section class="box" v-for="ref in row.referencias"><h3>Referências privadas não verificadas</h3>{{ref.fonte}}<p v-for="(v,k) in ref.valores">{{({fantasia:'Nome fantasia',nome:'Nome de origem',categoria:'Categoria',subcategoria:'Subcategoria',cnae:'CNAE'})[k]}} · {{v}}</p></section><p>Identificação de origem · {{row.base}} · {{row.situacao}}</p>
  <p v-if="error" role="alert">{{error}}</p>
  <div class="compare">
  <section class="box"><h3>{{row.cadastro?'Receita Federal · espelho':'Outra fonte'}}</h3>

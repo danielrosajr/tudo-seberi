@@ -401,3 +401,13 @@ dialog .compare .box {
     grid-column: 1/-1;
   }
 }
+dialog.conflicts{width:min(96vw,1000px)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.heads{position:sticky;top:-1px;background:var(--soft);padding:14px;z-index:1}
+.heads strong{margin:0;font-size:16px}
+.difference{padding:10px 14px;border-bottom:1px solid var(--edge);border-left:5px solid var(--edge)}
+.igual{border-left-color:#269767}
+.diferente{border-left-color:#db8625}
+.decision label,.decision button{margin:8px 4px 8px 0}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.board .box{padding:12px;margin:6px 0}

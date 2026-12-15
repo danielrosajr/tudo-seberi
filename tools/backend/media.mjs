@@ -1,0 +1,144 @@
+import { createClient } from '@supabase/supabase-js';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+export const bucket = 'commercial-local';
+const project = process.env.TEST_PROJECT || 'tudo-seberi';
+const quota = Math.min(8, Math.max(1, Number(process.env.PHOTO_COUNT) || 8));
+const max = Math.min(12, Math.max(1, Number(process.env.PHOTO_MB) || 6)) * 1048576;
+export function storage(env) {
+  const url = 'http://127.0.0.1:' + (process.env.SEBERI_TEST ? 55321 : 54321);
+  if (env.API_URL !== url) throw Error('API local necessária');
+  return createClient(url, env.SECRET_KEY || env.SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (url, options) => fetch(url, { ...options, redirect: 'error' }) },
+  }).storage;
+}
+function sql(input) {
+  return execFileSync(
+    'docker',
+    [
+      '--host',
+      'unix:///var/run/docker.sock',
+      'exec',
+      '-i',
+      'supabase_db_' + project,
+      'psql',
+      '-U',
+      'postgres',
+      '-XqAt',
+      '-v',
+      'ON_ERROR_STOP=1',
+    ],
+    { input, encoding: 'utf8', timeout: 8000, stdio: 'pipe' },
+  ).trim();
+}
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const filename = (id) => id + '.webp';
+export async function ensureBucket(client) {
+  const { data } = await client.getBucket(bucket);
+  if (data?.public) throw Error('Bucket precisa ser privado');
+  if (!data) {
+    const { error } = await client.createBucket(bucket, {
+      public: false,
+      allowedMimeTypes: ['image/webp'],
+      fileSizeLimit: 12582912,
+    });
+    if (error) throw Error('Storage indisponível');
+  }
+}
+export function mediaServer(env, settings, port) {
+  const client = storage(env),
+    files = client.from(bucket);
+  async function clean() {
+    const ids = sql(
+      "select id from review.work where kind='foto' and (state='remover' or (state='reserva' and updated<now()-interval '1 hour')) limit 50",
+    )
+      .split('\n')
+      .filter((x) => uuid.test(x));
+    for (const id of ids) {
+      const { error } = await files.remove([filename(id)]);
+      if (!error)
+        sql(
+          "update review.work set state='removido',updated=now() where id='" +
+            id +
+            "' and state in ('reserva','remover')",
+        );
+    }
+  }
+  setInterval(() => clean().catch(() => {}), 3600000).unref();
+  return async function media(req, res) {
+    const url = new URL(req.url, 'http://127.0.0.1:' + port);
+    const id = url.searchParams.get('ficha'),
+      asset = url.searchParams.get('asset'),
+      slot = url.searchParams.get('slot'),
+      previous = url.searchParams.get('previous') || null;
+    if (!/^local-[a-f0-9-]{36}$/.test(id)) throw Error();
+    const auth = req.headers.authorization;
+    const rpc = async (name, args) => {
+      if (!auth?.startsWith('Bearer ')) throw Error();
+      const r = await fetch(settings.url + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        redirect: 'error',
+        headers: { apikey: settings.key, Authorization: auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    };
+    if (req.method === 'GET') {
+      if (!uuid.test(asset)) throw Error();
+      let map;
+      if (auth) map = (await rpc('profile_edit', { ficha: id })).photos;
+      else {
+        const data = await fetch(settings.url + '/rest/v1/businesses?select=photos&id=eq.' + id, {
+          redirect: 'error',
+        });
+        map = (await data.json())[0]?.photos;
+      }
+      if (!map || !Object.values(map).includes(asset)) throw Error();
+      const { data } = await files.download(filename(asset));
+      if (!data) throw Error();
+      res.setHeader('Content-Type', 'image/webp');
+      return res.end(Buffer.from(await data.arrayBuffer()));
+    }
+    if (
+      req.headers.origin !== url.origin ||
+      !['POST', 'DELETE'].includes(req.method) ||
+      !/^(logo|capa|foto[1-8])$/.test(slot) ||
+      (previous && !uuid.test(previous))
+    )
+      throw Error();
+    const upload = req.method === 'POST';
+    if (upload && Number(slot.slice(4)) > quota) throw Error();
+    const { actor } = await rpc('photo_access', { ficha: id });
+    if (!uuid.test(actor)) throw Error();
+    let key = null;
+    if (upload) {
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > max) throw Error();
+        chunks.push(chunk);
+      }
+      const image = execFileSync('python3', ['-I', fileURLToPath(new URL('./image.py', import.meta.url))], {
+        input: Buffer.concat(chunks),
+        timeout: 12000,
+        maxBuffer: 12582912,
+        stdio: 'pipe',
+      });
+      await ensureBucket(client);
+      key = (await rpc('photo_access', { ficha: id, reserve: true })).asset;
+      if (!uuid.test(key)) throw Error();
+      const { error } = await files.upload(filename(key), image, {
+        contentType: 'image/webp',
+        cacheControl: '0',
+      });
+      if (error) throw Error();
+    }
+    const arg = (v) => (v ? "'" + v + "'" : 'null');
+    sql('select review.media_commit(' + [actor, id, slot, key, previous].map(arg).join(',') + ')');
+    await clean().catch(() => {});
+    res.end('ok');
+  };
+}

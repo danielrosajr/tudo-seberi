@@ -52,9 +52,15 @@ O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O ada
 
 ## Administração local · v0.3.0 em preparação
 
-Com Supabase local e as oito migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
+Com Supabase local e as doze migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
 
 Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
+
+### Etapa 6 · operação comercial local
+
+Acesse **Duplicidades** para comparar origens, escolher um principal, conferir a prévia e recuperar decisões. **Comercial** reúne a tabela e o Kanban. Abra o candidato para registrar verificações, contatos e compromissos. Em **Estabelecimentos**, complemente o rascunho e revise as fotos antes de publicar. **Usuários** permite revisar acessos sem excluir contas.
+
+O servidor de imagens depende do Storage local, Docker e Python com Pillow. Consulte [operação, segurança e restauração](docs/SUPABASE_SETUP.md#9-etapa-6). O Pages continua demonstrativo.
 
 ### Etapa 5 · revisão privada
 

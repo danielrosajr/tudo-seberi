@@ -17,7 +17,7 @@ cleanup() {
  stack stop --no-backup
 }
 trap cleanup EXIT
-stack start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,studio,postgres-meta >"$SEBERI_TEST/start.log" 2>&1 || { echo "Verifique $SEBERI_TEST/start.log"; exit 1; }
+stack start -x realtime,imgproxy,edge-runtime,logflare,vector,supavisor,studio,postgres-meta >"$SEBERI_TEST/start.log" 2>&1 || { echo "Verifique $SEBERI_TEST/start.log"; exit 1; }
 : > "$SEBERI_TEST/start.log"
 node server.mjs --catalog &
 guide=$!

@@ -1,0 +1,177 @@
+import { client, rpc } from './api.js';
+import { Field } from './field.js';
+import { problem, canonical } from '../validation.js';
+const fields = {
+  bairro: 'Bairro, comunidade ou linha',
+  numero: 'Número ou S/N',
+  complemento: 'Complemento',
+  email: 'E-mail comercial',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  link: 'Outro link comercial',
+  pagamentos: 'Formas de pagamento confirmadas',
+};
+const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const options = [
+  'Presencial',
+  'Online',
+  'Entrega',
+  'Retirada',
+  'Atendimento em domicílio',
+  'Acessibilidade',
+  'Estacionamento',
+];
+const slots = {
+  logo: 'Logotipo',
+  capa: 'Capa',
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['foto' + (i + 1), 'Foto ' + (i + 1)])),
+};
+function validate(k, v) {
+  if (!v) return '';
+  if (v.length > 500) return 'Limite de 500 caracteres.';
+  if (['instagram', 'facebook', 'link'].includes(k)) {
+    const site = problem('site', v);
+    if (site) return site;
+    if (k !== 'link' && new URL(canonical('site', v)).hostname.replace(/^www\./, '') !== k + '.com')
+      return 'Confira o domínio da rede social.';
+  }
+  if (days.includes(k) && !['Fechado', 'Agendamento'].includes(v)) {
+    let last = '';
+    for (const part of v.split(',')) {
+      const [a, b] = part.trim().split('-');
+      if (!/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(part.trim()) || a >= b || a < last)
+        return 'Use períodos em ordem, como 08:00-12:00, 14:00-18:00.';
+      last = b;
+    }
+  }
+  return problem(k, v);
+}
+export const Profile = {
+  props: ['id'],
+  components: { Field },
+  emits: ['busy', 'dirty', 'changed'],
+  data: () => ({
+    fields,
+    days,
+    options,
+    slots,
+    form: null,
+    photos: {},
+    revision: null,
+    slot: 'logo',
+    urls: {},
+    busy: false,
+    error: '',
+    initial: '',
+  }),
+  computed: {
+    invalid() {
+      return (
+        !!this.form &&
+        [...Object.entries(this.form), ...Object.entries(this.form.horarios)].some(([k, v]) => validate(k, v))
+      );
+    },
+    dirty() {
+      return this.form && this.initial !== JSON.stringify(this.form);
+    },
+  },
+  watch: {
+    dirty(v) {
+      this.$emit('dirty', v);
+    },
+  },
+  mounted() {
+    this.run(() => this.load());
+  },
+  beforeUnmount() {
+    this.clear();
+  },
+  methods: {
+    validate,
+    clear() {
+      Object.values(this.urls).forEach(URL.revokeObjectURL);
+      this.urls = {};
+    },
+    async run(fn) {
+      if (this.busy) return;
+      this.error = '';
+      this.busy = true;
+      this.$emit('busy', true);
+      try {
+        await fn();
+      } catch {
+        this.error = 'Confira o formato, o limite e a conexão. Se houve outra edição, reabra a ficha.';
+      } finally {
+        this.busy = false;
+        this.$emit('busy', false);
+      }
+    },
+    async load() {
+      const r = await rpc('profile_edit', { ficha: this.id });
+      this.form = {
+        ...Object.fromEntries(Object.keys(fields).map((k) => [k, ''])),
+        horarios: {},
+        opcoes: {},
+        ...r.details,
+      };
+      this.initial = JSON.stringify(this.form);
+      this.photos = r.photos;
+      this.revision = r.revision;
+      this.clear();
+    },
+    async request(method, slot, file) {
+      const asset = this.photos[slot] || '';
+      const token = (await client.auth.getSession()).data.session.access_token;
+      const response = await fetch(
+        '/media?' + new URLSearchParams({ ficha: this.id, asset, previous: asset, slot }),
+        { method, body: file, headers: { Authorization: 'Bearer ' + token } },
+      );
+      if (!response.ok) throw Error();
+      return response;
+    },
+    async preview(key) {
+      this.run(async () => {
+        this.urls[key] = URL.createObjectURL(await (await this.request('GET', key)).blob());
+      });
+    },
+    upload(file) {
+      if (
+        this.dirty ||
+        !confirm(
+          (file ? 'Enviar ou substituir a imagem autorizada?' : 'Remover a imagem?') +
+            ' A ficha voltará a rascunho.',
+        )
+      )
+        return;
+      this.run(async () => {
+        await this.request(file ? 'POST' : 'DELETE', this.slot, file);
+        this.$emit('changed');
+        await this.load();
+      });
+    },
+    save() {
+      if (this.invalid || !confirm('Salvar informações públicas e retornar a rascunho?')) return;
+      this.run(async () => {
+        const changes = { ...this.form };
+        for (const k of ['instagram', 'facebook', 'link']) changes[k] = canonical('site', changes[k]);
+        await rpc('profile_edit', { ficha: this.id, changes, revision: this.revision });
+        this.$emit('changed');
+        await this.load();
+      });
+    },
+  },
+  template: `<details class="box"><summary>Endereço, links, horários, características e imagens</summary>
+ <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status">Processando…</p>
+ <template v-if="form">
+ <form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
+ <h3>Horários confirmados</h3><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>
+ <div class="grid"><Field v-for="day in days" :name="day" :label="day" v-model="form.horarios[day]" :choices="['Fechado','Agendamento']" :error="validate(day,form.horarios[day])"/></div>
+ <h3>Características</h3><div class="grid"><label v-for="k in options">{{k}}<select v-model="form.opcoes[k]"><option :value="undefined">Não informado</option><option>Sim</option><option>Não</option></select></label></div>
+ <button :disabled="busy||invalid||!dirty">Salvar complementos</button></form>
+ <h3>Imagens autorizadas</h3><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
+ <label>Posição<select v-model="slot"><option v-for="(v,k) in slots" :value="k">{{v}}</option></select></label>
+ <input type="file" aria-label="Imagem autorizada" :disabled="busy||dirty" accept="image/png,image/jpeg,image/webp" @change="if($event.target.files.length)upload($event.target.files[0]);$event.target.value=''">
+ <button type="button" v-if="photos[slot]" :disabled="busy||dirty" @click="upload()">Remover imagem</button>
+ <div v-for="(v,k) in photos"><button type="button" class="light" v-if="!urls[k]" :disabled="busy" @click="preview(k)">Ver {{slots[k]}}</button><img v-else :src="urls[k]" :alt="slots[k]" width="200"></div>
+ </template></details>`,
+};
