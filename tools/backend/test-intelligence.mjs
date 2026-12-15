@@ -41,6 +41,18 @@ export async function exercise({ sql, admin, ok, guest }) {
   const before = ok(await guest.from('businesses').select('id')).length;
   const applied = await measure('Aprovação e rascunhos', 'smart_batch', args);
   assert.equal(applied.drafts, 1872);
+  const reports = ok(await admin.api.rpc('batch_reports', { batch: applied.batch }));
+  assert.equal(reports.rows[0].reason, 'Rascunho criado');
+  assert.equal(
+    (
+      await admin.api.rpc('undo_approval', {
+        batch: applied.batch,
+        person: reports.rows[0].ticket,
+        reason: 'Teste protegido',
+      })
+    ).error.code,
+    'TS603',
+  );
   assert.ok(ok(await admin.api.rpc('smart_batch', args)).repeated);
   assert.equal((await preview()).eligible, 0);
   assert.equal(ok(await guest.from('businesses').select('id')).length, before);
@@ -53,7 +65,7 @@ export async function exercise({ sql, admin, ok, guest }) {
     const v = await measure(name, 'quality_page', { filters: f, page_no });
     assert.equal(v.rows.length, 25);
     if (f.area) {
-      assert.equal(v.total, 1872);
+      assert.equal(v.total, page_no === 5 ? 1871 : 1872);
       assert.equal(v.rows[0].profile, 50);
     }
     if (page_no === 2) {

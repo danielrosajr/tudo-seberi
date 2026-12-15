@@ -33,6 +33,7 @@ const paths = new Map(
 );
 for (const file of [
   'support.js',
+  'review.js',
   'intelligence.js',
   'main.js',
   'auth.js',
@@ -92,7 +93,7 @@ createServer(async (req, res) => {
         stdio: 'pipe',
       }).trim();
     } catch {}
-    return res.end(JSON.stringify({ build, front: 61, contract: backend.ok ? await backend.json() : null }));
+    return res.end(JSON.stringify({ build, front: 62, contract: backend.ok ? await backend.json() : null }));
   }
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
     try {

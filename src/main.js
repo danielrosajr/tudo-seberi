@@ -1,4 +1,4 @@
-import {diagnose} from './errors.js';
+import { diagnose } from './errors.js';
 import config from '../config.js';
 import { createRepository, readLocalFile } from './data/repository.js';
 import { filterBusinesses } from './data/search.js';
@@ -29,6 +29,7 @@ createApp({
     const all = ref([]),
       loading = ref(true),
       error = ref(''),
+      diagnostic = ref(null),
       query = ref(''),
       category = ref(''),
       city = ref(config.city + '|' + config.uf),
@@ -178,7 +179,8 @@ createApp({
         error.value = '';
       } catch {
         setRows([]);
-        error.value = diagnose({},0,'catalog').message;
+        diagnostic.value = diagnose({}, 0, 'catalog');
+        error.value = diagnostic.value.message;
       } finally {
         refreshing = false;
       }
@@ -200,7 +202,8 @@ createApp({
         source.value = config.provider === 'csv' ? 'CSV local' : config.provider.toUpperCase();
         clear();
       } catch (e) {
-        error.value = e.message;
+        diagnostic.value = diagnose({}, 0, 'catalog');
+        error.value = diagnostic.value.message;
       } finally {
         loading.value = false;
       }
@@ -221,7 +224,8 @@ createApp({
         location.hash = '#/';
         notice.value = data.length + ' registros importados nesta sessão.';
       } catch (e) {
-        notice.value = 'Falha na importação: ' + e.message;
+        diagnostic.value = diagnose({ code: 'TS605' }, 400, 'import');
+        notice.value = diagnostic.value.message;
       } finally {
         e.target.value = '';
       }
@@ -252,6 +256,15 @@ createApp({
     onUnmounted(() => window.removeEventListener('hashchange', route));
     return {
       config,
+      diagnostic,
+      async copyReport() {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(diagnostic.value.report));
+          notice.value = 'Diagnóstico copiado.';
+        } catch {
+          notice.value = 'Selecione e copie os detalhes abaixo.';
+        }
+      },
       loading,
       error,
       query,
@@ -301,6 +314,7 @@ createApp({
 </div></header>
 <main tabindex="-1" class="shell">
  <div v-if="notice" role="status">{{notice}} <button @click="notice=''" aria-label="Dispensar">×</button></div>
+ <details v-if="diagnostic&&(error||notice)"><summary>Detalhes técnicos</summary><code>{{diagnostic.report}}</code><button @click="copyReport">Copiar diagnóstico</button></details>
  <div v-if="error" role="alert" class="empty"><h1>Não foi possível abrir o guia</h1><p>{{error}}</p><button class="primary" @click="load">Tentar novamente</button></div>
  <div v-else-if="loading" class="empty" role="status">Carregando estabelecimentos…</div>
  <section v-else-if="page==='perfil'||page==='publicar'" class="empty">

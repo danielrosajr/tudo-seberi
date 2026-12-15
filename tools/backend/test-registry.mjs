@@ -72,16 +72,61 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
   assert.equal((await list({})).total, 0);
   assert.equal(await query("select count(*) from public.review_queue() where nome='Loja de Ensaio'"), 0);
   await assert.rejects(query('select public.registry_stats()'), { code: '42501' });
-  for (const op of ['quality_page', 'smart_batch', 'pair_batch'])
+  for (const op of ['quality_page', 'smart_batch', 'pair_batch', 'support_log', 'batch_reports'])
     await assert.rejects(query('select public.' + op + '()'), { code: '42501' });
   await identity(admin);
-  assert.equal(await query('select public.app_contract()'), '20261215000700');
+  assert.equal(await query('select public.app_contract()'), '20261215000800');
   assert.equal((await query('select public.smart_batch()')).eligible, 0);
   const pairs = await query('select public.pair_batch()');
   assert.equal(pairs.eligible, 0);
   assert.equal(pairs.rows.length, 1);
   await assert.rejects(query("select public.pair_batch('{}',1,$1)", [pairs.token]), { code: 'TS601' });
   assert.equal((await query('select public.quality_page()')).counts.Conflito, 2);
+  await db.exec('begin');
+  const pair = pairs.rows[0],
+    reason = 'Confirmação sintética',
+    keep = pair.b.ticket;
+  const plan = await query(
+    "select public.resolve_pair($1,'mesmo',$2,array['nome','fantasia','categoria','subcategoria','cnae'],$3)",
+    [pair.ticket, keep, reason],
+  );
+  const item = { pair: pair.ticket, keep, reason, confirmed: true, token: plan.token };
+  const assist = (items, token = null) =>
+    query('select public.assisted_review($1,$2)', [JSON.stringify(items), token]);
+  assert.equal((await assist([item, item])).rows[0].status, 'Bloqueado');
+  const preview = await assist([item]);
+  assert.equal(preview.rows[0].status, 'Preparado');
+  assert.equal((await assist([item], preview.token)).rows[0].status, 'Correspondência registrada');
+  assert.ok((await assist([item], preview.token)).repeated);
+  const triage = (token = null) => query("select public.smart_batch('{}','{}',1,$1)", [token]);
+  const batch = await triage((await triage()).token);
+  assert.equal(batch.approved, 1);
+  const report = await query('select public.batch_reports($1)', [batch.batch]);
+  assert.equal(report.total, 2);
+  await db.exec('rollback');
+  await db.exec(
+    "reset role;begin;delete from review.duplicates where batch_id in (select id from review.batches where kind='real')",
+  );
+  await identity(admin);
+  const free = await triage((await triage()).token);
+  const undo = (token = null) =>
+    query('select public.undo_approval($1,$2,$3,$4)', [free.batch, keep, reason, token]);
+  const u = await undo();
+  assert.equal((await undo(u.token)).rows[0].status, 'Aprovação revertida');
+  const block = (token = null) =>
+    query('select public.disable_selected($1,$2,$3)', [[reviewer], reason, token]);
+  assert.equal((await block((await block()).token)).done, 1);
+  await db.exec('rollback');
+  await identity(admin);
+  await assert.rejects(query('select public.support_log($1)', [JSON.stringify({ token: 'proibido' })]));
+  assert.equal(
+    (
+      await query('select public.support_log($1)', [
+        JSON.stringify({ code: 'TS-EDIT-001', operation: 'panel_write', http: 409, uncertain: false }),
+      ])
+    ).length,
+    1,
+  );
   // Exclusivamente PGlite. Exercita o ramo de fontes independentes que a chave única normalmente impede.
   await db.exec('reset role;begin;alter table review.candidates drop constraint candidates_cnpj_key');
   await db.query('update review.candidates set cnpj=$1,payload=payload||$2::jsonb where source_id=$3', [

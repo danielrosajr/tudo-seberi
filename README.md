@@ -52,9 +52,13 @@ O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O ada
 
 ## Administração local · v0.3.0 em preparação
 
-Com Supabase local e as treze migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
+Com Supabase local e as quatorze migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
 
 Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
+
+### Etapa 6.2 · homologação local
+
+Consulte o [roteiro por módulo](docs/HOMOLOGACAO.md) e os [critérios para a etapa 7](docs/ETAPA_7.md). Abra [Revisão assistida](http://127.0.0.1:5174/#/admin/pares) para preparar decisões humanas independentes. A triagem mostra relatórios e recuperação individual de aprovações. Qualidade separa ausência de conteúdo e pendência de trabalho.
 
 ### Etapa 6.1 · triagem e qualidade
 

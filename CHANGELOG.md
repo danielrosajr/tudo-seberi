@@ -2,6 +2,13 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 6.2
+
+- Revisão assistida com confirmação por par, prévia coletiva, revalidação e relato individual.
+- Pendências efetivas de qualidade, relatórios e reversão protegida de aprovações sem vínculos.
+- Competência do lote original, seleção de contas para desativação, diagnósticos locais protegidos e recuperação da sessão na aba.
+- Roteiro de homologação e preparação de segurança para a próxima etapa.
+
 ### Etapa 6.1
 
 - Monitor de versão e contrato, avisos de incompatibilidade e diagnóstico local sanitizado.

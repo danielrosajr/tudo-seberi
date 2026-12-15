@@ -1,6 +1,6 @@
 # Triagem inteligente
 
-A fila utiliza apenas lotes do contrato real. O relatório de origem informa competência novembro de 2026 para Seberi, sem verificação independente. O espelho não comprova funcionamento atual. A competência é informativa para este conjunto e deverá ser versionada por lote antes de outra importação.
+A fila utiliza apenas lotes do contrato real. O relatório de origem informa competência novembro de 2026 para Seberi, sem verificação independente. O espelho não comprova funcionamento atual. A competência está no campo reference_month do lote original. Novos lotes precisam de referência própria. O mês não é herdado.
 
 1. Entre como administrador e abra Triagem inteligente. A sugestão usa Alta, Seberi, situação 02, CNPJ válido e ausência de rejeição anterior. Apenas pendentes sem ficha, duplicidade impeditiva ou vínculo redundante podem ser aprovados.
 2. Ajuste os critérios. Confira exclusões pelo primeiro motivo, contagens independentes de conflitos e rejeições e distribuição da seleção. Os nomes são paginados de 25 em 25. A seleção abrange todas as páginas. Para começar pequeno, desmarque todos e escolha os registros.
@@ -18,3 +18,9 @@ O peso de preservação considera verificação comercial (8), ficha (6), CNPJ v
 Somente dois candidatos distintos com mesmo CNPJ completo válido, mesma unidade, razão social normalizada e município compatíveis, sem impedimentos, com pontuações diferentes, podem entrar no lote. A unicidade atual de CNPJ impede esse cenário na base regular. Zero elegíveis é esperado. Nunca relaxar a chave para obter resultados. O teste positivo simula fontes independentes temporariamente apenas no PostgreSQL em memória e desfaz o cenário.
 
 Revise os pares, desmarque exceções, confira o principal e confirme até 100 por vez. A transação reutiliza resolve_pair, preserva referências privadas, rejeita o secundário e mantém o histórico. Para corrigir, use Duplicidades, filtro resolvido e Reabrir conflito com justificativa. Dependências posteriores podem impedir a reversão.
+
+## Revisão assistida e recuperação
+
+Na tela Resolver duplicidades elegíveis, a revisão assistida abre por padrão. Expanda o par, compare fontes e vínculos, selecione manualmente o principal e edite o motivo. Atestar uma identidade exige evidência independente. Prepare até 50 decisões, confira o resumo e confirme. Pares que compartilham candidatos no mesmo envio ficam bloqueados. Separe-os e reavalie o restante após cada decisão. A prévia individual inclui as revisões dos pares relacionados. O servidor revalida cada decisão, preserva os originais e isola falhas por par. A aba mostra resultados e o histórico mantém o recibo. Use a comparação individual para reabrir uma decisão.
+
+Relatórios e recuperação de aprovações mostra lotes paginados, data, identificador do responsável, registros, decisões, rascunhos e motivos. Uma aprovação nova, ainda inalterada, pode voltar a pendente após justificativa, prévia e confirmação. A recuperação é conservadora. Ficha, acompanhamento, histórico comercial, avaliação ou conflito relacionado bloqueiam a reversão. Lotes antigos sem evidência da versão não podem ser revertidos por essa ferramenta.

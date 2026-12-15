@@ -104,7 +104,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '15',
+    '16',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']
@@ -238,6 +238,7 @@ async function test() {
   assert.equal((await readList('fila', { base: 'real', q: 'Sociedade' })).total, 1);
   assert.deepEqual(ok(await guest.from('businesses').select()), []);
   console.log('OK carga privada isolada, leitura restrita e catálogo vazio');
+  if (process.env.TEST_BROWSER) await (await import('./test-browser.mjs')).assistedBrowser(admin);
   await (
     await import('./test-work.mjs')
   ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });

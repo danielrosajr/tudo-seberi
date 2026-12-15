@@ -82,6 +82,9 @@ export const Work = {
     busy: false,
     form: null,
     users: [],
+    targets: [],
+    justification: '',
+    preview: null,
   }),
   computed: {
     contact() {
@@ -163,6 +166,33 @@ export const Work = {
         this.busy = false;
       }
     },
+    async disable(apply = false) {
+      if (this.busy || (apply && !confirm('Desativar as contas revisadas e encerrar suas sessões?'))) return;
+      this.busy = true;
+      this.error = '';
+      try {
+        const out = await rpc('disable_selected', {
+          targets: this.targets,
+          justification: this.justification,
+          confirmation: apply ? this.preview.token : null,
+        });
+        if (!apply) {
+          this.preview = out;
+          return;
+        }
+        this.message = out.done + ' contas desativadas.';
+        this.targets = [];
+        this.preview = null;
+        this.justification = '';
+      } catch (e) {
+        this.error = e.message;
+        this.preview = null;
+        return;
+      } finally {
+        this.busy = false;
+      }
+      await this.load();
+    },
     async change(account, action_name) {
       const reason = prompt(action_name + ' · ' + account.email + ' — informe a justificativa');
       if (!reason || !confirm('Confirmar ' + action_name + ' para ' + account.email + '?')) return;
@@ -226,8 +256,12 @@ export const Work = {
  <p v-if="busy" role="status">Aguarde…</p>
  <template v-if="section==='metricas'"><p>Coleta pública desativada. Somente totais agregados por ficha.</p><article class="box" v-for="r in rows"><b>{{r.nome}}</b><p v-for="k in ['Visualização','WhatsApp','Telefone','Site','Compartilhamento']">{{k}} · {{r.eventos?.[k]||0}}</p></article></template>
  <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas um token emitido pode durar até expirar.</p>
+ <section v-if="targets.length" class="box"><label>Justificativa para {{targets.length}} contas<input v-model.trim="justification" maxlength="500" @input="preview=null"></label>
+ <button :disabled="busy||targets.length>25||justification.length<3" @click="disable()">Conferir desativação</button>
+ <template v-if="preview"><p v-for="x in preview.rows">{{x.email}} · {{x.role}} · {{x.sessions}} sessões serão encerradas</p><button :disabled="busy" @click="disable(true)">Confirmar desativação</button></template></section>
  <section class="box" v-for="u in rows"><b>{{u.email}}</b> · {{u.papel==='admin'?'Administrador':u.papel==='reviewer'?'Revisor':'Sem papel administrativo'}} · {{u.bloqueado?'Desativada':'Ativa'}}
- <p v-if="u.indicio">Padrão de conta de teste · revisar antes de agir</p><p>Último acesso · {{u.acesso?date(u.acesso):'Sem registro'}} · {{u.sessoes}} sessões</p>
+ <label v-if="!u.propria&&!u.bloqueado"><span><input type="checkbox" :value="u.id" v-model="targets" :disabled="busy" @change="preview=null"> Selecionar para desativação</span></label>
+ <p v-if="u.indicio">Indício de teste · endereço no domínio de exemplo com prefixo de fixture e identificador gerado. Confira papel, sessões e último acesso. Isso não comprova que a conta pode ser desativada.</p><p v-else>Sem padrão de teste reconhecido. Preserve até confirmar a origem.</p><p>Último acesso · {{u.acesso?date(u.acesso):'Sem registro'}} · {{u.sessoes}} sessões</p>
  <div class="actions" v-if="!u.propria"><button class="light" v-for="a in [u.bloqueado?'Reativar':'Desativar','Encerrar sessões','Revogar papel']" :disabled="busy||(a==='Revogar papel'&&u.papel==='member')" @click="change(u,a)">{{a}}</button></div><small v-else>Sua conta · protegida</small></section></template>
  <template v-else-if="form"><form @submit.prevent="save('ativo')"><h3>{{labels[form.tipo]}}</h3>
  <label v-if="form.tipo!=='pedido'">Data e hora · São Paulo<input type="datetime-local" required v-model="form.quando"></label>

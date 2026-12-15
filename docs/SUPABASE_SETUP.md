@@ -288,3 +288,13 @@ Consulte [suporte](SUPORTE.md), [triagem](TRIAGEM.md) e [qualidade](QUALIDADE.md
 Na última execução local, prévia 78,8 ms, análise de pares 190,2 ms, aprovação com rascunhos 2.895,9 ms, nova prévia 57,2 ms, qualidade 57,2 ms, filtros e tabela paginada 92,7 ms e pesquisa com fila 111,1 ms. A etapa mais longa é a criação transacional de rascunhos. Use seleções menores quando necessário. São medições individuais sem garantia de latência. Para evitar gravações duplicadas após perda de conexão, consulte o histórico e os recibos antes de uma nova seleção.
 
 Pendências do piloto incluem vincular competência a cada arquivo, refinar evidências de identidade sem enfraquecer a unicidade, enriquecer os relatórios de exclusão, expandir diagnóstico para fluxos legados e homologar as telas com o proprietário. Mantêm-se desligadas solicitações públicas e coleta de métricas.
+
+## 11. Etapa 6.2
+
+A migration 20261215000800_homologation.sql requer backup verificado, as treze anteriores e o destino local. Use somente `supabase migration up --local`. O contrato do frontend passa a 62. Reinicie os servidores, guarde edições antes de atualizar as abas e confira /version, /health e o [roteiro de homologação](HOMOLOGACAO.md).
+
+A migration registra a competência informada de novembro de 2026 se houver um único lote real do contrato original com 1.756 registros. Isso acrescenta um evento de auditoria do lote. Não altera candidatos ou acessos. A prévia para desativar até 25 contas mostra e-mail, papel e impacto nas sessões. O padrão do endereço é apenas indício e nunca autoriza ação automática. Preserve contas de origem incerta. A própria conta fica bloqueada para seleção. As funções administrativas revalidam autorização e exigem outra conta administrativa ativa.
+
+A validação descartável com 2.000 candidatos adicionais mediu prévia em 79,4 ms, análise de pares em 88,8 ms, aprovação com 1.872 rascunhos em 2.972,8 ms, painel de qualidade em 128,2 ms, filtros em 182,6 ms e pesquisa com fila em 159,1 ms. As medições são amostras locais. O relatório detalhado é paginado e a verificação de avaliações por campo aumenta o custo da consulta.
+
+Antes de contratar hospedagem, consulte [Etapa 7](ETAPA_7.md). Nenhuma integração pública adicional está habilitada.

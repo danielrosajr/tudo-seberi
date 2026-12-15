@@ -1,4 +1,4 @@
-import { check, failure } from './support.js';
+import { check, failure, persist } from './support.js';
 await check();
 setInterval(() => check(), 60000);
 window.addEventListener('focus', () => check());
@@ -6,10 +6,18 @@ const { url, key } = await (await fetch('/settings')).json();
 export const client = supabase.createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
 });
+persist(async (event_data) => {
+  const { data, error } = await client.rpc('support_log', { event_data });
+  if (error) throw Error();
+  return data;
+});
 export async function rpc(name, args = {}) {
   const write =
     [
       'check_field',
+      'disable_selected',
+      'assisted_review',
+      'undo_approval',
       'panel_write',
       'decide_candidate',
       'stage_candidates',
@@ -22,7 +30,13 @@ export async function rpc(name, args = {}) {
     !!args.action_name ||
     !!args.changes;
   if (write) await check(true);
-  const { data, error, status } = await client.rpc(name, args);
+  let response;
+  try {
+    response = await client.rpc(name, args);
+  } catch {
+    throw failure({}, 0, name, write);
+  }
+  const { data, error, status } = response;
   if (error) {
     const problem = failure(error, status, name, write);
     if (problem.issue.report.codigo === 'TS-AUTH-001') window.dispatchEvent(new Event('unauthorized'));

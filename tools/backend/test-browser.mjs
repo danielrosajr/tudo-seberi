@@ -245,6 +245,28 @@ export async function browserTests([member, reviewer, admin]) {
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await button('Atualizar página').waitFor({ state: 'hidden' });
     console.log('OK versões, diagnóstico, qualidade e triagem');
+    await page.goto(base + '#/admin/fichas');
+    await button('+ Nova ficha').click();
+    await page.getByLabel('Nome comercial').fill('Rascunho sintético');
+    await page.evaluate(() => window.dispatchEvent(new Event('unauthorized')));
+    await button('Entrar').waitFor();
+    await login(admin);
+    await page
+      .getByLabel('Nome comercial')
+      .waitFor()
+      .catch(async (e) => {
+        console.log(
+          'Estado da sessão',
+          await page.locator('nav').count(),
+          await page.locator('dialog').count(),
+          await page.locator('[role=alert]').count(),
+        );
+        throw e;
+      });
+    assert.equal(await page.getByLabel('Nome comercial').inputValue(), 'Rascunho sintético');
+    page.once('dialog', (d) => d.accept());
+    await button('Fechar').click();
+    console.log('OK rascunho após nova autenticação');
     await page.route('**/rest/v1/rpc/panel_list', (route) =>
       route.fulfill({ status: 401, json: { code: 'PGRST301', message: 'JWT expired' } }),
     );
@@ -278,6 +300,37 @@ export async function browserTests([member, reviewer, admin]) {
     const { error } = await member.api.auth.signInWithPassword({ email: member.email, password });
     assert.ok(!error);
     console.log('OK recuperação Mailpit e login com senha nova');
+  } finally {
+    await browser.close();
+  }
+}
+
+export async function assistedBrowser(admin) {
+  const { chromium } = createRequire(import.meta.url)('playwright-core');
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(6000);
+    await page.goto('http://127.0.0.1:5274/#/admin/pares');
+    await page.getByLabel('E-mail').fill(admin.email);
+    await page.locator('[type=password]').fill(admin.password);
+    const click = (name) => page.getByRole('button', { name, exact: true }).click();
+    await click('Entrar');
+    await page.locator('details.box summary').filter({ hasText: 'relacionados' }).first().click();
+    await click('Revisar correspondência');
+    await page.getByRole('radio').last().check();
+    await page.locator('textarea').fill('Decisão de teste');
+    await page.getByLabel(/Confirmei a identidade/).check();
+    await click('Preparar decisão');
+    await click('Conferir decisões');
+    await page.getByRole('button', { name: 'Confirmar decisões preparadas' }).waitFor();
+    await click('Retirar');
+    await page.goto('http://127.0.0.1:5274/#/admin/usuarios');
+    await page.getByLabel('Selecionar para desativação').first().check();
+    await page.getByLabel(/Justificativa para/).fill('Apenas ensaio');
+    await click('Conferir desativação');
+    await page.getByRole('button', { name: 'Confirmar desativação' }).waitFor();
+    console.log('OK prévias assistida e de contas no celular');
   } finally {
     await browser.close();
   }

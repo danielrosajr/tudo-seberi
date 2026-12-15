@@ -64,11 +64,12 @@ export function watchAuth(state) {
     version++;
     state.role = '';
     state.expired = expired;
+    if (!expired) state.owner = '';
     state.recovery = false;
     const { error } = await client.auth.signOut({ scope: 'local' });
     closing = false;
     state.loading = false;
-    if (error) state.notice = 'Não foi possível encerrar a sessão. Confira a conexão.';
+    if (error) state.notice = failure(error, error.status, 'login', true).message;
   };
   window.addEventListener('unauthorized', () => logout(true));
   client.auth.onAuthStateChange((event, session) => {
@@ -104,6 +105,7 @@ export function watchAuth(state) {
           await logout();
           return;
         }
+        state.owner = session.user.id + '-' + role;
         state.email = session.user.email;
         state.role = role;
       } catch (e) {
