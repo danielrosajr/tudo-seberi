@@ -56,6 +56,12 @@ export async function browserTests([member, reviewer, admin]) {
       await page.locator('dialog select[name=categoria]').waitFor();
       await button('Fechar').click();
     }
+    await page.getByRole('link', { name: 'Visão geral' }).click();
+    await page.locator('.cards a').filter({ hasText: 'Candidatos' }).click();
+    await page.getByText('Nenhum registro encontrado.').waitFor();
+    assert.equal(await page.getByRole('combobox', {name:'Base',exact:true}).inputValue(), 'real');
+    await button('Limpar filtros').click();
+    await page.getByText('Nenhum registro encontrado.').waitFor();
     const name = 'Cantina Fictícia';
     await page.getByRole('link', { name: 'Categorias' }).click();
     await button('+ Nova categoria').click();
@@ -165,9 +171,25 @@ export async function browserTests([member, reviewer, admin]) {
     await button('Confirmar lote').waitFor();
     await page.getByLabel('Selecionar', { exact: true }).uncheck();
     await openRow();
+    await button('Registrar verificação').click();
+    await page.locator('dialog').getByLabel('Acompanhamento').selectOption('Necessita pesquisa');
+    page.once('dialog', (d) => d.accept());
+    await button('Salvar verificação').click();
+    await page.getByText(/Acompanhamento registrado/).waitFor();
+    await openRow();
+    await page.getByText('Histórico individual').click();
+    await page
+      .locator('dialog details')
+      .getByText(/Necessita pesquisa/)
+      .first()
+      .waitFor();
     await button('Aprovar').click();
     await button('Confirmar').click();
-    await page.getByText('aprovado', { exact: true }).last().waitFor();
+    await page
+      .locator('tbody')
+      .getByText(/aprovado/)
+      .last()
+      .waitFor();
     await openRow();
     await button('Criar ficha em branco').click();
     assert.equal(await page.getByLabel('Nome comercial').inputValue(), '');

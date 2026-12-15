@@ -2,6 +2,13 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 5
+
+- Reconciliação privada de categorias e análise de correspondências com proveniência e preservação dos arquivos originais.
+- Contratos distintos para testes e carga local pelo operador. Lista de campos permitidos, integridade do lote e validação transacional.
+- Painel com indicadores comerciais separados do legado, pesquisa cadastral, ficha privada, histórico, investigação de conflitos e acompanhamento manual.
+- A publicação vinculada à base real exige verificação registrada. O fluxo da demonstração permanece inalterado.
+
 ### Etapa 4
 - Validação durante a edição, máscaras, controle de alterações não salvas, atalhos, filtros e paginação.
 - Produtos e serviços, subcategorias, notas privadas e decisões em lote com prévia vinculada à versão dos registros.

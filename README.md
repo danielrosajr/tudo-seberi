@@ -52,9 +52,13 @@ O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O ada
 
 ## Administração local · v0.3.0 em preparação
 
-Com Supabase local e as seis migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos.
+Com Supabase local e as oito migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
 
 Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
+
+### Etapa 5 · revisão privada
+
+Acesse a [fila real local](http://127.0.0.1:5174/#/admin/fila?base=real) como administrador. Acompanhamento comercial, decisão cadastral e publicação são etapas independentes. O painel lê somente a projeção administrativa. A carga real usa a ferramenta offline com contrato separado, sem upload pelo navegador. Veja [procedimento e limitações](docs/SUPABASE_SETUP.md#8-etapa-5).
 
 ## Publicação
 

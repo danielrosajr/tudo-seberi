@@ -378,3 +378,26 @@ textarea {
     background: var(--paper);
   }
 }
+summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 650;
+  padding: 12px 0;
+}
+dialog .compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+dialog .compare .box {
+  padding: 16px;
+}
+@media (max-width: 620px) {
+  dialog .compare {
+    grid-template-columns: 1fr;
+  }
+  .filters:has([type='search']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters label:has([type='search']) {
+    grid-column: 1/-1;
+  }
+}

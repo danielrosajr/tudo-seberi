@@ -114,7 +114,7 @@ try {
       .then((r) => r.rows[0].id);
   const category = await exec('categoria', { nome: 'Alimentos' });
   const child = await exec('categoria', { nome: 'Massas', parent_id: category });
-  assert.equal((await one("select public.panel_list('categorias')")).total,3);
+  assert.equal((await one("select public.panel_list('categorias')")).total, 3);
   await assert.rejects(exec('categoria', { id: category, nome: 'Alimentos', parent_id: child }));
   const form = { nome: 'Loja teste', categoria: child, municipio: 'Téste', uf: 'RS' };
   for (const fields of [
@@ -174,6 +174,7 @@ try {
   await identity(null);
   await denied('select * from review.history');
   assert.equal(await one('select count(*) from public.businesses'), 2);
+  await (await import('./test-registry.mjs')).testRegistry(db, identity, admin, reviewer, member);
   console.log('OK transação, idempotência, conflitos, revisão, auditoria e publicação explícita');
 } finally {
   await db.close();

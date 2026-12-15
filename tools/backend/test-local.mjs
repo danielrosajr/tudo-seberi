@@ -91,7 +91,7 @@ async function test() {
   ok(await member.api.auth.updateUser({ data: { role: 'admin' } }));
   ok(await member.api.auth.refreshSession());
   const sessions = [guest, ...users.map((u) => u.api)];
-  const record = { id, nome: id, municipio: 'Fictício', uf: 'RS', match_key: id, interno: 'restrito' };
+  const record = { id, nome: id, municipio: 'Fictício', uf: 'RS', match_key: id };
   const stage = (api) => api.rpc('stage_candidates', { records: [record] });
   const decide = (api) => api.rpc('decide_candidate', { candidate_id: id, decision: 'aprovado' });
   const denied = async (request) => {
@@ -216,6 +216,26 @@ async function test() {
   for (const section of ['lotes', 'historico']) assert.ok((await readList(section)).total > 0);
   console.log('OK painel, duplicidades, justificativa, edição, auditoria, publicação e arquivo');
   await (await import('./benchmark.mjs')).benchmark(admin.api, ficha);
+  const { sample } = await import('./test-registry.mjs');
+  for (const session of sessions) await denied(session.rpc('import_registry', { bundle: sample }));
+  for (const session of [guest, member.api, reviewer.api]) await denied(session.rpc('registry_stats'));
+  for (const extra of [{ custom: 'unexpected' }, { telefone: 'x' }, { publicar: 'true' }])
+    assert.ok((await admin.api.rpc('stage_candidates', { records: [{ ...record, ...extra }] })).error);
+  const localImport = () =>
+    JSON.parse(
+      sql(`set seberi.destination='local-operator'; set request.jwt.claim.sub='${admin.uid}';
+    select review.import_registry('${JSON.stringify(sample)}'::jsonb)`),
+    );
+  assert.equal(localImport().added, 2);
+  assert.ok(localImport().repeated);
+  assert.equal(ok(await admin.api.rpc('registry_stats')).Candidatos, 2);
+  assert.equal(
+    ok(await reviewer.api.rpc('panel_list', { section: 'fila', filters: { base: 'real' } })).total,
+    0,
+  );
+  assert.equal((await readList('fila', { base: 'real', q: 'Sociedade' })).total, 1);
+  assert.deepEqual(ok(await guest.from('businesses').select()), []);
+  console.log('OK carga privada isolada, leitura restrita e catálogo vazio');
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);

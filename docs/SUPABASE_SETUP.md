@@ -30,7 +30,7 @@ supabase migration list --local
 npm run test:local --prefix tools/backend
 ```
 
-Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as seis migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
+Confira API em http://127.0.0.1:54321, PostgreSQL em 127.0.0.1:54322 e [Studio local](http://127.0.0.1:54323). Nenhuma porta publicada deve aparecer em 0.0.0.0 ou [::]. A CLI 3.6.0 avisa que --local é redundante. Verifique o destino local. O primeiro start aplica as oito migrations sem seed. Para pendências use `supabase migration up --local`. Nunca vincule um projeto remoto, use db push ou compartilhe a saída de start com credenciais.
 
 ### Validação local de 14/12/2026
 
@@ -46,6 +46,8 @@ Passaram login, leitura anônima, controle de escrita, bloqueio de autopromoçã
 | 4 | 20261214000100_panel.sql | Revogação de acesso direto e RPCs do painel |
 | 5 | 20261214000200_panel_write.sql | Corrige ambiguidade SQL na justificativa de duplicidade |
 | 6 | 20261214000300_refinement.sql | Validação, ofertas, notas, classificação, revisão em lote e paginação |
+| 7 | 20261215000100_registry.sql | Contratos, integridade, proveniência e privacidade da fila |
+| 8 | 20261215000200_commercial.sql | Projeção administrativa, acompanhamento e decisões de conflitos |
 
 Exige PostgreSQL 15 ou superior. O SQL antigo supabase/001_businesses.sql criava uma tabela com o mesmo nome da nova view. Ele fica fora das migrations. Se já existir uma tabela public.businesses, interrompa a instalação e planeje a migração dos dados em cópia isolada. A nova migration falha nesse caso sem remover a tabela.
 
@@ -120,7 +122,7 @@ Somente public está exposto ao PostgREST. RLS continua ativa nas dez tabelas. A
 
 ## 6. Prévia e importação
 
-O comando padrão apenas lê o arquivo e imprime um relatório JSON com contagens, posições de registros (a partir de 1, sem cabeçalho) e códigos de alerta ou erro. Para armazenar o relatório, redirecione a saída a um arquivo novo dentro de private/. Use CSV UTF-8 com vírgulas ou JSON em lista de objetos planos. Forneça IDs e CNPJs como texto. Use id, nome, municipio e uf. Nome fantasia ou razão social podem suprir nome. Sem id, um CNPJ válido gera ID estável. CNPJ é opcional quando há ID. A validação aceita os formatos numérico e alfanumérico. Códigos municipais da Receita exigem mapeamento confirmado na variável CITY_MAP_JSON, objeto cujas chaves são UF:código e valores são nomes oficiais. Não adivinhe o município.
+O comando de diagnóstico apenas lê o arquivo e imprime um relatório JSON com contagens, posições de registros (a partir de 1, sem cabeçalho) e códigos de alerta ou erro. Para armazenar o relatório, redirecione a saída a um arquivo novo dentro de private/. Use CSV UTF-8 com vírgulas ou JSON em lista de objetos planos. Forneça IDs e CNPJs como texto. Use id, nome, municipio e uf. Nome fantasia ou razão social podem suprir nome. Sem id, um CNPJ válido gera ID estável. CNPJ é opcional quando há ID. A validação aceita os formatos numérico e alfanumérico. Códigos municipais da Receita exigem mapeamento confirmado na variável CITY_MAP_JSON, objeto cujas chaves são UF:código e valores são nomes oficiais. Não adivinhe o município.
 
 ```bash
 node tools/backend/import.mjs private/estabelecimentos_consolidados.csv
@@ -184,7 +186,7 @@ node tools/backend/analyze.mjs private/estabelecimentos_consolidados.csv private
 
 O analisador não se conecta ao banco. Aceita opcionalmente um terceiro arquivo JSON privado, por exemplo `{"columns":{"fonte":"origem"},"categories":{"Exemplo antigo":"Exemplo novo"}}`. Usa o cabeçalho canônico do consolidado, rejeita colisões de colunas e indica linhas com divergências. Sugestões por acentuação precisam de revisão. O código de saída 1 sinaliza pendências ou falha. Confira também alertas de nome e regras fora da taxonomia. O relatório não contém linhas cadastrais. Nunca o versione. Não deduza produtos, serviços ou consentimento pelas regras de CNAE.
 
-A importação de arquivos com colunas de contato cadastral está bloqueada na interface, CLI e RPC. Arquivos sintéticos podem omitir a categoria, mas se fornecida deve existir no banco. A prévia no painel permite percorrer os registros e conferir fonte, prioridade e identificação. A carga real requer autorização posterior e uma etapa revisada para aplicar o mapeamento e validar a política de dados privados. O importador existente registra lotes idempotentes e separa conflitos durante a gravação. Não há mesclagem automática.
+A importação de arquivos com colunas de contato cadastral está bloqueada na interface, CLI e RPC. Arquivos sintéticos podem omitir a categoria, mas se fornecida deve existir no banco. A prévia no painel permite percorrer os registros e conferir fonte, prioridade e identificação. Para o lote autorizado da etapa 5, consulte a seção 8. O importador existente registra lotes idempotentes e separa conflitos durante a gravação. Não há mesclagem automática.
 
 ### Dados de teste e segurança
 
@@ -217,3 +219,36 @@ Uma execução com Chrome e Supabase local descartável, via SDK e PostgREST, ac
 | Remover oferta | 5,2 |
 
 Na primeira execução, a busca levou 79,6 ms, os filtros 138,2 ms e a página 19 levou 40,1 ms. A consulta da fila passou a paginar antes de montar JSON e verificar conflitos. O maior custo medido permanece na carga transacional. A busca parcial ainda percorre candidatos. Medir com uma base regional antes de decidir por índices de trigramas. O teste não simula 2.000 perfis públicos nem 2.000 acessos simultâneos.
+
+## 8. Etapa 5
+
+### Contratos e operação
+
+O upload no painel e a opção de escrita de import.mjs são apenas para arquivos sintéticos. Use id, nome, municipio e uf. Opcionalmente informe cnpj, categoria, prioridade e origem. O preparador calcula match_key. Campos extras, instruções de publicação e IDs reservados da carga privada não são aceitos em gravações. A importação geral permanece desabilitada para o material cadastral bruto.
+
+A ferramenta Python 3.10+ é específica do consolidado autorizado da etapa 5. Use somente na máquina de confiança, na raiz. Não substitua os originais. Proteja private com modo 700. Faça e verifique um backup conforme a seção 7. Confira os serviços, oito migrations locais, API restrita a public e existência de um único administrador confirmado fora do padrão das contas de teste. Não use em projetos vinculados ou remotos.
+
+```bash
+python3 -B tools/backend/registry/prepare.py
+python3 -B -m tools.backend.registry.local --check
+```
+
+O primeiro comando gera a prévia e a taxonomia em private/etapa5, com hashes das fontes e critérios do mapeamento. O segundo valida os arquivos e executa a transação inteira com rollback. O CSV consolidado é a única fonte de linhas. Os recortes de prioridade, ativos, pendências, correspondências, fontes preliminares e regras entram em conferências ou enriquecimento. Os controles de contagem são específicos desse lote e não alimentam o dashboard. Uma inconsistência interrompe a carga inteira. Para uma nova competência, revisar primeiro regras, versão, origem, autorização e limiares.
+
+O lote original já foi gravado. A opção de gravação é `python3 -B -m tools.backend.registry.local --apply-local`. Não é necessário repetir. Não há URL de destino configurável nem RPC pública para a operação. O transporte usa o socket Docker local, contêiner fixo, conexão UNIX de postgres e COPY pela entrada padrão. Base64 protege a delimitação do COPY, sem criptografia. A função interna invocadora exige postgres, conexão local, marcador de destino e administrador. O operador usa como autor de auditoria o UUID do único administrador confirmado fora do padrão sintético, sob autorização expressa. O contrato local-operator/v1 distingue esse ato de um login interativo. Nenhuma senha é lida pelo cliente nem redefinida.
+
+A transação confere permissões, RLS, contagens, dados de cada candidato, preservação das contas, papéis, histórico, fichas, repetição do lote e SHA-256. A prova de repetição é feita antes do commit. Colisão de ID ou CNPJ com outro lote exige análise separada. A verificação de primeira carga pressupõe que o lote inteiro continua pendente. Após o início da revisão manual, o verificador inicial pode interromper por divergência e não deve ser usado para forçar reimportação. Guarde relatório e backup posterior somente no armazenamento privado.
+
+### Interpretação e revisão
+
+- A situação 02 é a situação informada pelo espelho na competência de origem. Não há confirmação de atendimento, licença, endereço ou existência comercial atual. Sem fantasia, o nome cadastral serve para triagem. Sequências longas de dígitos são mascaradas nos nomes de trabalho. Telefones, e-mails, endereços, URLs e observações brutas não entram no lote. As pendências são descrições controladas geradas com base nos indicadores das fontes.
+- A taxonomia é de triagem privada e não cria categorias públicas. A regra de óticas é mantida como especialidade sem atribuição automática. Rótulos amplos demandam confirmação. A classificação manual não modifica o payload original.
+- A análise reúne pares por igualdade normalizada, raiz de CNPJ, cruzamento e sugestões anteriores. A semelhança usa Dice de trigramas a partir de dez caracteres, prefixo comum de três e limiar de 0,90. Uma dupla pode ter vários motivos. A orientação do par não define qual ficha manter. Identidade comum de matriz e filial não comprova duplicidade comercial.
+- Em **Duplicidades**, investigar mantém o bloqueio. Justificativa, autor e data ficam no histórico. Confirmar correspondência não mescla linhas. Decida manualmente qual candidato rejeitar. Conflitos envolvendo publicação são sinalizados, sem retirada automática de perfil anterior. Uma nova publicação vinculada exige ausência de conflitos em aberto.
+- Acesse a fila filtrada pelo dashboard. As métricas comerciais consideram apenas lotes reais. Indicadores separados mostram sintéticos, prováveis testes e desconhecidos. A fila sem filtros inclui todos. A ficha reúne fontes, histórico, acompanhamento e perfil vinculado. A pesquisa externa exige clique e confirmação e transmite somente o nome fantasia ao buscador escolhido pela interface. Verifique o conteúdo antes de confirmar.
+- Registre fonte, informações confirmadas e próxima ação. O horário e autor são gerados pelo banco. A etapa Verificado exige fonte e confirmação. Aprovar permite criar uma ficha em branco. A publicação ainda exige revisão comercial explícita. Uma mudança no acompanhamento por si só não aprova, rejeita ou despublica.
+- Mantenha os testes em ambiente isolado. O teste de contrato usa registros inventados e valida também permissões, rollback, separação entre revisão e publicação e acesso anônimo. Os arquivos privados não são necessários para CI.
+
+### Antes da produção
+
+Definir base legal e finalidade por fonte, licenças, política de retenção inclusive de cópias e auditoria, processo de atendimento a pedidos de acesso, correção e exclusão e evidência da autorização comercial. Revisar contas privilegiadas antigas e adotar MFA, acesso mínimo, gestão de segredos, backups externos criptografados e exercícios de recuperação integral. Planejar hospedagem isolada, HTTPS, limites de abuso, CSP sem compilação dinâmica, atualização de dependências, monitoramento com dados minimizados, alertas, revogação de sessões e resposta a incidentes. O processo de operador local não deve ser exposto como serviço de produção.

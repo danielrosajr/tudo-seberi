@@ -82,7 +82,7 @@ export function prepare(rows, cityMap = {}) {
   return { records, report: { total: rows.length, valid: records.length, errors, warnings } };
 }
 
-export function parseFile(path, content, cityMap) {
+export function parseFile(path, content, cityMap, synthetic = false) {
   if (new TextEncoder().encode(content).length > 5242880) throw Error('Limite de 5 MB.');
   const text = content.replace(/^\uFEFF/, '');
   const extname = (name) => name.slice(name.lastIndexOf('.'));
@@ -100,5 +100,19 @@ export function parseFile(path, content, cityMap) {
   } catch {
     throw Error('Arquivo inválido. Confira formato, aspas e colunas.');
   }
+  if (
+    synthetic &&
+    (!Array.isArray(rows) || rows.some((r) => !r || Object.keys(r).some((k) => !syntheticFields.has(k))))
+  )
+    throw Error('Colunas fora do contrato sintético.');
   return prepare(rows, cityMap);
+}
+
+const syntheticFields = new Set('id nome municipio uf match_key cnpj categoria prioridade origem'.split(' '));
+export function syntheticOnly(records) {
+  return records.every(
+    (r) =>
+      !/^rfb-|^pre-TS-/i.test(r.id) &&
+      Object.entries(r).every(([k, v]) => syntheticFields.has(k) && typeof v === 'string' && v.length <= 500),
+  );
 }

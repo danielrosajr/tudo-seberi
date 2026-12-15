@@ -1,3 +1,4 @@
+import { Registry } from './registry.js';
 import { normalize } from '../src/data/model.js';
 import { Field } from './field.js';
 import { Offers } from './offers.js';
@@ -16,7 +17,7 @@ const fields = {
   palavras_chave: 'Palavras-chave',
 };
 export const Details = {
-  components: { Field, Offers },
+  components: { Field, Offers, Registry },
   props: ['row', 'section', 'admin', 'previous', 'next'],
   emits: ['close', 'refresh', 'step'],
   data: () => ({
@@ -68,7 +69,8 @@ export const Details = {
         this.loading ||
         !!this.issue ||
         (this.task === 'publicar' && !this.authorized) ||
-        (['rejeitado', 'mesmo', 'distintos'].includes(this.task) && this.reason.trim().length < 3) ||
+        (['rejeitado', 'mesmo', 'distintos', 'investigar'].includes(this.task) &&
+          this.reason.trim().length < 3) ||
         (this.task === 'nota' && !!problem('nota', this.reason))
       );
     },
@@ -186,7 +188,7 @@ export const Details = {
                   ? { id: this.row.id, nota: this.reason }
                   : { id: this.row.id, motivo: this.reason, resultado: op, autorizado: this.authorized };
           await rpc('panel_write', {
-            operation: ['mesmo', 'distintos'].includes(op) ? 'resolver' : op,
+            operation: ['mesmo', 'distintos', 'investigar'].includes(op) ? 'resolver' : op,
             entry,
           });
         }
@@ -206,9 +208,9 @@ export const Details = {
  <p>{{task}} · {{form.nome||row.nome}}</p>
  <p v-if="task==='salvar'">A edição retira a ficha do catálogo até nova publicação.</p>
  <p v-if="task==='mesmo'">A correspondência fica registrada sem juntar fichas. Rejeite o candidato redundante.</p>
- <label v-if="['mesmo','distintos','rejeitado'].includes(task)">Justificativa<textarea required minlength="3" v-model.trim="reason"></textarea></label>
+ <label v-if="['mesmo','distintos','investigar','rejeitado'].includes(task)">Justificativa<textarea required minlength="3" v-model.trim="reason"></textarea></label>
  <Field v-if="task==='nota'" name="nota" label="Nota interna" v-model="reason"/>
- <p v-if="['mesmo','distintos','rejeitado'].includes(task)&&reason.trim().length<3">Informe pelo menos três caracteres.</p>
+ <p v-if="['mesmo','distintos','investigar','rejeitado'].includes(task)&&reason.trim().length<3">Informe pelo menos três caracteres.</p>
  <label v-if="task==='publicar'" ><input type="checkbox" required v-model="authorized"> Revisei os campos e confirmo a autorização para divulgação comercial.</label>
  <div class="actions"><button :disabled="blocked">Confirmar</button><button class="light" type="button" @click="task='';error='';reason='';authorized=false" :disabled="busy">Voltar</button></div>
  </form>
@@ -228,21 +230,23 @@ export const Details = {
  <button type="button" v-if="issue" class="light" @click="check">Ir ao campo</button>
  <button :disabled="blocked">Salvar</button></form>
  <template v-else>
- <div v-if="section==='conflitos'" class="compare"><section><h3>Entrada</h3>{{row.nome}} · {{row.municipio}}<p>{{row.cnpj}} · {{row.entrada}}</p></section>
- <section><h3>Existente</h3>{{row.anterior}} · {{row.cidade_anterior}}<p>{{row.cnpj_anterior}} · {{row.existente}}</p></section></div>
+ <div v-if="section==='conflitos'" class="compare"><section><h3>Entrada</h3>{{row.nome}} · {{row.municipio}}<p>{{row.cnpj}} · {{row.entrada}}</p><p>{{row.razao}} · {{row.unidade}} · {{row.categoria}}</p></section>
+ <section><h3>Existente</h3>{{row.anterior}} · {{row.cidade_anterior}}<p>{{row.cnpj_anterior}} · {{row.existente}}</p><p>{{row.razao_anterior}} · {{row.unidade_anterior}} · {{row.categoria_anterior}}</p></section></div>
  <section v-if="section==='fichas'" class="box"><small>Prévia do perfil público</small><h2>{{row.nome}}</h2>{{row.categoria}} · {{row.municipio}} / {{row.uf}}<p>{{row.descricao}}</p><p v-for="k in ['endereco','telefone','whatsapp','site']">{{row[k]}}</p></section>
- <template v-if="section==='fila'">
+ <Registry v-if="admin&&section==='fila'" :row="row" @refresh="$emit('refresh',$event)" @dirty="offerDirty=$event" @busy="busy=$event"/>
+ <template v-if="section==='fila'&&!offerDirty">
  <div class="line"><button :disabled="!previous" @click="$emit('step',-1)">Anterior</button><button :disabled="!next" @click="$emit('step',1)">Próximo</button></div>
  <p v-for="k in (admin?['cnpj','categoria','prioridade','fonte']:['categoria','prioridade'])" v-show="!row[k]">{{label(k)}} não informado</p>
  <button v-if="admin" @click="task='nota';reason=row.nota||''">Anotação interna</button></template>
  <Offers v-if="admin&&section==='fichas'&&row.situacao!=='arquivado'" :listing="row.id" @dirty="offerDirty=$event" @changed="changed=true"/>
  <p v-if="changed" role="status">Oferta atualizada. Feche e reabra a ficha para revisar o rascunho.</p>
- <h3>Informações internas</h3>
- <dl><template v-for="(value,k) in row"><template v-if="value!==null&&value!==''"><dt>{{label(k)}}</dt><dd>{{k==='cnpj'||k==='cnpj_anterior'?mask('cnpj',value):typeof value==='boolean'?(value?'Sim':'Não'):value}}</dd></template></template></dl>
+ <p role="alert" v-if="row.publicada">Envolve uma ficha publicada. Confira a exposição antes de decidir.</p>
+ <details :open="section!=='fila'"><summary>Informações internas</summary>
+ <dl><template v-for="(value,k) in row"><template v-if="k!=='acompanhamento'&&value!==null&&value!==''"><dt>{{label(k)}}</dt><dd>{{k==='cnpj'||k==='cnpj_anterior'?mask('cnpj',value):typeof value==='boolean'?(value?'Sim':'Não'):value}}</dd></template></template></dl></details>
  <div class="actions" v-if="admin&&!changed&&!offerDirty">
  <template v-if="section==='fila'&&row.situacao==='pendente'"><button :disabled="row.conflito" @click="task='aprovado'">Aprovar</button><button class="light" @click="task='rejeitado'">Rejeitar</button></template>
  <button v-if="section==='fila'&&row.situacao==='aprovado'&&!row.ficha" @click="start(row.origem)">Criar ficha em branco</button>
- <template v-if="section==='conflitos'&&row.situacao==='pendente'"><button @click="task='mesmo'">Confirmar correspondência</button><button class="light" @click="task='distintos'">São distintos</button></template>
+ <template v-if="section==='conflitos'&&['pendente','investigar'].includes(row.situacao)"><button @click="task='mesmo'">Confirmar correspondência</button><button class="light" @click="task='distintos'">São distintos</button><button class="light" @click="task='investigar'">Investigar</button></template>
  <button v-if="['categorias','fichas'].includes(section)&&row.situacao!=='arquivado'" @click="start()">Editar</button>
  <template v-if="section==='fichas'"><button v-if="row.situacao==='arquivado'" @click="task='restaurar'">Restaurar</button>
  <template v-else><button v-if="row.situacao==='publicado'" @click="task='despublicar'">Despublicar</button><button v-else @click="task='publicar'">Publicar</button>

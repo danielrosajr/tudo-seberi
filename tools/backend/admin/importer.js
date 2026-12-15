@@ -1,4 +1,4 @@
-import { parseFile } from '/parse.js';
+import { parseFile, syntheticOnly } from '/parse.js';
 import { mask } from '../validation.js';
 import { list, rpc } from './api.js';
 export const Importer = {
@@ -16,7 +16,7 @@ export const Importer = {
       this.busy = true;
       try {
         if (file.size > 5242880) throw Error('Limite de 5 MB.');
-        const preview = parseFile(file.name, await file.text());
+        const preview = parseFile(file.name, await file.text(), {}, true);
         const allowed = new Set();
         for (let page = 1; ; page++) {
           const { rows, total } = await list('categorias', { size: 100 }, page);
@@ -26,9 +26,7 @@ export const Importer = {
         preview.unknown = [
           ...new Set(preview.records.map((r) => r.categoria).filter((c) => c && !allowed.has(c))),
         ];
-        preview.private = preview.records.some(
-          (r) => Object.hasOwn(r, 'telefone_cadastral') || Object.hasOwn(r, 'email_cadastral'),
-        );
+        preview.private = !syntheticOnly(preview.records);
         this.preview = preview;
       } catch (e) {
         this.error = e.message;
@@ -70,7 +68,7 @@ export const Importer = {
   template: `<section class="box"><h2>Importar dados sintéticos</h2><label>CSV ou JSON · 5 MB · até 5.000 registros<input type="file" accept=".csv,.json" @change="select" :disabled="busy"></label>
  <p role="alert" v-if="error">{{error}}</p>
  <div v-if="preview"><p>{{preview.report.valid}} válidos de {{preview.report.total}} · {{preview.report.errors.length}} erros · {{preview.report.warnings.length}} alertas</p>
- <p v-if="preview.private" role="alert">Arquivo cadastral restrito à prévia. A carga real exige autorização posterior.</p>
+ <p v-if="preview.private" role="alert">Campos fora do contrato sintético. Carga cadastral somente pela ferramenta local protegida.</p>
  <p v-if="preview.unknown.length" role="alert">Mapeie as categorias antes de importar · {{preview.unknown.join(', ')}}</p>
  <p v-for="r in preview.records.slice((page-1)*25,page*25)">{{r.nome}} · {{r.municipio}} / {{r.uf}} · {{r.categoria||'Sem categoria'}} · {{r.prioridade||'Sem prioridade'}} · {{r.origem||'Sem fonte'}} · {{r.cnpj?mask('cnpj',r.cnpj):'Sem CNPJ'}}</p>
  <div class="line" v-if="preview.records.length>25"><button :disabled="page===1" @click="page--">Voltar na prévia</button> Página {{page}} <button :disabled="page*25>=preview.records.length" @click="page++">Avançar na prévia</button></div>

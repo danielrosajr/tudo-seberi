@@ -55,3 +55,12 @@ test('SDK local recusa host remoto e chaves fora do formato público', () => {
   assert.throws(() => localSettings({ ...settings, SUPABASE_URL: 'https://example.com' }));
   assert.throws(() => localSettings({ ...settings, SUPABASE_PUBLISHABLE_KEY: 'invalid' }));
 });
+
+test('contrato sintético bloqueia colunas desconhecidas e instruções de publicação antes da normalização', async () => {
+  const { parseFile, syntheticOnly } = await import('../tools/backend/parse.js');
+  for (const key of ['publicar', 'state', 'email', 'outra', 'telefone_cadastral']) {
+    assert.throws(() => parseFile('s.json', JSON.stringify([{ ...row, [key]: '' }]), {}, true), /contrato/);
+  }
+  assert.equal(syntheticOnly([{ ...row, id: 'rfb-teste' }]), false);
+  assert.equal(syntheticOnly(parseFile('s.json', JSON.stringify([row]), {}, true).records), true);
+});

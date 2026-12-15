@@ -35,6 +35,7 @@ for (const file of [
   'field.js',
   'offers.js',
   'batch.js',
+  'registry.js',
   'details.js',
   'importer.js',
   'style.css',
