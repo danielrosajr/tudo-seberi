@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 6.3 · revisão da homologação
+
+- Seletores alinhados, comparação A/B por campo, evidência obrigatória para CNPJs distintos e prévia coletiva editável com relatório por decisão.
+- Tutorial opcional por tela, atalhos por identificador e filtro de tipo na Agenda.
+- Edição rápida de rascunhos com avaliação privada na mesma transação, controle de versão e atualização da fila. Contrato administrativo 63.
+
 ### Homologação manual
 
 - Projeto Supabase independente com painel, catálogo, Storage e contas de ensaio, aviso permanente e comandos de ciclo de vida na raiz.

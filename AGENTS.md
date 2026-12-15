@@ -29,3 +29,7 @@
 Todos os módulos devem seguir [o padrão de suporte](docs/SUPORTE.md). Identifique versão e contrato, bloqueie gravações incompatíveis e avise sobre atualizações sem recarregar à força. Use linguagem compreensível, códigos estáveis, causas honestas, orientação para recuperação e diagnósticos sanitizados por lista de permissão. Proteja dados privados. Nunca envie relatórios automaticamente.
 Preserve alterações não salvas, filtros e rascunhos. Valide durante a edição. Garanta acessibilidade, teclado, contraste, modos claro e escuro e uso em celulares com conexão lenta. Priorize moradores idosos e pessoas sem formação técnica.
 Diferencie dados confirmados, históricos, ausentes e não verificados. Exija autorização, prévia, confirmação, limite, transação, revalidação, controle de concorrência, idempotência, auditoria e resultado verificável para lotes. Teste erros, permissões, versões incompatíveis, concorrência e recuperação com dados sintéticos em ambiente descartável.
+
+## Orientação contextual do painel
+
+Inclua em cada nova tela administrativa o botão visível “Como utilizar esta página?” e etapas específicas em `tools/backend/admin/guide.js`. Explique o objetivo, onde começar e as consequências das decisões. O tutorial é opcional, navegável por teclado e nunca executa ações da tela. Isole preferências por ambiente e conta, sem guardar dados dos registros. Teste o destaque em áreas roláveis, celular, desktop e ambos os temas.

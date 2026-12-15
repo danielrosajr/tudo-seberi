@@ -188,7 +188,7 @@ label:has([type='checkbox']) {
   display: block;
   margin: 16px 0;
 }
-input:not([type='checkbox']),
+input:not([type='checkbox']):not([type='radio']),
 select,
 textarea,
 button {
@@ -420,3 +420,23 @@ dialog.conflicts{width:min(96vw,1000px)}
 .smart input[type=checkbox]{width:auto}
 .smart .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media(max-width:600px){.smart .pair{grid-template-columns:1fr}}
+label:has(> :is(input[type=radio],input[type=checkbox])),
+label > span:has(> :is(input[type=radio],input[type=checkbox])) {
+ display:flex; align-items:center; gap:.75rem; min-height:44px; cursor:pointer;
+}
+label:has(input[type=radio]) {display:block; margin:.5rem 0}
+input:is([type=radio],[type=checkbox]) {flex:none; width:1.3rem; height:1.3rem; margin:0; accent-color:var(--green)}
+label:has(input:is([type=radio],[type=checkbox]):disabled) {opacity:.65;cursor:default}
+.pick,.record {border:2px solid var(--edge);border-radius:12px;padding:12px;overflow-wrap:anywhere;min-width:0}
+.pick:has(:checked) {background:var(--soft);border-color:var(--green)}
+.pick:focus-within,input:is([type=checkbox],[type=radio]):focus-visible,.guided {outline:3px solid var(--green);outline-offset:3px}
+.record dt {font-size:.88rem;font-weight:bold;margin-top:.6rem}
+.record dd {margin:0}
+.record .diff,.suggested {background:var(--soft);border-left:4px solid var(--green);padding-left:.5rem}
+.warning {background:#ffedc2;color:#622e00;border-left:5px solid #b95b00;padding:12px}
+.smart .box,.smart fieldset,.smart .pair>* {min-width:0;overflow-wrap:anywhere}
+.smart form.box {max-width:46rem}
+.guide {padding:.5rem; text-align:center}
+.tour {position:fixed;z-index:100;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,42rem);max-height:43dvh;overflow:auto;box-shadow:0 0 18px #0004}
+.tour button {margin:.2rem;padding:.5rem}
+.guided {scroll-margin-bottom:35vh;scroll-margin-top:6rem}

@@ -60,9 +60,15 @@ Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também 
 
 Na raiz, execute `npm run homolog:start` e abra o [painel fictício](http://127.0.0.1:5374/#/admin) e o [catálogo fictício](http://127.0.0.1:5375/#/buscar). Acesso local em `private/homolog/acesso.txt`. Use `npm run homolog:status` para conferir e `npm run homolog:stop` para parar. O comando `npm run homolog:reset` descarta apenas os ensaios e troca suas senhas. Leia o [roteiro e os pré-requisitos](docs/HOMOLOGACAO.md).
 
+### Etapa 6.3 · revisão da homologação
+
+Abra a [Visão geral de homologação](http://127.0.0.1:5374/#/admin/inicio). Se já estiver conectado, use Sair para testar o login. A conta de revisor acessa somente a fila. Cada tela oferece um tutorial opcional. Em Qualidade e Próximas ações, escolha as colunas e clique em um campo para avaliar ou preencher o rascunho. Na Agenda, combine o tipo com os demais filtros.
+
+O painel requer a [atualização local do contrato 63](docs/SUPABASE_SETUP.md#12-etapa-63). O [roteiro de homologação](docs/HOMOLOGACAO.md) inclui testes sem apagar os ensaios anteriores.
+
 ### Etapa 6.2 · homologação local
 
-Consulte o [roteiro por módulo](docs/HOMOLOGACAO.md) e os [critérios para a etapa 7](docs/ETAPA_7.md). Abra [Revisão assistida](http://127.0.0.1:5174/#/admin/pares) para preparar decisões humanas independentes. A triagem mostra relatórios e recuperação individual de aprovações. Qualidade separa ausência de conteúdo e pendência de trabalho.
+Consulte o [roteiro por módulo](docs/HOMOLOGACAO.md) e os [critérios para a etapa 7](docs/ETAPA_7.md). Abra [Revisão assistida](http://127.0.0.1:5374/#/admin/pares) para preparar decisões humanas independentes. A triagem mostra relatórios e recuperação individual de aprovações. Qualidade separa ausência de conteúdo e pendência de trabalho.
 
 ### Etapa 6.1 · triagem e qualidade
 

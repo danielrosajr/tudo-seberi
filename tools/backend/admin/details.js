@@ -93,6 +93,14 @@ export const Details = {
     window.addEventListener('beforeunload', this.unload);
     window.addEventListener('hashchange', this.guard, true);
     this.$refs.dialog.showModal();
+    const section = new URLSearchParams(location.hash.split('?')[1]).get('secao');
+    if (this.section === 'fichas' && ['ofertas', 'perfil', 'imagens'].includes(section)) {
+      const target = this.$refs[section === 'imagens' ? 'perfil' : section]?.$el;
+      if (target) {
+        if (section !== 'ofertas') target.open = true;
+        target.scrollIntoView();
+      }
+    }
     if (!this.row.id) this.start(this.row.origem);
   },
   methods: {
@@ -269,8 +277,8 @@ export const Details = {
  <div class="line"><button :disabled="!previous" @click="$emit('step',-1)">Anterior</button><button :disabled="!next" @click="$emit('step',1)">Próximo</button></div>
  <p v-for="k in (admin?['cnpj','categoria','prioridade','fonte']:['categoria','prioridade'])" v-show="!row[k]">{{label(k)}} não informado</p>
  <button v-if="admin" @click="task='nota';reason=row.nota||''">Anotação interna</button></template>
- <Profile :row="row" v-if="row.id&&admin&&!workDirty&&!offerDirty&&section==='fichas'&&row.situacao!=='arquivado'" :id="row.id" @busy="busy=$event" @dirty="profileDirty=$event" @changed="changed=true"/>
- <Offers v-if="row.id&&admin&&!workDirty&&!profileDirty&&section==='fichas'&&row.situacao!=='arquivado'" :listing="row.id" @dirty="offerDirty=$event" @changed="changed=true"/>
+ <Profile ref="perfil" :row="row" v-if="row.id&&admin&&!workDirty&&!offerDirty&&section==='fichas'&&row.situacao!=='arquivado'" :id="row.id" @busy="busy=$event" @dirty="profileDirty=$event" @changed="changed=true"/>
+ <Offers ref="ofertas" v-if="row.id&&admin&&!workDirty&&!profileDirty&&section==='fichas'&&row.situacao!=='arquivado'" :listing="row.id" @dirty="offerDirty=$event" @changed="changed=true"/>
  <p v-if="changed" role="status">Oferta atualizada ou perfil alterado. Feche e reabra a ficha para revisar o rascunho.</p>
  <p role="alert" v-if="row.publicada">Envolve uma ficha publicada. Confira a exposição antes de decidir.</p>
  <details><summary>Informações avançadas</summary>

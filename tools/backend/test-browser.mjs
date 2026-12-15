@@ -44,6 +44,12 @@ export async function browserTests([member, reviewer, admin]) {
       if (width === 390) await button('Modo escuro').click();
       await page.getByText('Visão geral', { exact: true }).first().click();
       await page.locator('.cards b').first().waitFor();
+      await button('Como utilizar esta página?').click();
+      await button('Avançar').click();
+      await page.locator('.guided').first().waitFor();
+      await button('Voltar').click();
+      await button('Reiniciar').click();
+      await button('Encerrar').click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.screenshot({
         path: join(dir, width + '.png'),
@@ -318,12 +324,38 @@ export async function assistedBrowser(admin) {
     await click('Entrar');
     await page.locator('details.box summary').filter({ hasText: 'relacionados' }).first().click();
     await click('Revisar correspondência');
-    await page.getByRole('radio').last().check();
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const theme of ['Modo escuro', 'Modo claro']) {
+        await click(theme);
+        const choices = page.locator('.pick span');
+        assert.equal(await choices.count(), 2);
+        for (const choice of await choices.all()) {
+          await choice.click();
+          assert.ok(await choice.locator('input').isChecked());
+          assert.ok(
+            await choice.evaluate((el) => {
+              const box = el.getBoundingClientRect(),
+                radio = el.firstChild.getBoundingClientRect();
+              return (
+                radio.width <= 26 &&
+                radio.width >= 18 &&
+                Math.abs(radio.y + radio.height / 2 - box.y - box.height / 2) < 2
+              );
+            }),
+          );
+        }
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('textarea').fill('Decisão de teste');
     await page.getByLabel(/Confirmei a identidade/).check();
     await click('Preparar decisão');
     await click('Conferir decisões');
-    await page.getByRole('button', { name: 'Confirmar decisões preparadas' }).waitFor();
+    await page.getByRole('button', { name: /Aplicar \d+ decis/ }).waitFor();
+    await click('Editar decisão');
+    assert.equal(await page.getByLabel(/Confirmei a identidade/).isChecked(), false);
+    await click('Cancelar');
     await click('Retirar');
     await page.goto('http://127.0.0.1:5274/#/admin/usuarios');
     await page.getByLabel('Selecionar para desativação').first().check();
@@ -331,6 +363,47 @@ export async function assistedBrowser(admin) {
     await click('Conferir desativação');
     await page.getByRole('button', { name: 'Confirmar desativação' }).waitFor();
     console.log('OK prévias assistida e de contas no celular');
+  } finally {
+    await browser.close();
+  }
+}
+
+export async function quickBrowser(admin) {
+  const { chromium } = createRequire(import.meta.url)('playwright-core');
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+    page.setDefaultTimeout(8500);
+    page.on('dialog', (d) => d.accept());
+    page.on('pageerror', (e) => console.log(e.name, e.message.slice(0, 100)));
+    const base = 'http://127.0.0.1:5274/#/admin/';
+    const click = (name) => page.getByRole('button', { name, exact: true }).click();
+    await page.goto(base + 'acoes');
+    await page.getByLabel('E-mail').fill(admin.email);
+    await page.locator('[type=password]').fill(admin.password);
+    await click('Entrar');
+    await page.locator('tbody a').first().waitFor();
+    await page.getByLabel('Pesquisar nome').fill('Loja simulada');
+    await page.getByRole('combobox', { name: 'Situação', exact: true }).selectOption('aprovado');
+    await click('Aplicar filtros');
+    const first = page.locator('tbody tr').first();
+    await first.getByRole('button', { name: /Telefone · Pendente/ }).click();
+    await page.getByLabel('Adicionar informação encontrada').check();
+    await page.locator('[name=telefone]').fill('55999991234');
+    await page.getByLabel('Fonte consultada').fill('Simulação local');
+    await page.getByLabel('Situação da verificação').selectOption('Confirmada');
+    await click('Salvar valor e avaliação');
+    await page.getByText(/Rascunho atualizado/).waitFor();
+    await first.locator('a').first().click();
+    await page.locator('dialog[open]').waitFor();
+    await page.goBack();
+    await page.locator('tbody a').first().waitFor();
+    assert.equal(await page.getByLabel('Pesquisar nome').inputValue(), 'Loja simulada');
+    await page.goto(base + 'agenda?assunto=Retornar%20contato&estado=concluido');
+    await page.getByLabel('Tipo de compromisso').selectOption('Retornar contato');
+    await page.locator('article a').first().click();
+    await page.locator('dialog[open]').waitFor();
+    console.log('OK edição rápida, retorno à fila de ações e link da agenda');
   } finally {
     await browser.close();
   }

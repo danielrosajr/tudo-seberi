@@ -65,7 +65,7 @@ export async function exercise({ sql, admin, ok, guest }) {
     const v = await measure(name, 'quality_page', { filters: f, page_no });
     assert.equal(v.rows.length, 25);
     if (f.area) {
-      assert.equal(v.total, page_no === 5 ? 1871 : 1872);
+      assert.equal(v.total, 1872);
       assert.equal(v.rows[0].profile, 50);
     }
     if (page_no === 2) {
@@ -78,13 +78,43 @@ export async function exercise({ sql, admin, ok, guest }) {
           revision_seen: r.revision,
           version_seen: null,
         };
+      const edit = { ...check, decision: 'Confirmada', new_value: '5555999991234' };
+      const read = async () =>
+        ok(await admin.api.rpc('quality_page', { filters: { person: r.ticket } })).rows[0];
+      assert.ok((await admin.api.rpc('quick_edit', { ...edit, new_value: 'abc' })).error);
       assert.ok(ok(await admin.api.rpc('check_field', check)));
+      assert.equal((await admin.api.rpc('quick_edit', edit)).error.code, 'TS606');
+      assert.equal((await read()).values.whatsapp || '', '');
       assert.equal((await admin.api.rpc('check_field', check)).error.code, 'TS606');
       assert.equal(
         ok(await admin.api.rpc('quality_page', { filters: { person: r.ticket } })).rows[0].checks.WhatsApp
           .status,
         'Não se aplica',
       );
+      edit.version_seen = (await read()).checks.WhatsApp.version;
+      assert.ok(ok(await admin.api.rpc('quick_edit', edit)));
+      const changed = await read();
+      assert.equal(changed.values.whatsapp, edit.new_value);
+      assert.equal(changed.checks.WhatsApp.status, 'Confirmada');
+      assert.ok(!changed.pending.includes('WhatsApp'));
+      assert.equal(ok(await admin.api.rpc('quality_page', { filters })).total, 1871);
+      assert.ok(changed.profile > r.profile);
+      assert.equal((await admin.api.rpc('quick_edit', edit)).error.code, 'TS606');
+      assert.ok(
+        ok(
+          await admin.api.rpc('quick_edit', {
+            ...edit,
+            field_name: 'Horários',
+            new_value: { Segunda: 'Fechado' },
+            revision_seen: changed.revision,
+            version_seen: null,
+          }),
+        ),
+      );
+      assert.equal((await read()).values.horarios.Segunda, 'Fechado');
+      // A revisão da ficha venceu a avaliação anterior, mesmo com o valor ainda presente.
+      assert.equal((await read()).checks.WhatsApp.status, 'Desatualizada');
     }
   }
+  if (process.env.TEST_BROWSER) await (await import('./test-browser.mjs')).quickBrowser(admin);
 }

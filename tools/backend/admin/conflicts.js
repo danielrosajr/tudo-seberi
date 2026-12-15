@@ -63,6 +63,7 @@ export const Conflicts = {
     keep: null,
     fields: [],
     reason: '',
+    evidence: '',
     preview: null,
     advance: true,
   }),
@@ -94,7 +95,11 @@ export const Conflicts = {
       );
       return scores[0] === scores[1] ? '' : scores[0] > scores[1] ? 'A' : 'B';
     },
+    different() {
+      return this.info?.a.cnpj && this.info.b.cnpj && this.info.a.cnpj !== this.info.b.cnpj;
+    },
     ready() {
+      if (this.choice === 'mesmo' && this.different && this.evidence.trim().length < 12) return false;
       return this.reason.trim().length >= 3 && (this.choice !== 'mesmo' || this.keep);
     },
   },
@@ -143,7 +148,11 @@ export const Conflicts = {
           choice: mode === 'consultar' ? mode : this.choice,
           keep_id: this.keep,
           fields: this.fields,
-          reason: this.reason.trim(),
+          reason:
+            this.reason.trim() +
+            (this.choice === 'mesmo' && this.different
+              ? ' · Evidência dos CNPJs: ' + this.evidence.trim()
+              : ''),
           confirmation: mode === 'apply' ? this.preview.token : null,
         });
         if (mode === 'apply') this.$emit('done', this.advance);
@@ -184,11 +193,12 @@ export const Conflicts = {
  <h3>{{options[choice][0]}}</h3>
  <template v-if="!preview"><template v-if="choice==='mesmo'">
  <p v-if="suggested">Sugestão · {{suggested}} tem maior peso de identificação e vínculos. Verificação vale 8, ficha 6, CNPJ válido 5, vínculos 3, razão social ativa e fantasia 2 cada e CNAE 1. Confira a origem antes de decidir.</p>
- <label v-for="(s,i) in sides"><span><input type="radio" v-model="keep" :value="s.ticket" @change="fields=[]"> Manter {{i?'B':'A'}} · {{s.nome}} · {{s.fonte}}</span></label>
+ <label v-if="different" class="warning">CNPJs diferentes. Documente a fonte e por que identificam o mesmo estabelecimento (mínimo 12 caracteres).<textarea maxlength="300" v-model="evidence"></textarea></label>
+ <label class="pick" v-for="(s,i) in sides"><span><input type="radio" v-model="keep" :value="s.ticket" @change="fields=[]"> Manter {{i?'B':'A'}} · {{s.nome}} · {{s.fonte}}</span></label>
  <template v-if="keep"><h3>Referências privadas opcionais</h3>
  <label v-for="k in ['fantasia','nome','categoria','subcategoria','cnae']" v-show="other[k]"><input type="checkbox" :value="k" v-model="fields">{{labels[k]}} · {{other[k]}}</label></template></template>
  <label>Motivo rápido<select @change="reason=$event.target.value"><option value="">Escrever justificativa</option><option v-for="p in presets">{{p}}</option></select></label>
- <label>Justificativa obrigatória<textarea v-model="reason" maxlength="1000"></textarea></label>
+ <label>Justificativa obrigatória<textarea v-model="reason" :maxlength="different?650:1000"></textarea></label>
  <button :disabled="busy||!ready" @click="run('preview')">Conferir prévia</button>
  <button class="light" :disabled="busy" @click="choice='';reason='';fields=[];keep=null">Voltar</button></template>
  <template v-else><h3>Prévia da decisão</h3>
@@ -197,7 +207,7 @@ export const Conflicts = {
  <p v-if="preview.recuperar">O secundário voltará à fila de pendentes. As referências ficarão apenas no histórico.</p>
  <p>{{options[choice][1]}} Os demais dados ficam nas fontes originais. Nenhum CNPJ será substituído. Nenhuma ficha será publicada.</p>
  <p>Fichas vinculadas · {{info.a.ficha||'Nenhuma'}} / {{info.b.ficha||'Nenhuma'}}. Outros pares preservados · {{info.outros.length}}.</p>
- <p>Motivo · {{reason}}</p><p role="alert" v-if="preview.bloqueio">{{preview.bloqueio}}</p>
+ <p>Motivo · {{reason}} {{choice==="mesmo"?evidence:""}}</p><p role="alert" v-if="preview.bloqueio">{{preview.bloqueio}}</p>
  <label><input type="checkbox" v-model="advance"> Continuar revisando</label>
  <button :disabled="busy||!!preview.bloqueio" @click="run('apply')">Confirmar decisão</button>
  <button class="light" :disabled="busy" @click="preview=null">Alterar prévia</button></template></section>

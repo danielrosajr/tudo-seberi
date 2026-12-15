@@ -74,8 +74,12 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
   await assert.rejects(query('select public.registry_stats()'), { code: '42501' });
   for (const op of ['quality_page', 'smart_batch', 'pair_batch', 'support_log', 'batch_reports'])
     await assert.rejects(query('select public.' + op + '()'), { code: '42501' });
+  await assert.rejects(
+    query("select public.quick_edit(null,'Telefone','null','Confirmada','Ensaio',null,null)"),
+    { code: '42501' },
+  );
   await identity(admin);
-  assert.equal(await query('select public.app_contract()'), '20261215000800');
+  assert.equal(await query('select public.app_contract()'), '20261215000900');
   assert.equal((await query('select public.smart_batch()')).eligible, 0);
   const pairs = await query('select public.pair_batch()');
   assert.equal(pairs.eligible, 0);
@@ -128,6 +132,16 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
     1,
   );
   // Exclusivamente PGlite. Exercita o ramo de fontes independentes que a chave única normalmente impede.
+  await db.exec('reset role;begin');
+  await db.query(
+    "update review.candidates set payload=payload||jsonb_build_object('cnpj','12345678000190') where source_id=$1",
+    [second.id],
+  );
+  const manual = (why) =>
+    query("select public.resolve_pair($1,'mesmo',$2,'{}',$3)", [pair.ticket, keep, why]);
+  assert.ok((await manual(reason + ' · Evidência dos CNPJs: Documento de teste')).token);
+  await assert.rejects(manual(reason), /evidência específica/);
+  await db.exec('rollback');
   await db.exec('reset role;begin;alter table review.candidates drop constraint candidates_cnpj_key');
   await db.query('update review.candidates set cnpj=$1,payload=payload||$2::jsonb where source_id=$3', [
     candidate.cnpj,
@@ -206,6 +220,16 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
   assert.equal((await list({ etapa: 'Verificado' })).total, 1);
   assert.ok((await query('select public.candidate_history($1)', [row.id])).length >= 3);
   await rpc('publicar', { id, autorizado: true });
+  const published = (
+    await query("select public.quality_page(jsonb_build_object('person',$1::text))", [row.id])
+  ).rows[0];
+  await assert.rejects(
+    query(
+      "select public.quick_edit($1,'Nome comercial',to_jsonb('Mudança'::text),'Confirmada','Ensaio',$2,null)",
+      [row.id, published.revision],
+    ),
+    { code: 'TS606' },
+  );
   await identity(null);
   const visible = await query('select to_jsonb(b) from public.businesses b where id=$1', [id]);
   assert.equal(visible.nome, 'Autorizado');

@@ -87,6 +87,13 @@ export async function testWork({ admin, member, reviewer, guest, ok, sql, readLi
     call('work_list', { section: 'agenda', filters: { periodo: 'Atrasados' } }),
   );
   assert.equal(day.rows[0].id, id);
+  const agenda = (assunto) =>
+    call('work_list', {
+      section: 'agenda',
+      filters: { assunto, estado: 'ativo', periodo: 'Atrasados', q: day.rows[0].nome },
+    });
+  assert.equal((await agenda('Retornar contato')).rows[0].id, id);
+  assert.equal((await agenda('Visitar estabelecimento')).total, 0);
   await save({ ...event, id, versao: day.rows[0].versao, estado: 'concluido' });
   const interaction = {
     tipo: 'interacao',

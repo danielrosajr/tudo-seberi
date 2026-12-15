@@ -1,8 +1,10 @@
+import { Quick, destination } from './quick.js';
 import { Assisted, Reports } from './review.js';
 import { rpc } from './api.js';
 import { routes } from './routes.js';
 const columns = [
   'Nome fantasia',
+  'Nome comercial',
   'Ficha',
   'Descrição',
   'Telefone',
@@ -28,11 +30,21 @@ export function clearQueues() {
   cache.clear();
 }
 export const Intelligence = {
-  components: { Assisted, Reports },
+  components: { Quick, Assisted, Reports },
   props: ['page'],
   data() {
     return {
       routes,
+      success: '',
+      actions: {
+        'Encontrar telefone': 'Telefone',
+        'Confirmar WhatsApp': 'WhatsApp',
+        'Completar endereço': 'Endereço',
+        'Confirmar horários': 'Horários',
+        'Adicionar descrição': 'Descrição',
+        'Adicionar produtos e serviços': 'Produtos',
+        'Adicionar imagens': 'Fotografias',
+      },
       assisted: true,
       preparing: false,
       columns,
@@ -40,7 +52,7 @@ export const Intelligence = {
       criteria:
         this.page === 'triagem'
           ? { priority: 'Alta', city: 'Seberi', valid: true, active: true, previous: true }
-          : { missing: [], mode: 'pending' },
+          : { priority: '', state: '', sort: '', missing: [], mode: 'pending' },
       review: null,
       onlyMarked: false,
       result: null,
@@ -67,6 +79,8 @@ export const Intelligence = {
     },
   },
   beforeUnmount() {
+    this.leaving = true;
+    if (this.quality && cache.has(this.page)) Object.assign(cache.get(this.page), this.position());
     window.removeEventListener('beforeunload', this.guard);
     window.removeEventListener('hashchange', this.guard, true);
   },
@@ -80,7 +94,7 @@ export const Intelligence = {
       this.num = saved.num;
       this.shown = saved.shown;
     }
-    this.load(this.num);
+    this.load(this.num).then(() => this.restore(saved));
   },
   methods: {
     guard(e) {
@@ -93,8 +107,30 @@ export const Intelligence = {
         history.replaceState(null, '', this.currentHash);
       }
     },
+    destination,
+    position() {
+      return { top: window.scrollY, left: this.$el.querySelector('.scroll')?.scrollLeft || 0 };
+    },
+    restore(saved) {
+      if (!saved || saved.top == null) return;
+      this.$nextTick(() => {
+        const el = this.$el.querySelector('.scroll');
+        if (el) {
+          el.scrollLeft = saved.left;
+          window.scrollTo(0, saved.top);
+        }
+      });
+    },
+    cancel(url) {
+      if (url && !confirm('Sair da avaliação sem salvar?')) return;
+      this.review = null;
+      this.restore(this.savedPosition);
+      if (url) this.$nextTick(() => (location.hash = url));
+    },
     evaluate(r, k) {
-      this.review = { r, k, status: 'Não verificada', source: '' };
+      this.success = '';
+      this.savedPosition = this.position();
+      this.review = { r, k };
       this.$nextTick(() => this.$el.querySelector('form.box')?.scrollIntoView());
     },
     invalidate() {
@@ -112,12 +148,22 @@ export const Intelligence = {
       this.criteria.missing = list.includes(key) ? list.filter((v) => v !== key) : [...list, key];
       this.load();
     },
-    async saveCheck() {
-      const { r, k, status, source } = this.review;
-      if (this.busy || !confirm('Registrar avaliação privada sem alterar o perfil?')) return;
+    async saveCheck({ status, source, new_value }) {
+      const { r, k } = this.review;
+      if (
+        this.busy ||
+        !confirm(
+          new_value
+            ? 'Salvar no rascunho e registrar a avaliação ' + status + '?'
+            : 'Registrar avaliação privada sem alterar o perfil?',
+        )
+      )
+        return;
       this.busy = true;
       try {
-        await rpc('check_field', {
+        this.sending = true;
+        await rpc(new_value ? 'quick_edit' : 'check_field', {
+          new_value,
           person: r.ticket,
           field_name: k,
           decision: status,
@@ -132,7 +178,11 @@ export const Intelligence = {
         this.sending = false;
         this.busy = false;
       }
-      if (!this.review) await this.load(this.num);
+      if (!this.review) {
+        this.success = 'Avaliação registrada. ' + (new_value ? 'Rascunho atualizado.' : '');
+        await this.load(this.num);
+        this.restore(this.savedPosition);
+      }
     },
     mark(r, k) {
       if (r.checks?.[k]) return r.checks[k].status;
@@ -180,9 +230,13 @@ export const Intelligence = {
           this.invalidate();
           this.report = reply;
         } else {
+          if (this.quality && page_no > 1 && !reply.rows.length) {
+            this.busy = false;
+            return this.load(page_no - 1);
+          }
           this.result = reply;
           this.num = page_no;
-          if (this.quality)
+          if (this.quality && !this.leaving)
             cache.set(this.page, { criteria: this.criteria, num: page_no, shown: this.shown });
         }
       } catch (e) {
@@ -200,35 +254,33 @@ export const Intelligence = {
  <Assisted v-if="pairs&&assisted" :rows="result?.rows||[]" @dirty="preparing=$event" @done="load(num)"/>
  <p v-if="!quality">Somente prévia até a confirmação. A situação da Receita é histórica. <span v-if="!pairs">Competência informada · {{result?.months?.map(m=>m.slice(0,7)).join(', ')||'sem referência registrada'}}.</span> CNPJ ativo não comprova atendimento ou funcionamento.</p>
  <form v-if="!pairs" @submit.prevent="load()"><fieldset :disabled="busy||!!review" @input="invalidate"><div class="grid">
- <label>Prioridade<select v-model="criteria.priority"><option value="">Todas</option><option>Alta</option><option>Média</option><option>Baixa</option><option>Revisar</option></select></label>
- <label>Categoria<input v-model.trim="criteria.area" maxlength="150"></label>
+ <label>Prioridade<select v-model="criteria.priority"><option value="">Todas as prioridades</option><option>Alta</option><option>Média</option><option>Baixa</option><option>Revisar</option></select></label>
+ <label>Categoria<input placeholder="Todas as categorias" v-model.trim="criteria.area" maxlength="150"></label>
  <template v-if="quality"><label>Pesquisar nome<input v-model.trim="criteria.q"></label>
- <label>Situação<select v-model="criteria.state"><option value="">Todas</option><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option></select></label>
+ <label>Situação<select v-model="criteria.state"><option value="">Todas as situações</option><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option></select></label>
  <label>Ordenação<select v-model="criteria.sort"><option value="">Prioridade e compromissos</option><option value="nome">Nome</option><option value="perfil">Perfil mais completo</option></select></label></template>
  <template v-else><label>Município<input v-model.trim="criteria.city" maxlength="100"></label><label>Subcategoria<input v-model.trim="criteria.sub"></label>
  <label v-for="(label,k) in {active:'Ativa na fonte',valid:'CNPJ válido',previous:'Excluir rejeições anteriores',brand:'Com nome fantasia',contact:'Com contato comercial registrado',approved:'Somente aprovados sem ficha',drafts:'Criar fichas comerciais como rascunho para os candidatos aprovados.'}">
  <span><input type="checkbox" v-model="criteria[k]" :disabled="k==='drafts'&&criteria.approved"> {{label}}</span></label></template></div>
  <p v-if="!quality">Conflitos, rejeições atuais e duplicados vinculados ficam fora. Sem nome fantasia utilizável ou categoria, confirme os dados antes de criar a ficha. Somente aprovados gera rascunhos sem nova aprovação.</p>
  <button>{{quality?'Aplicar filtros':'Gerar prévia'}}</button></fieldset></form>
- <p v-else>Exigimos CNPJ completo válido e igual, identidade compatível, sem vínculos, outros pares ou decisões anteriores. Raiz comum não basta. A pontuação orienta a revisão e não mede probabilidade.</p>
+ <p v-else-if="!assisted">Exigimos CNPJ completo válido e igual, identidade compatível, sem vínculos, outros pares ou decisões anteriores. Raiz comum não basta. A pontuação orienta a revisão e não mede probabilidade.</p>
  <p v-if="error" role="alert">{{error}} <button @click="load(num)">Consultar novamente</button></p>
  <div v-if="busy" role="status"><progress></progress> {{sending?'Aplicando a transação. Aguarde a confirmação do banco.':'Consultando registros…'}}</div>
  <section v-if="report" role="status" class="box">{{report.repeated?'Operação já registrada':'Operação concluída'}} · {{report.done}} processados · lote {{report.batch}}. Consulte o relatório individual. <span v-if="!pairs">{{report.approved}} aprovados · {{report.drafts}} rascunhos.</span><button @click="load()">Nova consulta</button></section>
- <form v-if="review" class="box" @submit.prevent="saveCheck">
- <h3>{{review.r.nome}} · {{review.k}}</h3><p v-if="review.r.checks?.[review.k]">Última fonte · {{review.r.checks[review.k].source}} · {{new Date(review.r.checks[review.k].date).toLocaleString('pt-BR')}}</p>
- <label>Situação<select v-model="review.status" required><option>Não verificada</option><template v-if="review.r.missing.includes(review.k)"><option>Não existe</option><option>Não se aplica</option></template><option v-else>Confirmada</option></select></label>
- <label>Fonte consultada e evidência privada<input v-model.trim="review.source" maxlength="300" required></label><button :disabled="busy||review.source.length<3">Registrar avaliação</button><button type="button" :disabled="busy" @click="review=null">Cancelar</button></form>
+ <Quick v-if="review" :review="review" :busy="busy" @save="saveCheck" @cancel="cancel"/>
+ <p v-if="success" role="status">{{success}}</p>
  <template v-if="result"><fieldset :disabled="busy||!!review">
  <template v-if="quality">
  <p>Indicadores da seleção por nome, categoria, prioridade e situação. Combine pendências clicando nos cartões. As pendências descontam ausências justificadas. Preenchimento não comprova veracidade.</p>
  <label>Indicadores<select v-model="criteria.mode" @change="load()"><option value="pending">Pendências efetivas</option><option value="raw">Ausência bruta</option></select></label>
- <div class="cards"><button class="box" v-for="k in columns" :aria-pressed="criteria.missing.includes(k)" @click="filter(k)">{{['Conflito','Desatualizado'].includes(k)?k:k}} · {{(criteria.mode==='raw'?result.raw:result.counts)?.[k]||0}}</button></div>
- <div class="line"><button v-for="(n,k) in result.groups" class="light" :aria-pressed="criteria.action===k" @click="criteria.action=criteria.action===k?'':k;load()">{{k}} · {{n}}</button><button @click="criteria={missing:[],mode:'pending'};load()">Limpar filtros</button></div>
+ <div class="cards"><button class="box" v-for="k in columns" :aria-pressed="criteria.missing.includes(k)" @click="filter(k)">{{k}} · {{(criteria.mode==='raw'?result.raw:result.counts)?.[k]||0}}</button></div>
+ <div class="line"><button v-for="(n,k) in result.groups" class="light" :aria-pressed="criteria.action===k" @click="criteria.action=criteria.action===k?'':k;load()">{{k}} · {{n}}</button><button @click="criteria={priority:'',state:'',sort:'',missing:[],mode:'pending'};load()">Limpar filtros</button></div>
  <details><summary>Escolher colunas</summary><div class="grid"><label v-for="k in columns"><span><input type="checkbox" :value="k" v-model="shown"> {{k}}</span></label></div></details>
  <p>{{total}} resultados · pontuações de cadastro, comercial e perfil. Atualidade avaliada após 180 dias.</p>
- <div class="scroll"><table><thead><tr><th>Empresa</th><th v-for="k in shown">{{k}}</th><th>Completude</th><th>Próxima ação</th></tr></thead>
- <tbody><tr v-for="r in result.rows"><td>{{r.nome}} · {{r.area}} · {{r.priority}}</td><td v-for="k in shown"><button v-if="!['Ficha','Conflito','Desatualizado','Verificação'].includes(k)" class="light" @click="evaluate(r,k)">{{k}} · {{mark(r,k)}}</button><span v-else>{{k}} · {{mark(r,k)}}</span></td><td>Cadastro {{r.registry}}% · Comercial {{r.commercial}}% · Perfil {{r.profile}}%<small>{{r.stage||'Sem verificação'}} · {{r.checked?new Date(r.checked).toLocaleDateString('pt-BR'):'Sem data'}}</small></td>
- <td><a :href="r.conflict?'#/admin/conflitos?ticket='+r.ticket:'#/admin/fila?id='+r.ticket">{{r.next_action}}</a> <small v-if="r.scheduled">Compromisso pendente</small></td></tr></tbody></table></div></template>
+ <p v-if="!total">Nenhum cadastro corresponde aos filtros atuais.</p><div class="scroll"><table><thead><tr><th>Empresa</th><th v-for="k in shown">{{k}}</th><th>Completude</th><th>Próxima ação</th></tr></thead>
+ <tbody><tr v-for="r in result.rows"><td><a :href="destination(r)">{{r.nome}}</a><br><a :href="destination(r)">{{r.listing_id?'Abrir ficha':'Abrir candidato'}}</a> · {{r.area}} · {{r.priority}}</td><td v-for="k in shown"><button v-if="!['Ficha','Conflito','Desatualizado','Verificação'].includes(k)" class="light" @click="evaluate(r,k)">{{k}} · {{mark(r,k)}}</button><span v-else>{{k}} · {{mark(r,k)}}</span></td><td>Cadastro {{r.registry}}% · Comercial {{r.commercial}}% · Perfil {{r.profile}}%<small>{{r.stage||'Sem verificação'}} · {{r.checked?new Date(r.checked).toLocaleDateString('pt-BR'):'Sem data'}}</small></td>
+ <td><button v-if="actions[r.next_action]" @click="evaluate(r,actions[r.next_action])">{{r.next_action}}</button><a v-else :href="r.conflict?'#/admin/conflitos?situacao=aberto&ticket='+r.ticket:destination(r)">{{r.next_action}}</a> <small v-if="r.scheduled">Compromisso pendente</small></td></tr></tbody></table></div></template>
  <template v-else>
  <template v-if="!pairs||!assisted"><h2>Prévia · {{result.total}} analisados</h2><p>{{result.eligible}} elegíveis · {{result.total-result.eligible}} excluídos · {{result.selected}} selecionados em todas as páginas.</p>
  <template v-if="!pairs"><p>{{result.conflicts}} com conflito · {{result.rejected}} com rejeição anterior · {{result.drafts}} rascunhos previstos.</p>
@@ -238,7 +290,7 @@ export const Intelligence = {
  <template v-if="pairs"><b>{{r.label}} · {{r.evidence}}</b><p>{{r.same?'CNPJ igual':r.root?'Raiz em comum':'Sem CNPJ coincidente'}} · {{r.related}} pares relacionados · {{r.previous?'Análise anterior':'Sem análise anterior'}}</p>
  <div class="pair"><div v-for="(s,i) in [r.a,r.b]"><b>{{i?'B':'A'}} · {{s.nome}}</b> · {{i?r.scoreB:r.scoreA}} pontos<p>{{s.fonte}} · {{s.cidade}} · {{s.unidade}} · {{s.cnpj||'Sem CNPJ'}}</p><p>{{s.fantasia}} · {{s.razao}} · {{s.categoria}} · {{s.subcategoria}} · {{s.cnae}}</p><p>{{s.dependencias.join(' · ')||'Sem vínculos identificados'}}</p></div></div>
  <p v-if="r.keep">Maior pontuação · {{r.keep}}. {{r.eligible?'Manter este cadastro e rejeitar como duplicado '+r.secondary+'. Nome, fantasia, categoria, subcategoria e CNAE serão referências privadas.':'Exige comparação individual.'}}</p>
- <a :href="'#/admin/conflitos?ticket='+(r.a.ticket||r.b.ticket)">Comparar individualmente</a></template>
+ <a :href="'#/admin/conflitos?situacao=aberto&ticket='+(r.a.ticket||r.b.ticket)">Comparar individualmente</a></template>
  <small v-else>{{r.area}} · {{r.priority}} {{!r.possible?'· Confirmar nome comercial ou categoria':''}}</small></section>
  </template></template>
  <div class="line"><button @click="load(num-1)" :disabled="num<=1">Anterior</button>Página {{num}} de {{Math.max(1,Math.ceil(total/25))}}<button @click="load(num+1)" :disabled="num*25>=total">Próxima</button></div>

@@ -1,4 +1,4 @@
-# Homologação local da etapa 6.2
+# Homologação local da etapa 6.3
 
 ## Preparar e acessar
 
@@ -19,7 +19,7 @@ Confira o aviso **AMBIENTE DE HOMOLOGAÇÃO — DADOS FICTÍCIOS** antes de alte
 
 A carga é inteiramente gerada por código. Para exercitar as telas da base consolidada, os exemplos passam pelo mesmo contrato privado somente no banco de homologação. Há 40 candidatos, 32 pendentes, sete aprovados, um rejeitado, cinco pares com casos relacionados, quatro fichas, uma publicada, produtos, serviços, contatos simulados, três compromissos, três interações, três solicitações e seis imagens geométricas. Não use números pessoais reais para testes. As métricas públicas continuam desativadas.
 
-Após alterações de migrations, recrie o ensaio com reset se puder descartar o conteúdo. Se a carga inicial for interrompida, a rotina não sobrescreve contas existentes. Confira o estado e use reset somente para descartar a homologação. A inicialização não restaura dumps nem lê CSVs privados.
+Para preservar ensaios, aplique as migrations pendentes no projeto de homologação conforme o [procedimento local](SUPABASE_SETUP.md#12-etapa-63). Se a carga inicial for interrompida, a rotina não sobrescreve contas existentes. Confira o estado e use reset somente para descartar a homologação. A inicialização não restaura dumps nem lê CSVs privados.
 
 ## Roteiro
 
@@ -45,3 +45,11 @@ Use somente as contas de ensaio para confirmar gravações. No ambiente com dado
 | Celular e temas | Repita comparação, qualidade e prévia em tela estreita nos dois temas. Confira foco, contraste, rolagem e botões. Use emulação local sem expor portas na rede. |
 
 A suíte automatizada prepara e descarta sua própria instância. Interrompa o teste se houver dúvida sobre o destino.
+
+## Conferência da etapa 6.3
+
+1. Em janela privada, abra a [Visão geral](http://127.0.0.1:5374/#/admin/inicio). Confirme o aviso de dados fictícios antes do login. Entre como administrador, atualize a aba, abra Visão geral pelo menu e saia. Com o revisor, a mesma rota deve levar à fila. Teste Esqueci minha senha somente com conta descartável, usando o Mailpit local.
+2. Abra “Como utilizar esta página?” em cada tela. Avance, volte, reinicie e encerre com Escape. Confira o destaque ao rolar e a ausência de gravações. Repita em tela estreita, com teclado e nos dois temas.
+3. Em Resolver duplicidades elegíveis, compare A e B. Clique no texto do cartão e troque a escolha. Verifique que a confirmação é desmarcada. Para CNPJs distintos, exija evidência adicional. Prepare pares compartilhando candidato e confira o bloqueio. Edite ou retire um par e gere nova prévia. Aplique apenas em exemplos reservados para isso e confira o recibo.
+4. Em Qualidade e Próximas ações, filtre, ordene e navegue até outra página quando houver dados. Confira os links de ficha, candidato e conflito. Edite um telefone de rascunho, confira a máscara e a fonte. Em duas abas, salve uma mudança e confira se a outra recusa a versão antiga. Confira indicadores, posição e pendências ao voltar. Ficha publicada deve encaminhar para revisão.
+5. Abra Visitas agendadas e Retornos atrasados pela Visão geral. Confira tipo, período e situação. Combine com empresa, abra o nome e confira se a ficha ou o candidato é o correto.

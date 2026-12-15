@@ -15,6 +15,7 @@ export async function rpc(name, args = {}) {
   const write =
     [
       'check_field',
+      'quick_edit',
       'disable_selected',
       'assisted_review',
       'undo_approval',

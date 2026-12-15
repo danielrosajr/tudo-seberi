@@ -41,6 +41,14 @@ export const Panel = {
     total: 0,
     num: 1,
     filters: {
+      base: '',
+      unidade: '',
+      fantasia: '',
+      cnpj: '',
+      vinculo: '',
+      conflito: '',
+      etapa: '',
+      fase: '',
       size: 15,
       situacao: '',
       ordem: '',
@@ -74,6 +82,7 @@ export const Panel = {
     this.cacheKey = this.page + this.admin;
     if (!location.hash.includes('?') && saved.has(this.cacheKey))
       Object.assign(this, saved.get(this.cacheKey));
+    this.direct = !!(this.filters.id || this.filters.ticket);
     this.load();
   },
   methods: {
@@ -89,8 +98,9 @@ export const Panel = {
           Incompletas: 'comercial?etapa=Informa%C3%A7%C3%B5es%20incompletas',
           'Prontas para publicar': 'comercial?fase=Pronta%20para%20publicar',
           Publicadas: 'comercial?fase=Publicada',
-          'Visitas agendadas': 'agenda?assunto=Visitar%20estabelecimento&periodo=Futuros',
-          'Retornos atrasados': 'agenda?assunto=Retornar%20contato&periodo=Atrasados',
+          'Visitas agendadas':
+            'agenda?assunto=Visitar%20estabelecimento&periodo=Futuros&estado=ativo&ativas=sim',
+          'Retornos atrasados': 'agenda?assunto=Retornar%20contato&periodo=Atrasados&estado=ativo&ativas=sim',
           'Solicitações pendentes': 'pedido?estado=ativo',
         }[k]
       );
@@ -221,11 +231,13 @@ export const Panel = {
             this.busy = false;
             return this.load(message);
           }
-          if (['fila', 'comercial', 'conflitos'].includes(this.page))
+          if (!location.hash.includes('?') && ['fila', 'comercial', 'conflitos'].includes(this.page))
             saved.set(this.cacheKey, { filters: { ...this.filters }, num: this.num });
           this.counts = { done: result.resolvidos, total: result.pares };
           this.rows = result.rows;
           this.total = result.total;
+          if (this.direct && this.admin && this.rows.length) this.selected = this.rows[0];
+          this.direct = false;
         }
       } catch (e) {
         this.error = e.message;
@@ -236,10 +248,6 @@ export const Panel = {
   },
   template: `<section class="content"><div class="line"><h1>{{routes[page]}}</h1>
  <button v-if="['categorias','fichas'].includes(page)" @click="selected={}">{{page==='fichas'?'+ Nova ficha':'+ Nova categoria'}}</button></div>
- <details><summary>Como funciona?</summary>
- <p>Um candidato é um registro em análise. Correspondências são indícios de duplicidade. Verificar registra o que foi confirmado. Aprovar permite criar uma ficha comercial. Publicar torna a ficha visível.</p>
- <p>Rejeitar retira o candidato da fila pendente. Despublicar oculta o perfil e arquivar também impede edições. Nenhuma dessas ações exclui dados. Exclusão legal exige atendimento separado.</p>
- <p>Use Comercial para registrar interações e agendar retornos dentro do cadastro. Solicitações são internas e não concedem acesso nem alteram o perfil.</p></details>
  <p v-if="message"  role="status">{{message}}</p><p v-if="error" role="alert">{{error}}</p>
  <p v-if="busy" role="status">Carregando…</p>
  <template v-if="page==='inicio'"><p>Base real · cadastros em triagem. Revisão concluída em {{stats.Candidatos?Math.round(1000*(stats.Aprovados+stats.Rejeitados)/stats.Candidatos)/10:0}}%. Registros de teste e desconhecidos são contados separadamente.</p><div class="cards"><template v-for="(n,k) in stats"><a class="box" :href="link(k)" v-if="!['prioridades','areas'].includes(k)"><small>{{k}}</small><b>{{n}}</b></a></template></div>
@@ -256,7 +264,7 @@ export const Panel = {
  <Importer v-if="page==='lotes'" @refresh="num=1;load($event)"/>
  <form class="box filters" v-if="!['historico','lotes'].includes(page)" @submit.prevent="num=1;load()">
  <label v-if="admin">{{page==='fila'?'Nome, razão social, CNPJ, CNAE, categoria ou cidade':admin&&page!=='categorias'?'Nome ou CNPJ':'Nome'}}<input type="search" v-model.trim="filters.q"></label>
- <template v-if="['fila','fichas','comercial'].includes(page)"><label>Cidade<input v-model.trim="filters.municipio"></label><label>Categoria<input v-model.trim="filters.categoria"></label><label>Prioridade<input list="priorityOptions" v-model.trim="filters.prioridade"><datalist id="priorityOptions"><option v-for="p in ['Alta','Média','Baixa','Revisar']" :value="p"></option></datalist></label></template>
+ <template v-if="['fila','fichas','comercial'].includes(page)"><label>Cidade<input v-model.trim="filters.municipio"></label><label>Categoria<input placeholder="Todas as categorias" v-model.trim="filters.categoria"></label><label>Prioridade<input placeholder="Todas as prioridades" list="priorityOptions" v-model.trim="filters.prioridade"><datalist id="priorityOptions"><option v-for="p in ['Alta','Média','Baixa','Revisar']" :value="p"></option></datalist></label></template>
  <template v-if="admin&&page==='fila'">
  <label>Base<select v-model="filters.base"><option value="">Todas</option><option value="real">Real</option><option value="sintetico">Sintética</option><option value="provavel">Provável teste</option><option value="desconhecido">Desconhecida</option></select></label>
  <label>Subcategoria<input v-model.trim="filters.subcategoria"></label><label>Origem<input v-model.trim="filters.origem"></label>
@@ -268,11 +276,11 @@ export const Panel = {
  <label v-if="page==='comercial'">Fase<select v-model="filters.fase"><option value="">Todas</option><option v-for="s in phases">{{s}}</option></select></label>
  <label v-else-if="page!=='categorias'">Situação<select v-model="filters.situacao"><option value="">Todas</option><option v-for="s in page==='fila'?['pendente','aprovado','rejeitado']:page==='fichas'?['rascunho','publicado','arquivado','oculto']:['aberto','pendente','investigar','resolvido','mesmo','distintos']">{{s}}</option></select></label>
  <label>Ordem<select v-model="filters.ordem" @change="filters.col='nome'"><option value="">A–Z</option><option value="desc">Z–A</option></select></label>
- <button :disabled="busy">Pesquisar</button><button type="button" class="light" :disabled="busy" @click="filters={size:filters.size,ordem:'',situacao:''};num=1;load()">Limpar filtros</button></form>
+ <button :disabled="busy">Pesquisar</button><button type="button" class="light" :disabled="busy" @click="filters={base:'',unidade:'',fantasia:'',cnpj:'',vinculo:'',conflito:'',etapa:'',fase:'',size:filters.size,ordem:'',situacao:''};num=1;load()">Limpar filtros</button></form>
  <section class="box"><div class="line"><b>{{total}} resultados</b><label>Por página<select :disabled="busy" v-model.number="filters.size" @change="num=1;load()"><option v-for="n in [15,25,50,100]" :value="n">{{n}}</option></select></label></div>
  <Batch v-if="tickets.length" :tickets="tickets" @refresh="load($event)"/> <div v-if="kanban" class="board"><section v-for="c in columns"><h3>{{c.fase}} ({{c.total}})</h3><button v-for="r in c.rows" class="box" @click="selected=r">{{r.nome}} · {{r.prioridade}}</button></section></div>
  <table v-else><thead><tr><th v-for="(label,col) in {nome:'Registro',[['historico','lotes'].includes(page)?'data':'municipio']:'Detalhes',situacao:'Situação'}"><button class="light" :disabled="busy" @click="sort(col)">{{label}} {{filters.col===col?(filters.ordem==='desc'?'↓':'↑'):'↕'}}</button></th><th>Ações</th></tr></thead>
- <tbody><tr v-for="r in rows" :key="r.id"><td><label v-if="admin&&page==='fila'&&r.situacao==='pendente'"><input type="checkbox" v-model="tickets" :value="r.id"> Selecionar</label>{{title(r)}} {{r.anterior?' × '+r.anterior:''}}<small v-if="r.base"> · {{r.base}} {{r.fantasia?'':' · sem fantasia'}}</small></td><td>{{r.data?date(r.data):r.municipio}} {{r.categoria}} {{r.prioridade}} {{r.superior}} {{r.subcategoria}}<small v-if="page==='fila'&&!r.categoria">Sem categoria</small></td>
+ <tbody><tr v-for="r in rows" :key="r.id"><td><label v-if="admin&&page==='fila'&&r.situacao==='pendente'"><input type="checkbox" v-model="tickets" :value="r.id"> Selecionar</label>{{title(r)}} {{r.anterior?' × '+r.anterior:''}}<small v-if="r.base"> · {{r.base==='real'?'Base real':r.base}} {{r.fantasia?'':' · sem fantasia'}}</small></td><td>{{r.data?date(r.data):r.municipio}} {{r.categoria}} {{r.prioridade}} {{r.superior}} {{r.subcategoria}}<small v-if="page==='fila'&&!r.categoria">Sem categoria</small></td>
  <td>{{status(r)}} {{page==='comercial'?r.fase:''}} {{r.acompanhamento?.etapa}} {{r.publicada?'· Envolve publicação':''}} {{r.ficha?'· Vinculado':''}} {{r.conflito?'· Conflito':''}}</td><td><button class="light" @click="selected=r">Abrir</button></td></tr></tbody></table>
  <p v-if="!busy&&!rows.length">Nenhum registro encontrado.</p>
  <div class="line"><button class="light" :disabled="busy||num===1" @click="num--;load()">Anterior</button><small>{{total}} registros · pág. {{num}} de {{Math.max(1,Math.ceil(total/filters.size))}}</small>

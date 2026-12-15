@@ -64,12 +64,21 @@ const choices = {
 };
 export const Work = {
   props: ['section', 'row'],
+  inject: ['agendaViews'],
   emits: ['dirty', 'busy', 'select'],
   data: () => ({
+    states: {
+      ativo: 'Ativo',
+      concluido: 'Concluído',
+      cancelado: 'Cancelado',
+      aprovado: 'Aprovado',
+      rejeitado: 'Rejeitado',
+    },
     labels,
     titles,
     choices,
     filters: {
+      assunto: '',
       estado: '',
       periodo: '',
       ...Object.fromEntries(new URLSearchParams(location.hash.split('?')[1])),
@@ -108,6 +117,12 @@ export const Work = {
     },
   },
   beforeUnmount() {
+    if (this.section === 'agenda')
+      this.agendaViews.set(this.originHash, {
+        filters: { ...this.filters },
+        num: this.num,
+        top: window.scrollY,
+      });
     window.removeEventListener('beforeunload', this.leave);
     window.removeEventListener('hashchange', this.leave, true);
   },
@@ -117,7 +132,13 @@ export const Work = {
       window.addEventListener('beforeunload', this.leave);
       window.addEventListener('hashchange', this.leave, true);
     }
+    const saved = this.section === 'agenda' && this.agendaViews.get(this.originHash);
+    if (saved) {
+      this.filters = saved.filters;
+      this.num = saved.num;
+    }
     if (this.section !== 'nova') await this.load();
+    if (saved && this.$el.isConnected) window.scrollTo(0, saved.top);
     if (this.section !== 'usuarios') {
       try {
         let page = 1;
@@ -243,7 +264,13 @@ export const Work = {
         this.cancel();
         this.message = 'Registro salvo.';
         this.num = 1;
+        const saved = this.section === 'agenda' && this.agendaViews.get(this.originHash);
+        if (saved) {
+          this.filters = saved.filters;
+          this.num = saved.num;
+        }
         if (this.section !== 'nova') await this.load();
+        if (saved && this.$el.isConnected) window.scrollTo(0, saved.top);
       } catch (e) {
         this.error = e.message;
       } finally {
@@ -278,11 +305,12 @@ export const Work = {
  <template v-else>
  <div v-if="section==='empresa'" class="actions"><button v-for="k in ['interacao','agenda','contato']" @click="start(k)">+ {{labels[k]}}</button></div>
  <button v-else-if="section==='nova'" @click="start('pedido')">Registrar correção ou reivindicação</button>
- <form v-else class="filters" @submit.prevent="num=1;load()"><label>Empresa<input v-model="filters.q"></label>
+ <form v-else class="filters" @submit.prevent="num=1;load()"><label v-if="filters.ativas">Empresas do painel<select v-model="filters.ativas"><option value="sim">Somente as não rejeitadas</option><option value="">Todas</option></select></label><label>Empresa<input v-model="filters.q"></label>
+ <label v-if="section==='agenda'">Tipo de compromisso<select v-model="filters.assunto"><option value="">Todos os tipos</option><option v-for="tipo in choices.agenda.assunto">{{tipo}}</option></select></label>
  <label v-if="section==='agenda'">Período · São Paulo<select v-model="filters.periodo"><option value="">Todos</option><option>Hoje</option><option>Futuros</option><option>Atrasados</option></select></label>
- <label>Situação<select v-model="filters.estado"><option value="">Todas</option><option v-for="s in section==='agenda'?['ativo','concluido','cancelado']:['ativo','aprovado','rejeitado']">{{s}}</option></select></label>
- <button :disabled="busy">Pesquisar</button><button type="button" class="light" @click="filters={};num=1;load()">Limpar</button></form>
- <article class="box" v-for="r in rows"><b>{{r.nome}} · {{r.dados.assunto||r.dados.canal}}</b><p>{{date(r.data)}} · {{r.estado}} {{r.aviso}} · {{r.autor}}</p>
+ <label>Situação<select v-model="filters.estado"><option value="">Todas as situações</option><option :value="s" v-for="s in section==='agenda'?['ativo','concluido','cancelado']:['ativo','aprovado','rejeitado']">{{states[s]||s}}</option></select></label>
+ <button :disabled="busy">Pesquisar</button><button type="button" class="light" @click="filters={estado:'',periodo:'',assunto:''};num=1;load()">Limpar</button></form>
+ <article class="box" v-for="r in rows"><b><a v-if="r.ficha||r.candidato" :href="r.ficha?'#/admin/fichas?id='+encodeURIComponent(r.ficha):'#/admin/fila?id='+r.candidato">{{r.nome}}</a><span v-else>{{r.nome}}</span> · {{r.dados.assunto||r.dados.canal}}</b><p>{{date(r.data)}} · {{states[r.estado]||r.estado}} {{r.aviso}} · {{r.autor}}</p>
  <p v-for="(v,k) in r.dados" v-show="titles[k]&&v">{{titles[k]}} · {{k==='retorno'&&v?date(v):v}}</p>
  <button class="light" v-if="r.estado==='ativo'" @click="start(r.tipo,r)">{{r.tipo==='pedido'?'Analisar':'Editar'}}</button></article>
  <p v-if="!busy&&!rows.length&&section!=='nova'">Nenhum registro.</p></template>

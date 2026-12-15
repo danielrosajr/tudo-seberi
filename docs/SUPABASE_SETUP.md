@@ -298,3 +298,9 @@ A migration registra a competência informada de novembro de 2026 se houver um �
 A validação descartável com 2.000 candidatos adicionais mediu prévia em 79,4 ms, análise de pares em 88,8 ms, aprovação com 1.872 rascunhos em 2.972,8 ms, painel de qualidade em 128,2 ms, filtros em 182,6 ms e pesquisa com fila em 159,1 ms. As medições são amostras locais. O relatório detalhado é paginado e a verificação de avaliações por campo aumenta o custo da consulta.
 
 Antes de contratar hospedagem, consulte [Etapa 7](ETAPA_7.md). Nenhuma integração pública adicional está habilitada.
+
+## 12. Etapa 6.3
+
+Com backup verificado e os projetos locais na etapa 6.2, confira a lista de migrations de cada destino. A única pendência prevista é 20261215000900_quick.sql. Use o executável supabase local de tools/backend/node_modules/.bin na raiz. Para a operação, execute `supabase migration up --local`. Para o ensaio ativo, copie a migration para `private/homolog/supabase/migrations/` e execute `supabase --workdir private/homolog migration up --local`. Confira antes que o projeto de ensaio é seberi-homolog na porta 56322. Preserve os volumes e as contas.
+
+Reinicie os serviços dos painéis e confira /version em 5174 e 5374. O frontend 63 exige contrato 20261215000900. Guarde edições antes de atualizar as abas. A migration substitui funções e adiciona quick_edit sem reescrever registros históricos.

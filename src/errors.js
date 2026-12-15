@@ -72,7 +72,7 @@ export const catalog = {
   ],
 };
 const operations =
-  'assisted_review batch_reports disable_selected undo_approval check_field panel_list panel_stats my_role registry_stats work_stats work_list metric_list candidate_history panel_write decide_candidate stage_candidates review_batch resolve_pair profile_edit manage_accounts save_work smart_batch quality_page pair_batch login media catalog version import'.split(
+  'assisted_review batch_reports disable_selected undo_approval quick_edit check_field panel_list panel_stats my_role registry_stats work_stats work_list metric_list candidate_history panel_write decide_candidate stage_candidates review_batch resolve_pair profile_edit manage_accounts save_work smart_batch quality_page pair_batch login media catalog version import'.split(
     ' ',
   );
 export function diagnose(error = {}, status, operation, writing = false, version = '') {

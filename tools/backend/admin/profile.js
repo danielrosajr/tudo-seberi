@@ -13,7 +13,7 @@ const fields = {
   link: 'Outro link comercial',
   pagamentos: 'Formas de pagamento confirmadas',
 };
-const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+export const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const options = [
   'Presencial',
   'Online',
@@ -28,7 +28,7 @@ const slots = {
   capa: 'Capa',
   ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['foto' + (i + 1), 'Foto ' + (i + 1)])),
 };
-function validate(k, v) {
+export function validate(k, v) {
   if (!v) return '';
   if (v.length > 500) return 'Limite de 500 caracteres.';
   if (['instagram', 'facebook', 'link'].includes(k)) {
@@ -84,7 +84,11 @@ export const Profile = {
     },
   },
   mounted() {
-    this.run(() => this.load());
+    this.run(async () => {
+      await this.load();
+      if (new URLSearchParams(location.hash.split('?')[1]).get('secao') === 'imagens')
+        this.$nextTick(() => this.$refs.images?.scrollIntoView({ block: 'center' }));
+    });
   },
   beforeUnmount() {
     this.clear();
@@ -209,7 +213,7 @@ export const Profile = {
  <div class="grid"><Field v-for="day in days" :name="day" :label="day" v-model="form.horarios[day]" :choices="['Fechado','Agendamento']" :error="validate(day,form.horarios[day])"/></div>
  <h3>Características</h3><div class="grid"><label v-for="k in options">{{k}}<select v-model="form.opcoes[k]"><option :value="undefined">Não informado</option><option>Sim</option><option>Não</option></select></label></div>
  <button :disabled="busy||invalid||!dirty">Salvar complementos</button></form>
- <h3>Imagens autorizadas</h3><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
+ <h3 ref="images">Imagens autorizadas</h3><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
  <label>Posição<select v-model="slot"><option v-for="(v,k) in slots" :value="k">{{v}}</option></select></label>
  <input type="file" aria-label="Imagem autorizada" :disabled="busy||dirty" accept="image/png,image/jpeg,image/webp" @change="if($event.target.files.length)upload($event.target.files[0]);$event.target.value=''">
  <button type="button" v-if="photos[slot]" :disabled="busy||dirty" @click="upload()">Remover imagem</button>
