@@ -12,3 +12,7 @@ Este documento é uma lista de preparação. Não representa liberação de prod
 - **Monitoramento** — acompanhar indisponibilidade, erros, acessos anômalos, fila de mídia e capacidade sem registrar identificadores pessoais nos diagnósticos. Programar expurgo independente do acesso ao painel. Definir escalonamento, contenção, rotação, restauração e comunicação de incidentes.
 - **Migração privada** — obter autorização específica para destino e escopo. Inventariar e minimizar dados, congelar gravações, verificar backup e ensaiar com dados fictícios. Transferir somente o aprovado com criptografia. Validar contagens, vínculos, competência e isolamento anônimo antes da abertura. Preservar plano de retorno sem sobrescrever a origem.
 - **Custos a confirmar** — comparar hospedagem, banco, autenticação, mídia, transferência, backups, monitoramento, suporte e domínio. Orçar cenários de piloto e crescimento com limites e alertas. Nenhum fornecedor ou orçamento aprovado nesta etapa.
+
+## Resultado da etapa 7.1
+
+Consulte [auditoria e MFA](SEGURANCA_7_1.md), [recuperação e monitoramento](CONTINUIDADE.md), [inventário](PRIVACIDADE.md), [minutas preliminares](MINUTAS.md) e [checklist de liberação](HOSPEDAGEM.md). A preparação local não autoriza hospedagem pública.

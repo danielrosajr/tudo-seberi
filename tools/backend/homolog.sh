@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+[[ ${NODE_ENV:-} != production && ${SEBERI_ENV:-local} == local ]] || exit 2
+export DOCKER_HOST=unix:///var/run/docker.sock
+unset DOCKER_CONTEXT SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_ID
 cd "$(dirname "$0")/../.."
 export PATH="$PWD/tools/backend/node_modules/.bin:$PATH" DOCKER_HOST=unix:///var/run/docker.sock
 unset DOCKER_CONTEXT SUPABASE_PROJECT_ID SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN
@@ -9,6 +12,10 @@ readonly SEBERI_TEST TEST_PROJECT
 source tools/backend/sandbox-stack.sh
 [[ $# == 1 && "$1" =~ ^(start|status|stop|reset)$ ]] || exit 2
 [[ ! -L private && ! -L "$SEBERI_TEST" ]]
+if [[ "$1" == reset ]]; then
+  [[ ${SEBERI_CONFIRM_RESET:-} == seberi-homolog ]] || { echo 'Confirme o descarte da homologação conforme o roteiro.'; exit 2; }
+  grep -Fxq 'project_id = "seberi-homolog"' "$SEBERI_TEST/supabase/config.toml"
+fi
 mkdir -p "$SEBERI_TEST"
 chmod 700 "$SEBERI_TEST"
 [[ "$(realpath "$SEBERI_TEST")" == "$PWD/private/homolog" ]]

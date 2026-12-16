@@ -181,5 +181,6 @@ export async function testWork({ admin, member, reviewer, guest, ok, sql, readLi
   backup('backup');
   assert.equal((await fetch(url + '&previous=' + key, { method: 'DELETE', headers })).status, 200);
   backup('restore-test');
+  if (process.env.TEST_RECOVERY === '1') assert.equal((await post(image)).status, 200);
   console.log('OK perfil, mídia privada, remoção, restauração e integridade');
 }

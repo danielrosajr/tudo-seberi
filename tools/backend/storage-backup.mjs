@@ -1,3 +1,5 @@
+import {assertLocal} from './environment.mjs';
+assertLocal();
 import { execFileSync } from 'node:child_process';
 import { parseEnv } from 'node:util';
 import { writeFile, readFile, mkdir } from 'node:fs/promises';

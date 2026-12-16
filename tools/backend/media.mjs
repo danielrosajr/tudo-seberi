@@ -111,8 +111,8 @@ export function mediaServer(env, settings, port) {
       throw Error();
     const upload = req.method === 'POST';
     if (upload && Number(slot.slice(4)) > quota) throw Error();
-    const { actor } = await rpc('photo_access', { ficha: id });
-    if (!uuid.test(actor)) throw Error();
+    const { actor, session_id, aal } = await rpc('photo_access', { ficha: id });
+    if (!uuid.test(actor) || !uuid.test(session_id) || !['aal1', 'aal2'].includes(aal)) throw Error();
     let key = null;
     if (upload) {
       const chunks = [];
@@ -144,7 +144,15 @@ export function mediaServer(env, settings, port) {
       if (error) throw Error();
     }
     const arg = (v) => (v ? "'" + v + "'" : 'null');
-    sql('select review.media_commit(' + [actor, id, slot, key, previous].map(arg).join(',') + ')');
+    // Contexto emitido pela RPC após validação do token. Revalidar sob o bloqueio de escrita.
+    const claims = JSON.stringify({ sub: actor, session_id, aal });
+    sql(
+      "begin; set local request.jwt.claims='" +
+        claims +
+        "'; select review.media_commit(" +
+        [actor, id, slot, key, previous].map(arg).join(',') +
+        ');commit;',
+    );
     await clean().catch(() => {});
     res.end('ok');
   };

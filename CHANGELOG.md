@@ -2,6 +2,13 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 7.1 · segurança e preparação local
+
+- TOTP opcional pelo Supabase, autorização por sessão ativa e nível de garantia, revogação e preparação para exigência geral com confirmação explícita.
+- Frontend administrativo 71, pré-compilação Vue local, restrições de origem, limites HTTP e validação adicional de destino.
+- Cópias AES-GCM, ensaio de recuperação em segunda instância sintética, monitor de disponibilidade e expurgo agendável.
+- Auditoria, privacidade, minutas preliminares, arquitetura e checklist. Sem ativação de produção.
+
 ### Etapa 6.3 · revisão da homologação
 
 - Seletores alinhados, comparação A/B por campo, evidência obrigatória para CNPJs distintos e prévia coletiva editável com relatório por decisão.

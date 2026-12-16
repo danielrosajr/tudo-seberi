@@ -27,6 +27,13 @@ def execute(sql):
 
 def main():
     check(sys.argv[1:] in (['--check'],['--apply-local']),'modo')
+    check(os.getenv('SEBERI_ENV','local')=='local' and os.getenv('NODE_ENV')!='production'
+          and not os.getenv('TEST_PROJECT') and not os.getenv('SEBERI_TEST'),'ambiente')
+    if sys.argv[1]=='--apply-local':
+        check(os.getenv('SEBERI_CONFIRM_IMPORT')=='tudo-seberi','confirmação do destino')
+    port=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','port',
+                                 'supabase_db_tudo-seberi','5432/tcp'],text=True).strip()
+    check(port=='127.0.0.1:54322','porta local')
     bundle,report=preview()
     dest=ROOT/'etapa5'
     check(bundle==json.loads((dest/'previa.json').read_text()) and
@@ -34,7 +41,7 @@ def main():
     check(len({r['cnpj'] for r in bundle['records'] if r['cnpj']})==1693,'CNPJs')
     check(len(set(r['original'] for r in bundle['records']))==68,'categorias')
     check(sum(not r['cnpj'] for r in bundle['records'])==63,'sem CNPJ')
-    backup=max((ROOT/'backups').glob('*/data.dump'),key=lambda p:p.stat().st_mtime)
+    backup=max((ROOT/'backups').glob('*-v0.3.0-dev-*/data.dump'),key=lambda p:p.stat().st_mtime)
     check(not (backup.stat().st_mode & 0o077) and not (backup.parent.stat().st_mode & 0o077)
           and hashlib.sha256(backup.read_bytes()).hexdigest()==(backup.parent/'checksum').read_text().split()[0],'backup')
     check(execute("select count(*) from supabase_migrations.schema_migrations where version in ('20261215000100','20261215000200');")=='2','migrations')

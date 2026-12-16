@@ -2,7 +2,13 @@
 
 **Sua cidade em um só lugar.** Guia comunitário de Seberi/RS. A [demonstração no GitHub Pages](https://danielrosajr.github.io/tudo-seberi/) é não comercial e apresenta **100 estabelecimentos fictícios em 20 categorias**. Nenhum exemplo é uma recomendação, contato ou endereço real.
 
-## Executar
+## Segurança · v0.3.0 em preparação
+
+A etapa 7.1 permanece local. O painel e catálogo usam pré-compilação de templates Vue no servidor, autenticação administrativa com TOTP opcional e autorização por sessão no PostgreSQL. Abra Segurança da conta no painel para configurar o autenticador. Antes de cadastrar, leia [MFA e recuperação](docs/SEGURANCA_7_1.md). A exigência global permanece desligada.
+
+Consulte [instalação e atualização](docs/SUPABASE_SETUP.md#13-etapa-71), [backups protegidos](docs/CONTINUIDADE.md), [privacidade](docs/PRIVACIDADE.md), [minutas](docs/MINUTAS.md) e [pendências para hospedagem](docs/HOSPEDAGEM.md). Não há liberação para produção, solicitações ou métricas públicas.
+
+## Executar a demonstração
 
 Use Node.js 18+ (CI com Node 24). Não há instalação de pacotes. Vue 3.5.13 e sua licença MIT estão em `vendor/`.
 
@@ -52,19 +58,19 @@ O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O ada
 
 ## Administração local · v0.3.0 em preparação
 
-Com Supabase local e as quatorze migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
+Com Supabase local e todas as migrations aplicadas, execute `npm run admin --prefix tools/backend` e acesse [o painel](http://127.0.0.1:5174/#/admin). Veja [configuração, conta permanente e testes](docs/SUPABASE_SETUP.md). O servidor próprio usa Vue e o SDK oficial já instalado nas ferramentas. A demonstração v0.2.0 não carrega o painel. Use somente dados sintéticos em testes.
 
 Para abrir o [guia integrado](http://127.0.0.1:5175/#/buscar), mantenha também `npm run catalog --prefix tools/backend` em execução. Crie uma categoria, salve a ficha fictícia, adicione ofertas em **Abrir** e publique após revisar. Ao editar a ficha ou uma oferta, publique novamente. A busca usa apenas os registros publicados. [Backup, prévia de categorias e testes isolados](docs/SUPABASE_SETUP.md#7-etapa-4).
 
 ### Ambiente independente para homologação
 
-Na raiz, execute `npm run homolog:start` e abra o [painel fictício](http://127.0.0.1:5374/#/admin) e o [catálogo fictício](http://127.0.0.1:5375/#/buscar). Acesso local em `private/homolog/acesso.txt`. Use `npm run homolog:status` para conferir e `npm run homolog:stop` para parar. O comando `npm run homolog:reset` descarta apenas os ensaios e troca suas senhas. Leia o [roteiro e os pré-requisitos](docs/HOMOLOGACAO.md).
+Na raiz, execute `npm run homolog:start` e abra o [painel fictício](http://127.0.0.1:5374/#/admin) e o [catálogo fictício](http://127.0.0.1:5375/#/buscar). Acesso local em `private/homolog/acesso.txt`. Use `npm run homolog:status` para conferir e `npm run homolog:stop` para parar. O comando `npm run homolog:reset` exige confirmação explícita conforme o roteiro e descarta apenas os ensaios e troca suas senhas. Leia o [roteiro e os pré-requisitos](docs/HOMOLOGACAO.md).
 
 ### Etapa 6.3 · revisão da homologação
 
 Abra a [Visão geral de homologação](http://127.0.0.1:5374/#/admin/inicio). Se já estiver conectado, use Sair para testar o login. A conta de revisor acessa somente a fila. Cada tela oferece um tutorial opcional. Em Qualidade e Próximas ações, escolha as colunas e clique em um campo para avaliar ou preencher o rascunho. Na Agenda, combine o tipo com os demais filtros.
 
-O painel requer a [atualização local do contrato 63](docs/SUPABASE_SETUP.md#12-etapa-63). O [roteiro de homologação](docs/HOMOLOGACAO.md) inclui testes sem apagar os ensaios anteriores.
+O painel atual requer a [atualização local da etapa 7.1](docs/SUPABASE_SETUP.md#13-etapa-71). O [roteiro de homologação](docs/HOMOLOGACAO.md) inclui testes sem apagar os ensaios anteriores.
 
 ### Etapa 6.2 · homologação local
 

@@ -8,12 +8,15 @@
  "scripts": {
   "admin": "node serve.mjs",
   "catalog": "node ../../server.mjs --catalog",
-  "test": "node test-db.mjs",
+  "test": "node test-guards.mjs && node test-db.mjs",
   "test:local": "bash isolated.sh",
   "check:local": "node check-local.mjs"
  },
  "dependencies": {
-  "@supabase/supabase-js": "^2.0.0"
+  "@supabase/supabase-js": "^2.0.0",
+  "@vue/compiler-dom": "3.5.47",
+  "acorn": "8.19.2",
+  "vue": "3.5.47"
  },
  "devDependencies": {
   "@electric-sql/pglite": "0.6.3",

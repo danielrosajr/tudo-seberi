@@ -79,7 +79,7 @@ export async function testRegistry(db, identity, admin, reviewer, member) {
     { code: '42501' },
   );
   await identity(admin);
-  assert.equal(await query('select public.app_contract()'), '20261215000900');
+  assert.equal(await query('select public.app_contract()'), '20261216000100');
   assert.equal((await query('select public.smart_batch()')).eligible, 0);
   const pairs = await query('select public.pair_batch()');
   assert.equal(pairs.eligible, 0);

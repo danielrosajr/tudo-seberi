@@ -1,3 +1,7 @@
+import { assertLocal } from './environment.mjs';
+assertLocal();
+import { renderModule } from './compile.mjs';
+import { localGate } from './http.mjs';
 import { panelPort, markEnvironment } from './environment.mjs';
 import { mediaServer } from './media.mjs';
 import { createServer } from 'node:http';
@@ -24,7 +28,7 @@ const paths = new Map(
     '/src/data/navigation.js': '../../src/data/navigation.js',
     '/errors.js': '../../src/errors.js',
     '/': 'admin/index.html',
-    '/vue.js': '../../vendor/vue.global.js',
+    '/vue.js': 'node_modules/vue/dist/vue.runtime.global.prod.js',
     '/logo.svg': '../../logo.svg',
     '/sdk.js': 'node_modules/@supabase/supabase-js/dist/umd/supabase.js',
     '/parse.js': 'parse.js',
@@ -40,6 +44,7 @@ for (const file of [
   'intelligence.js',
   'main.js',
   'auth.js',
+  'mfa.js',
   'api.js',
   'routes.js',
   'panel.js',
@@ -56,18 +61,24 @@ for (const file of [
 ])
   paths.set('/' + file, 'admin/' + file);
 const media = mediaServer(env, settings, port);
-createServer(async (req, res) => {
+const allowed = localGate(port, true);
+createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
+  if (!allowed(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' blob:; script-src 'self' 'unsafe-eval'; connect-src 'self' " +
+    "default-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self' " +
       settings.url +
       "; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   );
   const path = req.url.split('?')[0];
-  if (req.headers.host === '127.0.0.1:' + port && ['/health', '/version'].includes(path)) {
+  if (
+    req.method === 'GET' &&
+    req.headers.host === '127.0.0.1:' + port &&
+    ['/health', '/version'].includes(path)
+  ) {
     res.setHeader('Content-Type', 'application/json');
     const probe = async (path) => {
       try {
@@ -81,8 +92,10 @@ createServer(async (req, res) => {
       }
     };
     if (path === '/health') {
-      const [auth, storage] = await Promise.all(['/auth/v1/health', '/storage/v1/status'].map(probe));
-      return res.end(JSON.stringify({ Autenticação: !!auth?.ok, Storage: !!storage?.ok }));
+      const [auth, storage, db] = await Promise.all(
+        ['/auth/v1/health', '/storage/v1/status', '/rest/v1/rpc/app_contract'].map(probe),
+      );
+      return res.end(JSON.stringify({ Autenticação: !!auth?.ok, Storage: !!storage?.ok, Banco: !!db?.ok }));
     }
     const backend = await probe('/rest/v1/rpc/app_contract');
     if (!backend?.ok && backend?.status !== 404) {
@@ -96,7 +109,7 @@ createServer(async (req, res) => {
         stdio: 'pipe',
       }).trim();
     } catch {}
-    return res.end(JSON.stringify({ build, front: 63, contract: backend.ok ? await backend.json() : null }));
+    return res.end(JSON.stringify({ build, front: 71, contract: backend.ok ? await backend.json() : null }));
   }
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
     try {
@@ -132,7 +145,7 @@ createServer(async (req, res) => {
               ? 'application/json'
               : 'text/javascript') + '; charset=utf-8',
     );
-    res.end(markEnvironment(path,data));
+    res.end(renderModule(path, markEnvironment(path, data)));
   } catch {
     res.writeHead(500);
     res.end();

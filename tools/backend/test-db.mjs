@@ -10,7 +10,9 @@ const reviewer = '00000000-0000-4000-8000-000000000003';
 const one = async (sql) => Object.values((await db.query(sql)).rows[0])[0];
 const denied = async (sql) => assert.rejects(db.exec(sql), { code: '42501' });
 const identity = async (id) =>
-  db.exec(`reset role; set role ${id ? 'authenticated' : 'anon'}; set request.jwt.claim.sub='${id || ''}'`);
+  db.exec(
+    `reset role; set role ${id ? 'authenticated' : 'anon'}; set request.jwt.claim.sub='${id || ''}';set request.jwt.claims='{"session_id":"${id || ''}","aal":"aal1"}'`,
+  );
 const record = { id: 'test-a', nome: 'Exemplo', municipio: 'Teste', uf: 'RS', match_key: 'RS|teste|exemplo' };
 const stage = async (records) =>
   (await db.query('select public.stage_candidates($1::jsonb) result', [JSON.stringify(records)])).rows[0]
@@ -21,7 +23,8 @@ try {
  create role authenticated nologin;
  create schema auth;
  create table auth.users(id uuid primary key,email text,banned_until timestamptz,deleted_at timestamptz,last_sign_in_at timestamptz);
- create table auth.sessions(user_id uuid);
+ create table auth.sessions(user_id uuid,id uuid,aal text,factor_id uuid,not_after timestamptz);
+ create table auth.mfa_factors(user_id uuid,id uuid,status text,factor_type text);
  insert into auth.users values ('${admin}'),('${member}'),('${reviewer}');
  create function auth.uid() returns uuid language sql stable as
  $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -32,6 +35,7 @@ try {
     console.log('OK', file);
   }
   await db.exec(`
+ insert into auth.sessions(user_id,id,aal) select id,id,'aal1' from auth.users;
  insert into review.roles(user_id,role_name) values ('${admin}','admin'),('${reviewer}','reviewer');
  insert into review.profiles values ('${admin}','A'),('${member}','B');
  insert into directory.cities(nome,uf) values ('Teste','RS');

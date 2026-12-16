@@ -1,3 +1,5 @@
+import { assertLocal } from './environment.mjs';
+assertLocal();
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -104,7 +106,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '16',
+    '17',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']
@@ -243,6 +245,13 @@ async function test() {
     await import('./test-work.mjs')
   ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });
   await (await import('./test-intelligence.mjs')).exercise({ sql, admin, ok, guest });
+  await (await import('./test-mfa.mjs')).exerciseMfa({ sql, client, key, ok, provision, denied });
+  if (process.env.TEST_RECOVERY === '1')
+    (await import('node:fs')).writeFileSync(
+      process.env.SEBERI_TEST + '/login.test',
+      JSON.stringify({ email: admin.email, password: admin.password }),
+      { mode: 0o600, flag: 'wx' },
+    );
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);
@@ -258,6 +267,7 @@ test().catch((error) => {
       ?.split('\n')
       .find(
         (s) =>
+          s.includes('test-mfa.mjs') ||
           s.includes('test-intelligence.mjs') ||
           s.includes('test-work.mjs') ||
           s.includes('test-browser.mjs') ||

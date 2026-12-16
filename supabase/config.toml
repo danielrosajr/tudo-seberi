@@ -24,3 +24,9 @@ enabled = true
 [local_smtp]
 enabled = true
 port = 54324
+
+[auth.mfa]
+max_enrolled_factors = 5
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

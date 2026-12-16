@@ -282,7 +282,7 @@ export const Work = {
   template: `<section class="box"><p v-if="error" role="alert">{{error}}</p><p v-if="message" role="status">{{message}}</p>
  <p v-if="busy" role="status">Aguarde…</p>
  <template v-if="section==='metricas'"><p>Coleta pública desativada. Somente totais agregados por ficha.</p><article class="box" v-for="r in rows"><b>{{r.nome}}</b><p v-for="k in ['Visualização','WhatsApp','Telefone','Site','Compartilhamento']">{{k}} · {{r.eventos?.[k]||0}}</p></article></template>
- <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas um token emitido pode durar até expirar.</p>
+ <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas o painel também consulta a sessão no banco.</p>
  <section v-if="targets.length" class="box"><label>Justificativa para {{targets.length}} contas<input v-model.trim="justification" maxlength="500" @input="preview=null"></label>
  <button :disabled="busy||targets.length>25||justification.length<3" @click="disable()">Conferir desativação</button>
  <template v-if="preview"><p v-for="x in preview.rows">{{x.email}} · {{x.role}} · {{x.sessions}} sessões serão encerradas</p><button :disabled="busy" @click="disable(true)">Confirmar desativação</button></template></section>

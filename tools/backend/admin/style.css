@@ -440,3 +440,4 @@ label:has(input:is([type=radio],[type=checkbox]):disabled) {opacity:.65;cursor:d
 .tour {position:fixed;z-index:100;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,42rem);max-height:43dvh;overflow:auto;box-shadow:0 0 18px #0004}
 .tour button {margin:.2rem;padding:.5rem}
 .guided {scroll-margin-bottom:35vh;scroll-margin-top:6rem}
+.security {max-width:38rem;overflow-wrap:anywhere}.security fieldset{min-width:0}.security code{display:block;user-select:all;padding:1rem}

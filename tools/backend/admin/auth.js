@@ -63,6 +63,7 @@ export function watchAuth(state) {
     closing = true;
     version++;
     state.role = '';
+    state.mfa = '';
     state.expired = expired;
     if (!expired) state.owner = '';
     state.recovery = false;
@@ -76,6 +77,7 @@ export function watchAuth(state) {
     if (event === 'USER_UPDATED') return;
     const current = ++version;
     if (!session) {
+      state.mfa = '';
       if (state.role && !closing) state.expired = true;
       state.role = '';
       state.email = '';
@@ -86,10 +88,8 @@ export function watchAuth(state) {
     if (event === 'PASSWORD_RECOVERY') {
       state.recovery = true;
       state.role = '';
-      state.loading = false;
-      return;
-    }
-    if (state.recovery) return;
+      state.loading = true;
+    } else if (state.recovery) return;
     if (session.user.email !== state.email) {
       state.role = '';
       state.loading = true;
@@ -98,6 +98,11 @@ export function watchAuth(state) {
       try {
         const role = await rpc('my_role');
         if (current !== version) return;
+        state.mfa = ['challenge', 'enroll'].includes(role) ? role : '';
+        if (state.mfa || state.recovery) {
+          state.role = '';
+          return;
+        }
         state.notice = '';
         state.expired = false;
         if (!['admin', 'reviewer'].includes(role)) {

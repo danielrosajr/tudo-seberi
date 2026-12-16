@@ -53,3 +53,9 @@ A suíte automatizada prepara e descarta sua própria instância. Interrompa o t
 3. Em Resolver duplicidades elegíveis, compare A e B. Clique no texto do cartão e troque a escolha. Verifique que a confirmação é desmarcada. Para CNPJs distintos, exija evidência adicional. Prepare pares compartilhando candidato e confira o bloqueio. Edite ou retire um par e gere nova prévia. Aplique apenas em exemplos reservados para isso e confira o recibo.
 4. Em Qualidade e Próximas ações, filtre, ordene e navegue até outra página quando houver dados. Confira os links de ficha, candidato e conflito. Edite um telefone de rascunho, confira a máscara e a fonte. Em duas abas, salve uma mudança e confira se a outra recusa a versão antiga. Confira indicadores, posição e pendências ao voltar. Ficha publicada deve encaminhar para revisão.
 5. Abra Visitas agendadas e Retornos atrasados pela Visão geral. Confira tipo, período e situação. Combine com empresa, abra o nome e confira se a ficha ou o candidato é o correto.
+
+## Etapa 7.1
+
+O reset destrutivo exige autorização específica e SEBERI_CONFIRM_RESET=seberi-homolog na invocação. Não é necessário para atualizar contratos. Confira a identidade do ambiente e preserve ensaios existentes.
+
+Para repetir a verificação automatizada sem tocar na homologação, siga [o ensaio descartável](CONTINUIDADE.md). Com conta exclusivamente de ensaio, teste Segurança da conta, cadastro TOTP, confirmação incorreta, confirmação válida, nova entrada e encerramento de outras sessões. Não fotografe chaves. Valide a recusa de AAL1 mesmo chamando a API. A exigência geral só foi exercitada no laboratório. Verifique também o aviso de atualização de contrato, os três indicadores de serviço e o bloqueio de acesso ao CRM pelo revisor.

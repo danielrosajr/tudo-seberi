@@ -1,5 +1,15 @@
 // Cada etapa aponta para um elemento visível. Nunca aciona controles do painel.
 export const guides = {
+  mfa: [
+    [
+      '.security h2',
+      'Abra o aplicativo autenticador. No primeiro uso, adicione a chave manual baseada em tempo sem compartilhar a tela.',
+    ],
+    [
+      '.security input,.security button',
+      'Digite o código atual e confirme. Sem o dispositivo, escolha um fator reserva ou solicite recuperação ao responsável.',
+    ],
+  ],
   login: [
     [
       '.login input',

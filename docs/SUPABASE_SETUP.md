@@ -59,7 +59,7 @@ Para atualizar uma instalação anterior, execute `supabase stop` sem descartar 
 npm run admin --prefix tools/backend
 ```
 
-Mantenha esse processo ativo. Acesse http://127.0.0.1:5174/#/admin com o endereço IP exato. A versão UMD do SDK oficial já instalado e o Vue local dispensam outro build. O servidor lê o status da CLI, entrega apenas a URL de loopback e a chave publicável e serve arquivos permitidos. O navegador persiste a sessão e o SDK renova tokens. A autorização depende de auth.uid() consultado no banco a cada RPC. A compilação dos templates Vue locais exige unsafe-eval na política de scripts deste servidor. Reavaliar com templates pré-compilados antes de qualquer hospedagem.
+Mantenha esse processo ativo. Acesse http://127.0.0.1:5174/#/admin com o endereço IP exato. A versão UMD do SDK oficial já instalado e o Vue local dispensam outro build. O servidor lê o status da CLI, entrega apenas a URL de loopback e a chave publicável e serve arquivos permitidos. O navegador persiste a sessão e o SDK renova tokens. A autorização depende de auth.uid() consultado no banco a cada RPC. Desde a etapa 7.1 o servidor pré-compila os templates estáticos e entrega o runtime Vue com CSP sem unsafe-eval.
 
 Para testar com Chrome instalado, em outro terminal execute
 
@@ -138,7 +138,7 @@ A prévia não consulta o banco. O arquivo e o JSON normalizado no servidor têm
 node tools/backend/import.mjs private/fixture.json
 read -rs -p 'Token de sessão local: ' LOCAL_USER_ACCESS_TOKEN
 export LOCAL_USER_ACCESS_TOKEN
-node --env-file=tools/backend/.env.local tools/backend/import.mjs private/fixture.json --apply-local
+SEBERI_CONFIRM_IMPORT=sintetico-local node --env-file=tools/backend/.env.local tools/backend/import.mjs private/fixture.json --apply-local
 unset LOCAL_USER_ACCESS_TOKEN
 ```
 
@@ -197,7 +197,7 @@ NODE_PATH=/tmp/seberi-ui/node_modules TEST_BROWSER=1 npm run test:local --prefix
 
 A primeira operação apenas conta indícios cruzando lote, usuário de teste, auditoria de inclusão e campos conhecidos. Não há marcador confiável nas cargas antigas. Nenhuma exclusão de linhas ou contas operacionais é elegível. O segundo comando cria projeto com ID aleatório, rede em loopback, API 55321, banco 55322, Mailpit 55324, painel 5274 e guia 5275. Os testes usam somente migrations e fixtures geradas. A saída normal ou por erro descarta exclusivamente esse projeto. Não execute test-local.mjs diretamente. Após interrupção abrupta confira o ID aleatório e o diretório temporário antes de limpar recursos. A CI da branch executa testes sem Docker e build, sem job de deploy.
 
-Pendências para produção incluem base legal e transparência, minimização, prazos de retenção e descarte inclusive de histórico e backups, atendimento a titulares, MFA, limitação de tentativas, monitoramento, revisão de dependências e pré-compilação Vue para retirar unsafe-eval. Logs de erros de integração são resumidos. Nunca compartilhe dumps, sessões, saídas de status com chaves ou capturas da instância operacional.
+Pendências para produção incluem base legal e transparência, minimização, prazos de retenção e descarte inclusive de histórico e backups, atendimento a titulares, MFA, limitação de tentativas, monitoramento, revisão de dependências e validação da CSP no host definitivo. Logs de erros de integração são resumidos. Nunca compartilhe dumps, sessões, saídas de status com chaves ou capturas da instância operacional.
 
 ### Medição local de 14/12/2026
 
@@ -235,7 +235,7 @@ python3 -B -m tools.backend.registry.local --check
 
 O primeiro comando gera a prévia e a taxonomia em private/etapa5, com hashes das fontes e critérios do mapeamento. O segundo valida os arquivos e executa a transação inteira com rollback. O CSV consolidado é a única fonte de linhas. Os recortes de prioridade, ativos, pendências, correspondências, fontes preliminares e regras entram em conferências ou enriquecimento. Os controles de contagem são específicos desse lote e não alimentam o dashboard. Uma inconsistência interrompe a carga inteira. Para uma nova competência, revisar primeiro regras, versão, origem, autorização e limiares.
 
-O lote original já foi gravado. A opção de gravação é `python3 -B -m tools.backend.registry.local --apply-local`. Não é necessário repetir. Não há URL de destino configurável nem RPC pública para a operação. O transporte usa o socket Docker local, contêiner fixo, conexão UNIX de postgres e COPY pela entrada padrão. Base64 protege a delimitação do COPY, sem criptografia. A função interna invocadora exige postgres, conexão local, marcador de destino e administrador. O operador usa como autor de auditoria o UUID do único administrador confirmado fora do padrão sintético, sob autorização expressa. O contrato local-operator/v1 distingue esse ato de um login interativo. Nenhuma senha é lida pelo cliente nem redefinida.
+O lote original já foi gravado. A opção de gravação é `SEBERI_CONFIRM_IMPORT=tudo-seberi python3 -B -m tools.backend.registry.local --apply-local`. Não é necessário repetir. Não há URL de destino configurável nem RPC pública para a operação. O transporte usa o socket Docker local, contêiner fixo, conexão UNIX de postgres e COPY pela entrada padrão. Base64 protege a delimitação do COPY, sem criptografia. A função interna invocadora exige postgres, conexão local, marcador de destino e administrador. O operador usa como autor de auditoria o UUID do único administrador confirmado fora do padrão sintético, sob autorização expressa. O contrato local-operator/v1 distingue esse ato de um login interativo. Nenhuma senha é lida pelo cliente nem redefinida.
 
 A transação confere permissões, RLS, contagens, dados de cada candidato, preservação das contas, papéis, histórico, fichas, repetição do lote e SHA-256. A prova de repetição é feita antes do commit. Colisão de ID ou CNPJ com outro lote exige análise separada. A verificação de primeira carga pressupõe que o lote inteiro continua pendente. Após o início da revisão manual, o verificador inicial pode interromper por divergência e não deve ser usado para forçar reimportação. Guarde relatório e backup posterior somente no armazenamento privado.
 
@@ -304,3 +304,11 @@ Antes de contratar hospedagem, consulte [Etapa 7](ETAPA_7.md). Nenhuma integraç
 Com backup verificado e os projetos locais na etapa 6.2, confira a lista de migrations de cada destino. A única pendência prevista é 20261215000900_quick.sql. Use o executável supabase local de tools/backend/node_modules/.bin na raiz. Para a operação, execute `supabase migration up --local`. Para o ensaio ativo, copie a migration para `private/homolog/supabase/migrations/` e execute `supabase --workdir private/homolog migration up --local`. Confira antes que o projeto de ensaio é seberi-homolog na porta 56322. Preserve os volumes e as contas.
 
 Reinicie os serviços dos painéis e confira /version em 5174 e 5374. O frontend 63 exige contrato 20261215000900. Guarde edições antes de atualizar as abas. A migration substitui funções e adiciona quick_edit sem reescrever registros históricos.
+
+## 13. Etapa 7.1
+
+A partir de 6.3, faça [backup protegido](CONTINUIDADE.md). Confirme destinos e migrations pendentes independentemente. Atualize as dependências com `npm ci --prefix tools/backend`. A configuração de Auth agora habilita cadastro e verificação de TOTP. O Auth local precisa reler config.toml mediante parada e reinício com volumes preservados conforme seção 2. Não descarte dados. Na homologação use homolog:stop e homolog:start. Revise a rede de loopback e confira os totais após reiniciar.
+
+Aplique somente a migration 20261216000100_security.sql pendente usando a CLI local com `migration up --local` e o workdir correspondente de cada projeto. Reinicie painel e catálogo, confira /health, /version e o contrato 20261216000100 do frontend 71. Novas instalações aplicam a sequência completa. Não exigir MFA global nas contas existentes. Para cadastro voluntário, contingência e autorização futura consulte o [relatório](SEGURANCA_7_1.md).
+
+As ferramentas locais rejeitam NODE_ENV=production ou SEBERI_ENV diferente de local. Não defina TEST_PROJECT ou SEBERI_TEST na operação. A CLI de importação sintética exige SEBERI_CONFIRM_IMPORT=sintetico-local e a carga privada exige SEBERI_CONFIRM_IMPORT=tudo-seberi, além das verificações e autorizações anteriores. Não reutilize esses valores em configuração permanente. O importador fiscal legado verifica o backup operacional no formato antigo e não aceita cópia de homologação como prova. Planejar sua migração para o formato criptografado antes de qualquer carga futura.

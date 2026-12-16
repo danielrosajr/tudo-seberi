@@ -1,4 +1,5 @@
-import {panelPort,apiPort,markEnvironment} from './tools/backend/environment.mjs';
+import {localGate} from './tools/backend/http.mjs';
+import {assertLocal,panelPort,apiPort,markEnvironment} from './tools/backend/environment.mjs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -6,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const catalog = process.argv.includes('--catalog');
 const published = process.argv.includes('--public');
+if(!published||catalog)assertLocal();
 const dir = resolve(root, published ? 'dist' : '.');
 const port = catalog ? panelPort + 1 : Number(process.env.PORT || 5173);
 const types = {
@@ -17,7 +19,10 @@ const types = {
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
 };
-createServer(async (req, res) => {
+const allowed=localGate(port);
+const compiler=catalog?await import('./tools/backend/compile.mjs'):null;
+createServer({requestTimeout:30000,headersTimeout:10000},async (req, res) => {
+  if(!allowed(req,res))return;
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path.includes('..') || path.includes('\\')) {
@@ -39,9 +44,13 @@ createServer(async (req, res) => {
       }
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; script-src 'self' 'unsafe-eval'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "default-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
       );
       res.setHeader('Cache-Control', 'no-store');
+      if(path==='/vendor/vue.global.js'){
+        res.setHeader('Content-Type',types['.js']);
+        return res.end(await readFile(resolve(root,'tools/backend/node_modules/vue/dist/vue.runtime.global.prod.js')));
+      }
       if (path === '/config.js') {
         res.setHeader('Content-Type', types['.js']);
         return res.end(
@@ -64,7 +73,7 @@ createServer(async (req, res) => {
                 offset,
               { redirect: 'error', signal: AbortSignal.timeout(6000) },
             );
-            if (!response.ok) throw Error();
+            if (!response.ok||offset>=50000) throw Error();
             const page = await response.json();
             rows.push(...page);
             if (page.length < 500) break;
@@ -108,7 +117,8 @@ createServer(async (req, res) => {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
-    res.end(req.method === 'HEAD' ? undefined : markEnvironment(path,await readFile(file)));
+    const body=markEnvironment(path,await readFile(file));
+    res.end(req.method === 'HEAD' ? undefined : catalog?compiler.renderModule(path,body):body);
   } catch {
     res.writeHead(404);
     res.end('Não encontrado');

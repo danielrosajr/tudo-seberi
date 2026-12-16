@@ -1,3 +1,5 @@
+import {assertLocal} from './environment.mjs';
+assertLocal();
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID, createHash } from 'node:crypto';

@@ -33,3 +33,9 @@ Diferencie dados confirmados, históricos, ausentes e não verificados. Exija au
 ## Orientação contextual do painel
 
 Inclua em cada nova tela administrativa o botão visível “Como utilizar esta página?” e etapas específicas em `tools/backend/admin/guide.js`. Explique o objetivo, onde começar e as consequências das decisões. O tutorial é opcional, navegável por teclado e nunca executa ações da tela. Isole preferências por ambiente e conta, sem guardar dados dos registros. Teste o destaque em áreas roláveis, celular, desktop e ambos os temas.
+
+## Segurança e produção
+
+Consulte [o relatório 7.1](docs/SEGURANCA_7_1.md), [continuidade](docs/CONTINUIDADE.md) e [liberação](docs/HOSPEDAGEM.md). Não habilite produção, coleta pública, novas exportações, MFA global ou migrações remotas sem autorização específica. Preserve as contas e o histórico. Antes de alterar ambientes persistentes, verifique o destino e a cópia protegida.
+
+Use apenas projetos descartáveis e credenciais sintéticas nos testes de escrita e recuperação. Exija sessão ativa e autorização no banco, valide AAL2 quando aplicável e teste a negativa com sessão revogada. Nunca registre chave TOTP, códigos, senhas ou tokens. Mantenha templates Vue estáticos pré-compiláveis e CSP sem unsafe-eval no painel e catálogo. Não use variáveis de ambiente para redirecionar ferramentas locais a infraestrutura externa.

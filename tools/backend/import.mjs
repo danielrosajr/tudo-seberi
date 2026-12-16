@@ -1,3 +1,5 @@
+import {assertLocal} from './environment.mjs';
+assertLocal();
 import { diagnose } from '../../src/errors.js';
 let phase = 'import';
 import { syntheticOnly } from './parse.js';
@@ -11,7 +13,7 @@ try {
   console.log(JSON.stringify(report));
   if (report.errors.length || !records.length) process.exitCode = 1;
   else if (flag === '--apply-local') {
-    if (!syntheticOnly(records)) throw Error();
+    if (process.env.SEBERI_CONFIRM_IMPORT!=='sintetico-local'||!syntheticOnly(records)) throw Error();
     phase = 'login';
     const token = process.env.LOCAL_USER_ACCESS_TOKEN;
     if (!token) throw Error();

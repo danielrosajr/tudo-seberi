@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+[[ ${NODE_ENV:-} != production && ${SEBERI_ENV:-local} == local ]] || exit 2
+export DOCKER_HOST=unix:///var/run/docker.sock
+unset DOCKER_CONTEXT SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_ID
 cd "$(dirname "$0")/../.."
-db=supabase_db_tudo-seberi
+source tools/backend/destination.sh operational
 run() { docker exec -i "$db" "$@"; }
 case "${1:-backup}" in
  backup)
