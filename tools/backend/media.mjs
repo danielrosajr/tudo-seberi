@@ -1,22 +1,7 @@
 import { apiPort } from './environment.mjs';
 import { createClient } from '@supabase/supabase-js';
-import { promisify } from 'node:util';
-import { execFile, execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-// O decodificador recebe apenas a imagem pelo stdin. Falhar fechado sem isolamento.
-const execute = promisify(execFile);
-async function decode(buffer) {
-  const child = execute('/usr/bin/bwrap', [
-    '--unshare-all', '--die-with-parent', '--new-session', '--cap-drop', 'ALL',
-    '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib',
-    '--symlink', 'usr/lib64', '/lib64', '--dev', '/dev',
-    '--ro-bind', fileURLToPath(new URL('./image.py', import.meta.url)), '/image.py',
-    '/usr/bin/python3', '-I', '/image.py',
-  ], { env: {}, encoding: 'buffer', timeout: 12000, maxBuffer: 12582912 });
-  child.child.stdin.on('error', () => child.child.kill());
-  child.child.stdin.end(buffer);
-  return (await child).stdout;
-}
+import { execFileSync } from 'node:child_process';
+import { decode } from './decode.mjs';
 export const bucket = 'commercial-local';
 const project = process.env.TEST_PROJECT || 'tudo-seberi';
 const quota = Math.min(8, Math.max(1, Number(process.env.PHOTO_COUNT) || 8));

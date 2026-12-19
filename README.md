@@ -2,6 +2,10 @@
 
 **Sua cidade em um só lugar.** Guia comunitário de Seberi/RS. A [demonstração no GitHub Pages](https://danielrosajr.github.io/tudo-seberi/) é não comercial e apresenta **100 estabelecimentos fictícios em 20 categorias**. Nenhum exemplo é uma recomendação, contato ou endereço real.
 
+## Piloto comercial · etapa 7.3
+
+Veja o [roteiro de homologação e publicação](docs/PILOTO_7_3.md). O ensaio local em http://127.0.0.1:5475 usa sete fichas sintéticas. Comece com `npm run piloto -- previa inicial` após instalar as dependências do backend. A operação e a homologação persistente continuam separadas.
+
 ## Segurança · v0.3.0 em preparação
 
 A [etapa 7.2.1](docs/INFRA_7_2_1.md) permanece local. Para ensaiar a demonstração pré-compilada, instale as dependências de tools/backend e execute `npm run build:static`. O painel e catálogo usam pré-compilação de templates Vue no servidor, autenticação administrativa com TOTP opcional e autorização por sessão no PostgreSQL. Abra Segurança da conta no painel para configurar o autenticador. Antes de cadastrar, leia [MFA e recuperação](docs/SEGURANCA_7_1.md). A exigência global permanece desligada.
@@ -18,7 +22,7 @@ npm run build
 npm run preview
 ```
 
-Abra http://localhost:5173 e encerre com Ctrl+C. Para mudar a porta use `PORT=5174 npm run preview`. O servidor escuta apenas em 127.0.0.1. Rode o build novamente após editar arquivos da demonstração.
+Abra http://localhost:5173 e encerre com Ctrl+C. Para mudar a porta use `PORT=5192 npm run preview`. O servidor escuta apenas em 127.0.0.1. Rode o build novamente após editar arquivos da demonstração.
 
 ## Modos de dados
 
@@ -26,7 +30,7 @@ Abra http://localhost:5173 e encerre com Ctrl+C. Para mudar a porta use `PORT=51
 | --- | --- | --- |
 | demo | Padrão do config.js. Execute build e preview | Apenas public-data/demo/estabelecimentos_demo.csv |
 | development | npm run dev | O servidor substitui o modo localmente. Com o provedor CSV, usa private/estabelecimentos_preliminares.csv ou o CSV aprovado quando o privado está ausente |
-| production | Em cópia local, mude mode em config.js para production, execute build e preview | public-data/estabelecimentos_aprovados.csv revisado, com JSON derivado no build. Apenas publicados e verificados. Uma base vazia continua vazia |
+| piloto | npm run piloto:servir após a confirmação local | Artefato sintético separado com JSON e fichas HTTP |
 
 Deixe `mode: 'demo'` na main. O build recusa development. A importação de CSV e JSON fica em development, aceita até 20 MB e substitui os dados apenas na sessão, sem upload. Use “Restaurar base padrão” ou recarregue. O tema e os favoritos ficam no navegador, separados por modo. Importações têm sua própria identificação. As chaves da v0.1.1 não são migradas automaticamente.
 
@@ -52,7 +56,7 @@ id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavra
 
 Exija ID único e estável, nome, município e UF. Separe categorias, produtos, serviços e palavras-chave com |. Em exemplos, acrescente a coluna demo com valor true, use prefixo demo-, publicar=false, verificacao=pendente e deixe contatos vazios. Não coloque exemplos no CSV aprovado. Não há conversão automática de dados cadastrais brutos.
 
-Em produção, só inclua estabelecimentos com autorização, licença e campos revisados. Remova dados pessoais, duplicidades e notas internas antes de versionar. Marque publicar=true e verificacao=verificado após aprovação. O build seleciona campos públicos e exclui exemplos por prefixo ou indicador. Revisão humana continua indispensável.
+O build comum aceita apenas demonstração. Um CSV aprovado por si só não autoriza publicação. O piloto exige revisão por campo e autorização independente de contatos, mídia e indexação. A leitura da operação para fins comerciais permanece desativada.
 
 O provedor padrão é csv. Fora da demo, config.js admite json e supabase. O adaptador REST usa paginação, HTTPS e chave pública anônima. O protótipo SQL anterior foi arquivado. As migrations e as ferramentas isoladas para a próxima versão estão descritas em [Configuração local do Supabase](docs/SUPABASE_SETUP.md). A integração local com Auth e PostgREST foi validada com dados sintéticos. O guia integrado usa outro servidor local e consulta somente a visão pública. Nunca inclua senhas, service_role ou dados administrativos no cliente.
 

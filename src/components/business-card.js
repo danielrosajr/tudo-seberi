@@ -23,6 +23,7 @@ export const BusinessCard = {
   },
   template: `
 <article :class="{detail}">
+ <img v-if="business.staticCover" class="static-cover" :src="business.staticCover" alt="" width="720" height="240" loading="lazy">
  <img v-if="detail&&business.photos?.capa" class="local-cover" :src="photo(business.photos.capa)" :alt="'Capa de '+business.name">
  <div class="row">
   <img v-if="business.photos?.logo" width="60" height="60" loading="lazy" alt="" :src="photo(business.photos.logo)"><span v-else class="badge" :data-icon="categoryIcon(business.categories[0])"><Icon :name="categoryIcon(business.categories[0])"/></span>
@@ -47,7 +48,11 @@ export const BusinessCard = {
    <p v-if="business.details.email">{{business.details.email}}</p>
   </template><template v-else><h2>Horários</h2><p>Horários não informados.</p></template>
   <h2>Contato</h2>
-  <p v-if="example">Contatos indisponíveis na demonstração.</p>
+  <template v-if="business.simulated">
+   <p>{{business.phone}} · WhatsApp simulado</p>
+   <button class="primary" @click="$emit('share',business)"><Icon name="share"/>Copiar link local</button>
+  </template>
+  <p v-else-if="example">Contatos indisponíveis na demonstração.</p>
   <template v-else>
    <p>{{business.phone||'Telefone não informado.'}} · {{business.whatsapp?'WhatsApp: '+business.whatsapp:'WhatsApp não confirmado.'}}</p>
    <div v-if="publicProfile" class="wrap">

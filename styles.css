@@ -665,3 +665,5 @@ footer small {
   }
 }
 .local-photo,.local-cover{max-width:100%;height:auto;max-height:380px;object-fit:contain;border-radius:12px}.local-photo{width:min(100%,300px)}
+.static-cover{width:100%;height:auto;max-height:16rem;object-fit:cover;border-radius:12px;margin-bottom:.75rem}
+.banner button{flex-shrink:0;white-space:nowrap}

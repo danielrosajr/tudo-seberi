@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 7.3 · catálogo comercial em preparação
+
+- Piloto local separado com sete fichas fictícias, prévia, confirmação por alteração ou lote, versões verificáveis e retirada de conteúdo.
+- Distribuição estática com Vue pré-compilado, projeção por autorização, imagens e SEO por ficha. O build comum fica reservado à demonstração.
+- Gateway de leitura, alerta local de backup, modelos de agendamento e avaliação da migration pendente. Produção e exportação operacional continuam desativadas.
+
 ### Etapa 7.2.1 · validação operacional
 
 - Inventário local, retomada dos servidores sem carga de dados e recuperação com novo login TOTP no laboratório.

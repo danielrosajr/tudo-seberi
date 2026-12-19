@@ -193,12 +193,14 @@ createApp({
         refreshing = false;
       }
     }
-    if (config.localCatalog) {
-      const timer = setInterval(refresh, 15000);
+    if (config.localCatalog || config.staticCatalog) {
+      const timer = setInterval(refresh, config.staticCatalog ? 60000 : 15000);
       window.addEventListener('focus', refresh);
+      window.addEventListener('pageshow', refresh);
       onUnmounted(() => {
         clearInterval(timer);
         window.removeEventListener('focus', refresh);
+        window.removeEventListener('pageshow', refresh);
       });
     }
     async function load() {
@@ -241,12 +243,12 @@ createApp({
     async function share(r) {
       const url = new URL(location.href);
       url.search = '';
-      const path = config.localCatalog && businessPath(r.id, r.name);
+      const path = (config.localCatalog || config.staticCatalog) && businessPath(r.id, r.name);
       if (path) {
         url.pathname = path;
         url.hash = '';
       } else url.hash = '/comercios/' + encodeURIComponent(r.id);
-      if (config.mode === 'development' || config.localCatalog || ['localhost', '127.0.0.1'].includes(url.hostname)) {
+      if (config.pilot || config.mode === 'development' || config.localCatalog || ['localhost', '127.0.0.1'].includes(url.hostname)) {
         try {
           await navigator.clipboard.writeText(url.href);
           notice.value = 'Link local copiado. Esta prévia não está na internet.';
@@ -315,6 +317,7 @@ createApp({
     };
   },
   template: `
+<div class="banner" v-if="config.pilot">Ensaio local · Dados fictícios <button @click="refresh">Atualizar</button></div>
 <div class="banner" v-if="config.localCatalog">Catálogo local · Testes fictícios <button @click="refresh">Atualizar</button></div>
 <div class="banner" v-if="config.mode!=='production'"><Icon name="info"/>{{config.mode==='demo'?'Modo demonstração — estabelecimentos fictícios.':'Prévia privada · Não divulgar · '+source}}</div>
 <header><div class="row shell">

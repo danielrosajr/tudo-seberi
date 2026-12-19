@@ -4,7 +4,9 @@ Consulte a [validação local 7.2.1](INFRA_7_2_1.md) para os resultados posterio
 
 Proposta para avaliação. Nenhum fornecedor, custo, migração ou deploy aprovado. Os scripts atuais são locais e não constituem servidores prontos para internet.
 
-## Arquitetura recomendada para o piloto
+A [decisão do piloto 7.3](PILOTO_7_3.md) prioriza distribuição estática independente e operação local. Os controles de administração remota abaixo passam a ser requisitos para a evolução dinâmica.
+
+## Arquitetura dinâmica futura
 
 - Origem pública estática em domínio próprio, build reprodutível e Vue pré-compilado. Ler apenas projeção pública revisada, paginada e com mídia autorizada, sem login. Cache curto para consultas públicas com invalidação imediata ao ocultar conteúdo. Arquivos estáticos versionados por hash. Preservar GitHub Pages exclusivamente para a demonstração fictícia não comercial.
 - Painel em origem separada, acesso restrito, sem cache, sem scripts remotos e sem dados administrativos no bundle público. HTTPS com renovação monitorada, HSTS após validar domínio, CSP restritiva, CORS exato e cookies sem domínio compartilhado. Separar homologação, desenvolvimento e produção por projetos, nomes DNS, chaves e contas.
@@ -23,7 +25,7 @@ Proposta para avaliação. Nenhum fornecedor, custo, migração ou deploy aprova
 
 Orçar cenários de piloto e expansão por cidade. Medir acessos, fotos por ficha, bytes transferidos, eventos, crescimento da auditoria, índices, conexões, e-mails por conta, dias de retenção e horas de suporte. Somar domínio, certificados, serviços mínimos, volume excedente, restauração e saída do fornecedor. Definir teto mensal, alertas graduais e interrupção de tráfego abusivo. Avaliar índices com planos reais minimizados e testes sintéticos, paginação por cursor e pool de conexões antes de escalar. Não dividir em microsserviços por antecipação.
 
-## Checklist obrigatório antes de publicar
+## Checklist para a arquitetura dinâmica completa
 
 - [ ] Proprietário aprova arquitetura, orçamento, contratos, escopo e destino da migração. Nenhum dado real em ambientes de teste.
 - [ ] Aprovação jurídica de finalidades, fornecedores, transferências, comunicações de incidentes, bases legais, atendimento e [minutas](MINUTAS.md).

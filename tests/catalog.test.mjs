@@ -112,7 +112,7 @@ test('build isolado com arquivos privados simulados, demo e produção', async (
   ])
     await writeFile(join(cwd, file), 'PRIVADO');
   const build = async (mode) => {
-    await writeFile(join(cwd, 'config.js'), "export default {mode:'" + mode + "'}");
+    await writeFile(join(cwd, 'config.js'), "export default {mode:'" + mode + "',supabaseAnonKey:'PRIVADO'}");
     execFileSync(process.execPath, ['build.mjs'], { cwd, stdio: 'ignore' });
   };
   const dist = join(cwd, 'dist');
@@ -136,15 +136,7 @@ test('build isolado com arquivos privados simulados, demo e produção', async (
     join(cwd, 'public-data/estabelecimentos_aprovados.csv'),
     'id,nome,municipio,uf,publicar,verificacao,notes\n1,X,S,RS,true,verificado,PRIVADO\n2,Y,S,RS,false,verificado,\ndemo-1,Z,S,RS,true,verificado,',
   );
-  await build('production');
-  await check(dist);
-  assert.deepEqual((await readdir(join(dist, 'public-data'))).sort(), [
-    'estabelecimentos_aprovados.csv',
-    'estabelecimentos_aprovados.json',
-  ]);
-  assert.deepEqual(
-    JSON.parse(await readFile(join(dist, 'public-data/estabelecimentos_aprovados.json'))).map((r) => r.id),
-    ['1'],
-  );
+  await assert.rejects(build('production'));
+  assert.deepEqual(await readdir(join(dist, 'public-data')), ['demo']);
   await assert.rejects(build('development'));
 });

@@ -8,7 +8,7 @@
  "scripts": {
   "admin": "node serve.mjs",
   "catalog": "node ../../server.mjs --catalog",
-  "test": "node test-guards.mjs && node test-db.mjs",
+  "test": "node test-guards.mjs && node ../pilot/test.mjs && node test-db.mjs",
   "test:local": "bash isolated.sh",
   "check:local": "node check-local.mjs"
  },

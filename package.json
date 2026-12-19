@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "piloto": "node tools/pilot/cli.mjs",
+    "piloto:servir": "node tools/pilot/serve.mjs",
     "homolog:start": "bash tools/backend/homolog.sh start",
     "homolog:status": "bash tools/backend/homolog.sh status",
     "homolog:stop": "bash tools/backend/homolog.sh stop",

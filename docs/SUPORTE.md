@@ -21,6 +21,7 @@ O catálogo em src/errors.js gera título, explicação, próxima ação, códig
 | TS-IMP-001 | Revise estrutura e colunas do arquivo. |
 | TS-BATCH-001 | Refaça a seleção e a prévia. |
 | TS-EDIT-001 | Compare com o registro atual antes de salvar. |
+| TS-PUB-001 | Verifique a versão ativa, o contrato e as autorizações. Confira a integridade e gere nova prévia antes de confirmar. |
 | TS-MON-001 | Alerta local do monitor. Verifique disponibilidade, espaço e contagem de erros. |
 | TS-SYS-001 | Causa desconhecida. Consulte o histórico e copie o diagnóstico. |
 

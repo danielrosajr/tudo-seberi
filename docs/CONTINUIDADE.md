@@ -56,3 +56,20 @@ WantedBy=timers.target
 ```
 
 Usar o mesmo nome de unidade com extensões .service e .timer. Garantir Node no PATH do serviço. Conferir manualmente falha, recuperação e expurgo em laboratório. Em produção, separar limpeza com privilégios mínimos do observador externo, definir plantão e canal de escalonamento, medir erros do gateway, latência e cotas de Storage. Um monitor na mesma máquina não detecta a própria queda.
+
+## Preparação 7.3 · agendamento e custódia
+
+Modelos de unidades de usuário em tools/backend/timers. Não estão instalados nem habilitados. A rotina de backup diário às 02h não recupera execuções perdidas fora da janela. O monitor roda a cada 15 minutos e também verifica falha na última execução, ausência, idade superior a 24 horas, permissões e autenticação da última cópia. Em erro, retorna código de falha e tenta exibir aviso local. Um atraso próximo do limite de 24 horas pode gerar um aviso transitório. Uma máquina desligada não consegue avisar. A verificação local de leitura independente é `node tools/backend/backup-health.mjs operational` com SEBERI_BACKUP_KEY configurada. Para homologação, usar homolog. Não executar monitor.sh como verificação de leitura.
+
+### Decisões manuais
+
+1. O proprietário define janelas separadas de manutenção para cada ambiente. Assegurar interrupção de gravações, uploads e limpezas, inclusive o expurgo do monitor. Automatizar a exclusão entre rotinas ou mantê-las supervisionadas até garantir consistência. A captura atual não impõe bloqueio global. Aprovar previamente o expurgo de diagnósticos. Sem essas decisões, manter os timers desligados.
+2. Revisar os caminhos de projeto e chave em task.sh e nos arquivos de serviço. Criar ~/.config/tudo-seberi/rotinas.env com permissão 600 e somente PATH absoluto contendo o diretório da versão de Node instalada e /usr/bin:/bin. Não guardar segredos nesse arquivo. Confirmar acesso legítimo do gerenciador do usuário ao Docker em sessão renovada. Não mudar permissões do socket.
+3. Com as janelas definidas, ajustar OnCalendar por instância e ensaiar em máquina descartável. Após aprovação, copiar os quatro modelos .service e .timer para ~/.config/systemd/user/, executar `systemctl --user daemon-reload` e habilitar somente as unidades aprovadas. Exemplos de nomes são seberi-backup@operational.timer e seberi-monitor@homolog.timer. Conferir list-timers e o diário após cada primeira execução. Para interromper, usar disable --now no timer correspondente. Não confundir um timer ativo com uma cópia verificada.
+4. Manter uma via da chave em cofre offline separado da mídia de backup, sob controle de dois responsáveis. Testar a abertura de uma cópia sintética com a chave de reserva. Inventariar versões de chave e responsáveis sem registrar o material secreto. Nunca descartar chave até expirar a última cópia associada. Transferência de cópias ou chaves, canal de alerta externo e prazos de descarte exigem decisão independente.
+
+### Recuperação em outra máquina
+
+Preparar host limpo e isolado, disco protegido, versões equivalentes de PostgreSQL, Auth, Storage, CLI, extensões, migrations e dependências. Bloquear saídas de e-mail, webhooks e serviços externos. Primeiro reproduzir o ensaio descartável com massa sintética. Separar transporte e conferência da mídia e da chave. Somente após autorização específica, validar proveniência, última execução, etiqueta, hashes internos, projeto, contrato, versão de schema e objetos antes de extrair ou importar dados reais. Preservar o ambiente anterior.
+
+Reconstruir papéis, grants, configurações e segredos externos separadamente. Restaurar dados e sequências em destino vazio controlado, sem sessões, desafios ou tokens antigos. Conferir inventários, direitos, login com autenticador, negativas, arquivos privados, auditoria e revogações posteriores à cópia. Não ligar o catálogo antes de reconciliar retiradas. Medir tempo e perda efetiva, obter autorização para a troca e manter retorno ao destino anterior. A suíte local não é uma ferramenta de restauração de produção. Nenhuma recuperação em segunda máquina foi realizada nesta etapa.

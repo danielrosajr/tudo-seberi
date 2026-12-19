@@ -1,0 +1,8 @@
+[Unit]
+Description=Tudo Seberi monitor local (%i)
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projetos/tudo-seberi
+EnvironmentFile=%h/.config/tudo-seberi/rotinas.env
+ExecStart=/bin/bash tools/backend/timers/task.sh monitor %i
+UMask=0077
