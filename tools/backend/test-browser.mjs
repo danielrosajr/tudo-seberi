@@ -159,6 +159,15 @@ export async function browserTests([member, reviewer, admin]) {
       .getByText(name + ' revisado', { exact: true })
       .first()
       .waitFor();
+    const record = (await (await guide.request.get('http://127.0.0.1:5275/catalog.json')).json())
+      .find(row => row.nome === name + ' revisado');
+    const profile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await profile.goto('http://127.0.0.1:5275/comercio-anterior~' + record.id);
+    await profile.locator('main').getByText(record.nome, { exact: true }).first().waitFor({ timeout: 6000 });
+    assert.match(profile.url(), /comercio-.*~/);
+    await profile.getByRole('link', { name: /Voltar/ }).click();
+    await profile.waitForURL('http://127.0.0.1:5275/#/buscar', { timeout: 6000 });
+    await profile.close();
     await guide.screenshot({ path: join(dir, 'guia.png'), fullPage: true });
     await openListing();
     await button('Despublicar').click();

@@ -4,7 +4,7 @@
 
 ## Segurança · v0.3.0 em preparação
 
-A [etapa 7.2](docs/INFRA_7_2.md) permanece local. Para ensaiar a demonstração pré-compilada, instale as dependências de tools/backend e execute `npm run build:static`. O painel e catálogo usam pré-compilação de templates Vue no servidor, autenticação administrativa com TOTP opcional e autorização por sessão no PostgreSQL. Abra Segurança da conta no painel para configurar o autenticador. Antes de cadastrar, leia [MFA e recuperação](docs/SEGURANCA_7_1.md). A exigência global permanece desligada.
+A [etapa 7.2.1](docs/INFRA_7_2_1.md) permanece local. Para ensaiar a demonstração pré-compilada, instale as dependências de tools/backend e execute `npm run build:static`. O painel e catálogo usam pré-compilação de templates Vue no servidor, autenticação administrativa com TOTP opcional e autorização por sessão no PostgreSQL. Abra Segurança da conta no painel para configurar o autenticador. Antes de cadastrar, leia [MFA e recuperação](docs/SEGURANCA_7_1.md). A exigência global permanece desligada.
 
 Consulte [instalação e atualização](docs/SUPABASE_SETUP.md#13-etapa-71), [backups protegidos](docs/CONTINUIDADE.md), [privacidade](docs/PRIVACIDADE.md), [minutas](docs/MINUTAS.md) e [pendências para hospedagem](docs/HOSPEDAGEM.md). Não há liberação para produção, solicitações ou métricas públicas.
 
@@ -86,7 +86,7 @@ Consulte [triagem](docs/TRIAGEM.md), [qualidade](docs/QUALIDADE.md), [suporte](d
 
 Acesse **Duplicidades** para comparar origens, escolher um principal, conferir a prévia e recuperar decisões. **Comercial** reúne a tabela e o Kanban. Abra o candidato para registrar verificações, contatos e compromissos. Em **Estabelecimentos**, complemente o rascunho e revise as fotos antes de publicar. **Usuários** permite revisar acessos sem excluir contas.
 
-O servidor de imagens depende do Storage local, Docker e Python com Pillow. Consulte [operação, segurança e restauração](docs/SUPABASE_SETUP.md#9-etapa-6). O Pages continua demonstrativo.
+O servidor de imagens depende do Storage local, Docker, Bubblewrap com namespaces de usuário disponíveis e Python do sistema com Pillow. Consulte [operação, segurança e restauração](docs/SUPABASE_SETUP.md#9-etapa-6). O Pages continua demonstrativo.
 
 ### Etapa 5 · revisão privada
 

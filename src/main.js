@@ -1,3 +1,4 @@
+import { businessPath } from './data/model.js';
 import { diagnose } from './errors.js';
 import config from '../config.js';
 import { createRepository, readLocalFile } from './data/repository.js';
@@ -137,7 +138,9 @@ createApp({
         : 'Tudo Seberi | Sua cidade em um só lugar';
     }, { immediate: true });
     function route(event) {
-      const h = location.hash.slice(2);
+      const direct = location.pathname.match(/^\/comercio-[a-z0-9-]+~([A-Za-z0-9_-]+)$/);
+      const h = !location.hash && direct ? 'comercios/' + direct[1] : location.hash.slice(2);
+      if (direct && location.hash) history.replaceState(null, '', '/' + location.hash);
       if (h.startsWith('comercios/')) {
         if (page.value !== 'detail' && loading.value === false) previous.value = page.value;
         try {
@@ -238,7 +241,11 @@ createApp({
     async function share(r) {
       const url = new URL(location.href);
       url.search = '';
-      url.hash = '/comercios/' + encodeURIComponent(r.id);
+      const path = config.localCatalog && businessPath(r.id, r.name);
+      if (path) {
+        url.pathname = path;
+        url.hash = '';
+      } else url.hash = '/comercios/' + encodeURIComponent(r.id);
       if (config.mode === 'development' || config.localCatalog || ['localhost', '127.0.0.1'].includes(url.hostname)) {
         try {
           await navigator.clipboard.writeText(url.href);

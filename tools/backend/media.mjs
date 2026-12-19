@@ -1,7 +1,22 @@
 import { apiPort } from './environment.mjs';
 import { createClient } from '@supabase/supabase-js';
-import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+// O decodificador recebe apenas a imagem pelo stdin. Falhar fechado sem isolamento.
+const execute = promisify(execFile);
+async function decode(buffer) {
+  const child = execute('/usr/bin/bwrap', [
+    '--unshare-all', '--die-with-parent', '--new-session', '--cap-drop', 'ALL',
+    '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib',
+    '--symlink', 'usr/lib64', '/lib64', '--dev', '/dev',
+    '--ro-bind', fileURLToPath(new URL('./image.py', import.meta.url)), '/image.py',
+    '/usr/bin/python3', '-I', '/image.py',
+  ], { env: {}, encoding: 'buffer', timeout: 12000, maxBuffer: 12582912 });
+  child.child.stdin.on('error', () => child.child.kill());
+  child.child.stdin.end(buffer);
+  return (await child).stdout;
+}
 export const bucket = 'commercial-local';
 const project = process.env.TEST_PROJECT || 'tudo-seberi';
 const quota = Math.min(8, Math.max(1, Number(process.env.PHOTO_COUNT) || 8));
@@ -124,14 +139,9 @@ export function mediaServer(env, settings, port) {
       }
       let image;
       try {
-        image = execFileSync('python3', ['-I', fileURLToPath(new URL('./image.py', import.meta.url))], {
-          input: Buffer.concat(chunks),
-          timeout: 12000,
-          maxBuffer: 12582912,
-          stdio: 'pipe',
-        });
+        image = await decode(Buffer.concat(chunks));
       } catch (e) {
-        if (e.status === 1) throw Object.assign(Error(), { invalid: true });
+        if (e.code === 42) throw Object.assign(Error(), { invalid: true });
         throw e;
       }
       await ensureBucket(client);

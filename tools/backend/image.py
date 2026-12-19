@@ -18,4 +18,4 @@ try:
         frame.info.clear()
         frame.save(sys.stdout.buffer, format='WEBP', quality=82, method=4)
 except Exception:
-    sys.exit(1)
+    sys.exit(42)

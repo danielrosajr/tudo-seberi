@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 7.2.1 · validação operacional
+
+- Inventário local, retomada dos servidores sem carga de dados e recuperação com novo login TOTP no laboratório.
+- Consulta de qualidade otimizada em migration compatível. Decodificação assíncrona de mídia isolada com Bubblewrap.
+- Fichas HTTP com slug e ID, prévia de compartilhamento e preparação de indexação sob autorização explícita. Demonstração preservada.
+
 ### Etapa 7.2 · infraestrutura local
 
 - Painel 72 com retomada em memória limitada a 15 minutos e paginação de qualidade ajustada. Contrato SQL preservado.

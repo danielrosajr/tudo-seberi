@@ -39,7 +39,8 @@ export function localGate(port, admin = false) {
     const upload = path === '/media' && req.method !== 'GET';
     const group = upload
       ? 'upload'
-      : ['/health', '/version', '/catalog.json'].includes(path)
+      : path.startsWith('/comercio-') ? 'profile'
+        : ['/health', '/version', '/catalog.json'].includes(path)
         ? path
         : 'static';
     const count = (limits.get(group) || 0) + 1;

@@ -57,6 +57,7 @@ export async function exercise({ sql, admin, ok, guest }) {
   assert.equal((await preview()).eligible, 0);
   assert.equal(ok(await guest.from('businesses').select('id')).length, before);
   const filters = { area: 'Ensaios', state: 'aprovado', priority: 'Alta', missing: ['WhatsApp'] };
+  if (process.env.TEST_PLANS === '1') (await import('./quality-plan.mjs')).comparePlans(sql);
   for (const [name, f, page_no] of [
     ['Painel de qualidade', {}, 1],
     ['Filtros e tabela', filters, 2],

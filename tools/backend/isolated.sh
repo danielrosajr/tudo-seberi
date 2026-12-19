@@ -27,10 +27,25 @@ node serve.mjs &
 panel=$!
 sleep 2
 kill -0 "$panel" "$guide"
-node test-local.mjs
+node test-gateway.mjs
+query_test(){ docker exec "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 -c "$1"; }
+query_test "insert into review.diagnostics(happened,code,operation,uncertain)
+ select now()-interval '1 day','TS-SYS-001','sistema',false from generate_series(1,105)"
+bash monitor.sh test
+[[ $(query_test 'select count(*) from review.diagnostics') == 100 ]]
+query_test "update review.diagnostics set happened=now()-interval '8 days'"
+bash monitor.sh test
+[[ $(query_test 'select count(*) from review.diagnostics') == 0 ]]
+echo 'OK retenção por volume e prazo no projeto descartável'
 if [[ ${TEST_RECOVERY:-0} == 1 ]];then
+ # Canal anônimo pequeno, sem gravar senha ou fator no disco ou na saída da suíte.
+ exec {login}< <(node test-local.mjs 3>&1 >&2)
+ worker=$!
+ wait "$worker"
  kill "$panel" "$guide"
  wait "$panel" "$guide" || true
  unset panel
- bash test-recovery.sh
+ bash test-recovery.sh 3<&"$login"
+else
+ node test-local.mjs
 fi

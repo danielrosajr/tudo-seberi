@@ -1,5 +1,7 @@
 # Infraestrutura 7.2 · preparação local
 
+Consulte a [validação local 7.2.1](INFRA_7_2_1.md) para os resultados posteriores e bloqueios de hospedagem.
+
 ## Ambientes e divergências
 
 Base de revisão d813e4b. O domínio registrado não implica hospedagem. A demonstração 0.2.0 usa CSV fictício. O painel em preparação informa frontend 72 e mantém o contrato de banco 20261216000100. São 16 arquivos SQL nesta revisão. Os números de etapas antigas no roteiro de instalação são históricos.

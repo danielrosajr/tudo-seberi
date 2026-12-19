@@ -245,16 +245,12 @@ async function test() {
     await import('./test-work.mjs')
   ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });
   await (await import('./test-intelligence.mjs')).exercise({ sql, admin, ok, guest });
-  await (await import('./test-mfa.mjs')).exerciseMfa({ sql, client, key, ok, provision, denied });
-  if (process.env.TEST_RECOVERY === '1')
-    (await import('node:fs')).writeFileSync(
-      process.env.SEBERI_TEST + '/login.test',
-      JSON.stringify({ email: admin.email, password: admin.password }),
-      { mode: 0o600, flag: 'wx' },
-    );
+  const mfa = await (await import('./test-mfa.mjs')).exerciseMfa({ sql, client, key, ok, provision, denied });
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
   assert.ok((await client(key).auth.refreshSession({ refresh_token: oldSession.refresh_token })).error);
+  if (process.env.TEST_RECOVERY === '1')
+    (await import('node:fs')).writeFileSync(3, JSON.stringify({ email: admin.email, password: admin.password, mfa }));
   console.log('OK renovação recusada após logout');
   console.log('OK RLS, view, publicação separada e encerramento das sessões');
 }

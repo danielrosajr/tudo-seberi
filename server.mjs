@@ -1,3 +1,4 @@
+import { profileDocument } from './tools/backend/indexing.mjs';
 import {localGate} from './tools/backend/http.mjs';
 import {assertLocal,panelPort,apiPort,markEnvironment} from './tools/backend/environment.mjs';
 import { createServer } from 'node:http';
@@ -62,6 +63,34 @@ createServer({requestTimeout:30000,headersTimeout:10000},async (req, res) => {
         const image=await fetch('http://127.0.0.1:'+panelPort+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error', signal:AbortSignal.timeout(8000)});
         if(!image.ok)throw Error();
         res.setHeader('Content-Type','image/webp');return res.end(Buffer.from(await image.arrayBuffer()));
+      }
+      if (path.startsWith('/comercio-')) {
+        const match = /^\/comercio-[a-z0-9-]{1,72}~([A-Za-z0-9_-]{1,100})$/.exec(path);
+        if (match) {
+          try {
+            const response = await fetch('http://127.0.0.1:' + apiPort +
+              '/rest/v1/businesses?select=id,nome,municipio,uf,categoria,descricao,publicar,verificacao' +
+              '&publicar=eq.true&verificacao=eq.verificado&id=eq.' + match[1] + '&limit=1',
+              { redirect: 'error', signal: AbortSignal.timeout(5000) });
+            if (!response.ok) throw Error();
+            const [row] = await response.json();
+            const template = markEnvironment('/', await readFile(resolve(root, 'index.html'), 'utf8'));
+            const page = row && profileDocument(template, row, 'local');
+            if (page) {
+              if (page.path !== path) {
+                res.writeHead(308, { Location: page.path });
+                return res.end();
+              }
+              res.setHeader('Content-Type', types['.html']);
+              return res.end(page.html);
+            }
+          } catch {
+            res.writeHead(503, { 'Retry-After': '60' });
+            return res.end();
+          }
+        }
+        res.writeHead(404, { 'Content-Type': types['.html'] });
+        return res.end(await readFile(resolve(root, '404.html')));
       }
       if (path === '/catalog.json') {
         const rows = [];

@@ -33,3 +33,9 @@ export function validateRows(rows){
 }
 export function safeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}}
 export function phoneDigits(value){const s=String(value||'').replace(/\D/g,'');return /^(?:\d{10,11}|55\d{10,11})$/.test(s)?(s.length<=11?'55'+s:s):'';}
+
+export function businessPath(id, name) {
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return null;
+  const slug = normalize(name).slice(0, 72).trim().replaceAll(' ', '-') || 'local';
+  return '/comercio-' + slug + '~' + id;
+}

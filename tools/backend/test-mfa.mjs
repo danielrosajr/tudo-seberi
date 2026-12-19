@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 // RFC 6238. Somente para o segredo temporário da conta sintética.
-function totp(secret) {
+export function totp(secret) {
   const bits = [...secret]
     .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
     .join('');
@@ -53,6 +53,7 @@ export async function exerciseMfa({ sql, client, key, ok, provision, denied }) {
     sql('update review.security_settings set require_mfa=false');
   }
   console.log('OK MFA obrigatório, AAL1 bloqueado e sessão AAL2 revogada');
+  return { credentials, secret: factor.totp.secret, factorId: factor.id };
 }
 
 async function browserMfa(credentials) {

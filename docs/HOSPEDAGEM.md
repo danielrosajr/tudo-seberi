@@ -1,5 +1,7 @@
 # Hospedagem futura e checklist de liberação
 
+Consulte a [validação local 7.2.1](INFRA_7_2_1.md) para os resultados posteriores e bloqueios de hospedagem.
+
 Proposta para avaliação. Nenhum fornecedor, custo, migração ou deploy aprovado. Os scripts atuais são locais e não constituem servidores prontos para internet.
 
 ## Arquitetura recomendada para o piloto

@@ -16,8 +16,18 @@ const api = createClient(settings.API_URL, settings.PUBLISHABLE_KEY, {
   global: { fetch: (url, opts) => fetch(url, { ...opts, redirect: 'error' }) },
 });
 assert.ok((await api.rpc('panel_stats')).error);
-const credentials = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const { mfa, ...credentials } = JSON.parse(readFileSync(3, 'utf8'));
 assert.ok(!(await api.auth.signInWithPassword(credentials)).error);
 assert.equal((await api.rpc('my_role')).data, 'admin');
 assert.equal((await api.rpc('registry_stats')).data.Candidatos, 2002);
 await api.auth.signOut();
+const { totp } = await import('./test-mfa.mjs');
+assert.ok(!(await api.auth.signInWithPassword(mfa.credentials)).error);
+assert.equal((await api.rpc('my_role')).data, 'challenge');
+assert.ok((await api.rpc('panel_stats')).error);
+const verified = await api.auth.mfa.challengeAndVerify({ factorId: mfa.factorId, code: totp(mfa.secret) });
+assert.ok(!verified.error);
+assert.equal((await api.rpc('my_role')).data, 'admin');
+assert.ok(!(await api.rpc('panel_stats')).error);
+await api.auth.signOut();
+console.log('OK novo login AAL2 com fator restaurado');

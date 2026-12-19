@@ -9,7 +9,7 @@ source tools/backend/sandbox-stack.sh
 old="$SEBERI_TEST"
 export SEBERI_BACKUP_KEY="$old/test.key"
 openssl rand 32 >"$SEBERI_BACKUP_KEY"
-trap 'unlink "$SEBERI_BACKUP_KEY"; unlink "$old/login.test"' EXIT
+trap 'unlink "$SEBERI_BACKUP_KEY"' EXIT
 inventory(){
  docker exec -i "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 <tools/backend/recovery-check.sql
 }
@@ -23,7 +23,7 @@ if node tools/backend/seal.mjs verify "$old/broken" 2>/dev/null;then exit 1;fi
 echo 'OK arquivo adulterado recusado'
 node tools/backend/seal.mjs open "${file[0]}" "$old/checked.tar"
 mkdir "$old/plain"
-trap 'unlink "$SEBERI_BACKUP_KEY"; unlink "$old/login.test"; rm -rf -- "$old/plain" "$old/checked.tar"' EXIT
+trap 'unlink "$SEBERI_BACKUP_KEY"; rm -rf -- "$old/plain" "$old/checked.tar"' EXIT
 tar -xf "$old/checked.tar" -C "$old/plain"
 (cd "$old/plain"; sha256sum --quiet -c hashes)
 [[ $(cat "$old/plain/project") == "$TEST_PROJECT" ]]
@@ -38,7 +38,6 @@ prepare_stack
 prepare_network
 cleanup_recovery(){
  unlink "$SEBERI_BACKUP_KEY"
- unlink "$old/login.test"
  rm -rf -- "$old/plain" "$old/checked.tar"
  stop_test_stack
 }
@@ -59,5 +58,5 @@ docker exec -i "$db" pg_restore -U supabase_admin -d postgres -a --disable-trigg
 inventory >"$old/after"
 cmp "$old/before" "$old/after"
 node tools/backend/storage-backup.mjs restore-test "$old/plain"
-node tools/backend/test-restored.mjs "$old/login.test"
+node tools/backend/test-restored.mjs
 echo 'OK recuperação independente de Auth, MFA, dados, auditoria, RLS e Storage'

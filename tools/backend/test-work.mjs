@@ -173,7 +173,16 @@ export async function testWork({ admin, member, reviewer, guest, ok, sql, readLi
   assert.ok(!priv.includes('EXIF-TEST'));
   await write('publicar', { id: ficha, autorizado: true });
   assert.equal((await measure('Imagem pública', () => fetch(target))).status, 200);
+  const legacy = 'http://127.0.0.1:5275/comercio-antigo~' + ficha;
+  const redirect = await fetch(legacy, { redirect: 'manual' });
+  assert.equal(redirect.status, 308);
+  const page = await fetch(new URL(redirect.headers.get('location'), legacy));
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('x-robots-tag'), /noindex/);
+  assert.match(await page.text(), /<article><h1>/);
   await write('despublicar', { id: ficha });
+  assert.equal((await fetch(page.url)).status, 404);
+  assert.equal((await fetch(legacy)).status, 404);
   assert.equal((await fetch(target)).status, 404);
   const dir = mkdtempSync(join(tmpdir(), 'media-test-'));
   const backup = (mode) =>
