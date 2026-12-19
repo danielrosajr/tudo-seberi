@@ -39,3 +39,5 @@ Inclua em cada nova tela administrativa o botão visível “Como utilizar esta 
 Consulte [o relatório 7.1](docs/SEGURANCA_7_1.md), [continuidade](docs/CONTINUIDADE.md) e [liberação](docs/HOSPEDAGEM.md). Não habilite produção, coleta pública, novas exportações, MFA global ou migrações remotas sem autorização específica. Preserve as contas e o histórico. Antes de alterar ambientes persistentes, verifique o destino e a cópia protegida.
 
 Use apenas projetos descartáveis e credenciais sintéticas nos testes de escrita e recuperação. Exija sessão ativa e autorização no banco, valide AAL2 quando aplicável e teste a negativa com sessão revogada. Nunca registre chave TOTP, códigos, senhas ou tokens. Mantenha templates Vue estáticos pré-compiláveis e CSP sem unsafe-eval no painel e catálogo. Não use variáveis de ambiente para redirecionar ferramentas locais a infraestrutura externa.
+
+Consulte [infraestrutura 7.2](docs/INFRA_7_2.md). Mantenha demonstração, painel e ensaios fora da indexação. Preserve o isolamento por projeto e porta mesmo quando o remoto estiver pausado. Não use o monitor como teste de leitura, pois ele expurga diagnósticos.

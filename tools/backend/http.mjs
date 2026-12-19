@@ -10,6 +10,7 @@ export function localGate(port, admin = false) {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     const host = req.headers.host;
     function reject(status) {
       res.writeHead(status);
@@ -24,7 +25,17 @@ export function localGate(port, admin = false) {
       limits.clear();
       windowStart = Date.now();
     }
-    const path = req.url.split('?')[0];
+    let path;
+    try {
+      path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    } catch {
+      return reject(400);
+    }
+    if (path === '/robots.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('User-agent: *\nDisallow: /\n');
+      return false;
+    }
     const upload = path === '/media' && req.method !== 'GET';
     const group = upload
       ? 'upload'

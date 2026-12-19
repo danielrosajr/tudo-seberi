@@ -26,6 +26,14 @@ for (const p of [
   'vendor/LICENSE-Vue.txt',
 ])
   await cp(p, 'dist/' + p);
+const demo = config.mode === 'demo';
+const missing = await readFile('404.html', 'utf8');
+await writeFile('dist/404.html', demo ? missing.replace('href="/"', 'href="/tudo-seberi/"') : missing);
+await writeFile('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
+if (demo) {
+  const html = await readFile('index.html', 'utf8');
+  await writeFile('dist/index.html', html.replace('Guia de comércios e serviços de Seberi, RS.', 'Demonstração com estabelecimentos fictícios.'));
+}
 await mkdir('dist/public-data', { recursive: true });
 if (config.mode === 'demo') {
   const csv = await readFile(demoPath, 'utf8');

@@ -90,6 +90,7 @@ test('build isolado com arquivos privados simulados, demo e produção', async (
   t.after(() => rm(cwd, { recursive: true, force: true }));
   for (const file of [
     'build.mjs',
+    '404.html',
     'package.json',
     'vendor',
     'src',
@@ -116,6 +117,10 @@ test('build isolado com arquivos privados simulados, demo e produção', async (
   };
   const dist = join(cwd, 'dist');
   await build('demo');
+  assert.match(await readFile(join(dist,'index.html'),'utf8'), /noindex/);
+  assert.match(await readFile(join(dist,'robots.txt'),'utf8'), /Disallow: \//);
+  assert.match(await readFile(join(dist,'404.html'),'utf8'), /tudo-seberi\//);
+  assert.ok(!(await readdir(dist)).includes('sitemap.xml'));
   assert.deepEqual(await readdir(join(dist, 'public-data')), ['demo']);
   assert.equal(await readFile(join(dist, demoPath), 'utf8'), csv);
   async function check(dir) {

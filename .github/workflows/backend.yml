@@ -18,3 +18,4 @@ jobs:
       - run: npm test
       - run: npm test --prefix tools/backend
       - run: npm run build
+      - run: node tools/backend/static.mjs

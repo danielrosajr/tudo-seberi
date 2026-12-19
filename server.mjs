@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const catalog = process.argv.includes('--catalog');
 const published = process.argv.includes('--public');
-if(!published||catalog)assertLocal();
+assertLocal();
+if (published && catalog) throw Error('Escolha apenas um modo local.');
 const dir = resolve(root, published ? 'dist' : '.');
 const port = catalog ? panelPort + 1 : Number(process.env.PORT || 5173);
 const types = {
@@ -58,20 +59,21 @@ createServer({requestTimeout:30000,headersTimeout:10000},async (req, res) => {
         );
       }
       if(path==='/media'){
-        const image=await fetch('http://127.0.0.1:'+panelPort+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error'});
+        const image=await fetch('http://127.0.0.1:'+panelPort+'/media'+new URL(req.url,'http://localhost').search,{redirect:'error', signal:AbortSignal.timeout(8000)});
         if(!image.ok)throw Error();
         res.setHeader('Content-Type','image/webp');return res.end(Buffer.from(await image.arrayBuffer()));
       }
       if (path === '/catalog.json') {
         const rows = [];
         try {
+          const signal = AbortSignal.timeout(12000);
           for (let offset = 0; ; offset += 500) {
             const response = await fetch(
               'http://127.0.0.1:' +
                 apiPort +
                 '/rest/v1/businesses?select=id,nome,categoria,municipio,uf,endereco,telefone,whatsapp,site,descricao,palavras_chave,produtos,servicos,publicar,verificacao,details,photos&publicar=eq.true&verificacao=eq.verificado&order=id.asc&limit=500&offset=' +
                 offset,
-              { redirect: 'error', signal: AbortSignal.timeout(6000) },
+              { redirect: 'error', signal },
             );
             if (!response.ok||offset>=50000) throw Error();
             const page = await response.json();
@@ -107,8 +109,9 @@ createServer({requestTimeout:30000,headersTimeout:10000},async (req, res) => {
         relative,
       )
     ) {
-      res.writeHead(404);
-      return res.end('Não encontrado');
+      const page = await readFile(resolve(root,'404.html'));
+      res.writeHead(404, { 'Content-Type': types['.html'] });
+      return res.end(page);
     }
     const file = resolve(dir, relative);
     if (!file.startsWith(dir + sep) || !(await stat(file)).isFile()) throw Error('not found');

@@ -38,6 +38,7 @@ const paths = new Map(
 );
 for (const file of [
   'support.js',
+  'retention.js',
   'review.js',
   'quick.js',
   'guide.js',
@@ -109,7 +110,7 @@ createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) 
         stdio: 'pipe',
       }).trim();
     } catch {}
-    return res.end(JSON.stringify({ build, front: 71, contract: backend.ok ? await backend.json() : null }));
+    return res.end(JSON.stringify({ build, front: 72, contract: backend.ok ? await backend.json() : null }));
   }
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
     try {

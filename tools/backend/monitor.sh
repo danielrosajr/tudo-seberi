@@ -8,6 +8,7 @@ alert(){
 }
 trap 'alert' ERR
 source tools/backend/destination.sh "${1:?informe operational ou homolog}"
+docker exec "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 -c 'select review.purge_diagnostics()' >/dev/null
 case "$project" in
  tudo-seberi) port=5174;;
  seberi-homolog) port=5374;;
@@ -17,7 +18,8 @@ esac
 curl -fsS --max-time 5 "http://127.0.0.1:$port/health" |
  node -e 'const h=JSON.parse(require("fs").readFileSync(0));if(!["Banco","Storage","Autenticação"].every(k=>h[k]===true))process.exit(1)'
 curl -fsS --max-time 5 "http://127.0.0.1:$((port+1))/" -o /dev/null
-docker exec "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 -c 'select review.purge_diagnostics()' >/dev/null
+curl -fsS --max-time 15 "http://127.0.0.1:$((port+1))/catalog.json" |
+ node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(0))))process.exit(1)'
 counts=$(docker exec "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 -c "select count(*),count(*) filter(where operation='login' or code like 'TS-AUTH-%') from review.diagnostics where happened>now()-interval '15 minutes'")
 IFS='|' read -r errors auth <<<"$counts"
 failures=$(docker logs --since 15m "supabase_auth_$project" 2>&1 | python3 -I tools/backend/count-auth.py)

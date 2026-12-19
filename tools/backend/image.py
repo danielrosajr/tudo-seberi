@@ -1,8 +1,12 @@
 """Decodifica localmente, limita pixels e grava somente a matriz de cores."""
 import io
 import sys
+import resource
 import warnings
 from PIL import Image, ImageOps
+# Limites do processo descartável em Linux, além do timeout do chamador.
+resource.setrlimit(resource.RLIMIT_CPU, (8, 9))
+resource.setrlimit(resource.RLIMIT_AS, (512 * 1024**2,) * 2)
 warnings.simplefilter('error', Image.DecompressionBombWarning)
 Image.MAX_IMAGE_PIXELS = 16000000
 try:

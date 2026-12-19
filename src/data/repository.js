@@ -2,7 +2,7 @@ import { demoPath, selectRows } from './modes.js';
 import { parseCsv, validateRows } from './model.js';
 // Contrato: todo provedor retorna Promise<Business[]> no modelo canônico.
 async function checkedFetch(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { ...options, redirect: 'error', signal: globalThis.AbortSignal?.timeout?.(15000) });
   if (!response.ok) throw new Error(`Não foi possível carregar a base (HTTP ${response.status}).`);
   return response;
 }
@@ -22,6 +22,7 @@ export function createRepository(settings) {
         rows = [];
         const size = 500;
         for (let offset = 0; ; offset += size) {
+          if (offset >= 50000) throw Error('Limite de leitura do catálogo atingido.');
           const endpoint = new URL('/rest/v1/businesses', url);
           endpoint.searchParams.set(
             'select',

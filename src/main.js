@@ -131,6 +131,11 @@ createApp({
       verified.value = false;
       alphabetical.value = false;
     }
+    watch([page, active], ([view, item]) => {
+      document.title = view === 'detail' && item
+        ? item.name + ' | Tudo Seberi'
+        : 'Tudo Seberi | Sua cidade em um só lugar';
+    }, { immediate: true });
     function route(event) {
       const h = location.hash.slice(2);
       if (h.startsWith('comercios/')) {
@@ -232,8 +237,9 @@ createApp({
     }
     async function share(r) {
       const url = new URL(location.href);
+      url.search = '';
       url.hash = '/comercios/' + encodeURIComponent(r.id);
-      if (config.mode === 'development') {
+      if (config.mode === 'development' || config.localCatalog || ['localhost', '127.0.0.1'].includes(url.hostname)) {
         try {
           await navigator.clipboard.writeText(url.href);
           notice.value = 'Link local copiado. Esta prévia não está na internet.';
@@ -325,7 +331,7 @@ createApp({
  <template v-else-if="page==='detail'">
   <a :href="'#/'+previous">← Voltar</a>
   <BusinessCard v-if="active" :detail="true" :business="active" :mode="config.mode" :favorite="favoriteKeys.includes(active.id)" @favorite="toggleFavorite" @share="share"/>
-  <h1 v-else>Estabelecimento não encontrado nesta base.</h1>
+  <div v-else role="status"><h1>Estabelecimento não encontrado nesta base.</h1><a href="#/buscar">Pesquisar no guia</a></div>
  </template>
  <template v-else>
   <section v-if="!page" class="hero">

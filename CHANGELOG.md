@@ -2,6 +2,13 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 7.2 · infraestrutura local
+
+- Painel 72 com retomada em memória limitada a 15 minutos e paginação de qualidade ajustada. Contrato SQL preservado.
+- Ensaio estático pré-compilado, controle de indexação, 404, compartilhamento local e limites de leitura e processamento.
+- Monitor verifica o catálogo e expurga diagnósticos mesmo com o painel parado. Agendamento continua opcional.
+
+
 ### Etapa 7.1 · segurança e preparação local
 
 - TOTP opcional pelo Supabase, autorização por sessão ativa e nível de garantia, revogação e preparação para exigência geral com confirmação explícita.

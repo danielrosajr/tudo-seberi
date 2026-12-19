@@ -8,6 +8,7 @@ import { routes, current } from './routes.js';
 const state = Vue.reactive({
   role: '',
   owner: '',
+  generation: 0,
   email: '',
   loading: true,
   mfa: '',
@@ -32,7 +33,7 @@ const Workspace = {
   },
   template: ` <div class="shell"><aside><strong><img src="/logo.svg" width="40" alt=""> Tudo Seberi</strong>
  <nav aria-label="Administração"><template v-for="(label,key) in routes"><a v-if="state.role==='admin'||key==='fila'" :href="'#/admin/'+key" :aria-current="key===page?'page':null">{{label}}</a></template></nav></aside>
- <main><header><span class="eyebrow">Local · 7.1 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
+ <main><header><span class="eyebrow">Local · 7.2 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
  <button class="light" @click="$emit('theme')">{{dark?'Modo claro':'Modo escuro'}}</button><button class="light" @click="$emit('out')" >Sair</button></header>
  <details @toggle="security=$event.target.open"><summary>Segurança da conta · Autenticador</summary><Authenticator v-if="security"/></details>
  <Guide :page="page" :key="hash" :owner="state.owner"/>
@@ -74,5 +75,5 @@ Vue.createApp({
   template: `<div :class="{dark}"><Support/><p v-if="state.loading" role="status">Verificando sessão…</p>
  <main v-else-if="state.mfa" class="login"><Guide page="mfa"/><Authenticator :mode="state.mfa" @leave="logout()" @verified="state.mfa=''"/></main>
  <template v-else-if="!state.role"><Guide page="login"/><Login :expired="state.expired" :notice="state.notice" :recovery="state.recovery"/></template>
- <KeepAlive :key="state.owner" :max="1"><Workspace v-if="state.role" :state="{owner:state.owner,email:state.email,role:state.role}" :routes="routes" :page="page" :health="health" :hash="hash" :dark="dark" @theme="dark=!dark" @out="logout()"/></KeepAlive></div>`,
+ <KeepAlive :key="state.generation+'-'+state.owner" :max="1"><Workspace v-if="state.role" :state="{owner:state.owner,email:state.email,role:state.role}" :routes="routes" :page="page" :health="health" :hash="hash" :dark="dark" @theme="dark=!dark" @out="logout()"/></KeepAlive></div>`,
 }).mount('#app');

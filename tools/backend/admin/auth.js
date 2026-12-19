@@ -1,3 +1,4 @@
+import { draftWindow } from './retention.js';
 import { failure } from './support.js';
 import { Field } from './field.js';
 import { problem } from '../validation.js';
@@ -49,7 +50,7 @@ export const Login = {
   },
   template: `<main class="login"><form class="box" @submit.prevent="submit"><img src="/logo.svg" width="60" alt=""><p class="eyebrow">Tudo Seberi · Administração</p>
  <h1>{{recovery?'Nova senha':reset?'Recuperar senha':'Entrar no painel'}}</h1>
- <p role="alert" v-if="message||notice||expired">{{message||notice||'Sessão expirada. Entre novamente.'}}</p>
+ <p role="alert" v-if="message||notice||expired">{{message||notice||'Sessão expirada. Entre com a mesma conta em até 15 minutos nesta aba para retomar a edição.'}}</p>
  <Field v-if="!recovery" name="email" label="E-mail" v-model="email" :required="true"/>
  <label v-if="!reset||recovery">Senha<input type="password" v-model="password" :minlength="recovery?10:1" :autocomplete="recovery?'new-password':'current-password'" required></label>
  <small v-if="recovery">Use pelo menos dez caracteres.</small><button :disabled="busy||!!invalid">{{busy?'Aguarde…':recovery?'Salvar senha':reset?'Enviar link':'Entrar'}}</button>
@@ -57,6 +58,8 @@ export const Login = {
  <small>Ambiente local · Acesso restrito</small></form></main>`,
 };
 export function watchAuth(state) {
+  const drafts = draftWindow(state);
+  document.addEventListener('visibilitychange', drafts.check);
   let version = 0,
     closing = false;
   const logout = async (expired = false) => {
@@ -65,7 +68,8 @@ export function watchAuth(state) {
     state.role = '';
     state.mfa = '';
     state.expired = expired;
-    if (!expired) state.owner = '';
+    if (expired) drafts.suspend();
+    else drafts.discard();
     state.recovery = false;
     const { error } = await client.auth.signOut({ scope: 'local' });
     closing = false;
@@ -78,14 +82,19 @@ export function watchAuth(state) {
     const current = ++version;
     if (!session) {
       state.mfa = '';
-      if (state.role && !closing) state.expired = true;
+      if (state.role && !closing) { state.expired = true; drafts.suspend(); }
       state.role = '';
       state.email = '';
       state.loading = false;
       state.recovery = false;
       return;
     }
+    if (state.owner && !state.owner.startsWith(session.user.id + '-')) {
+      state.role = '';
+      drafts.discard();
+    }
     if (event === 'PASSWORD_RECOVERY') {
+      drafts.discard();
       state.recovery = true;
       state.role = '';
       state.loading = true;
@@ -100,6 +109,7 @@ export function watchAuth(state) {
         if (current !== version) return;
         state.mfa = ['challenge', 'enroll'].includes(role) ? role : '';
         if (state.mfa || state.recovery) {
+          drafts.suspend();
           state.role = '';
           return;
         }
@@ -110,7 +120,7 @@ export function watchAuth(state) {
           await logout();
           return;
         }
-        state.owner = session.user.id + '-' + role;
+        drafts.resume(session.user.id + '-' + role);
         state.email = session.user.email;
         state.role = role;
       } catch (e) {

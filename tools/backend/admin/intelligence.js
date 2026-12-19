@@ -232,7 +232,7 @@ export const Intelligence = {
         } else {
           if (this.quality && page_no > 1 && !reply.rows.length) {
             this.busy = false;
-            return this.load(page_no - 1);
+            return this.load(Math.max(1, Math.min(page_no - 1, Math.ceil(reply.total / 25) || 1)));
           }
           this.result = reply;
           this.num = page_no;

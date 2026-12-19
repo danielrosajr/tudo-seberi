@@ -45,8 +45,20 @@ try {
  cross join (values ('ok',true,'verificado'),('draft',false,'pendente'),('hidden',false,'verificado'),('denied',false,'rejeitado')) v(id,p,s);
  insert into directory.offers values ('ok','produto','Exemplo'),('draft','servico','Interno');
  `);
+  await db.exec(`
+    insert into review.diagnostics(happened,code,operation,uncertain)
+    select now()-interval '8 days','TS-AUTH-001','login',false;
+    select review.purge_diagnostics();`);
+  assert.equal(await one('select count(*) from review.diagnostics'), 0);
+  await db.exec(`
+    insert into review.diagnostics(code,operation,uncertain)
+    select 'TS-AUTH-001','login',false from generate_series(1,105);
+    select review.purge_diagnostics();`);
+  assert.equal(await one('select count(*) from review.diagnostics'), 100);
+  await db.exec('truncate review.diagnostics');
   for (const id of [null, member, reviewer, admin]) {
     await identity(id);
+    await denied('select review.purge_diagnostics()');
     assert.deepEqual((await db.query('select id,produtos from public.businesses')).rows, [
       { id: 'ok', produtos: 'Exemplo' },
     ]);

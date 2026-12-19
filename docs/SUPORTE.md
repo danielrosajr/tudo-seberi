@@ -26,6 +26,6 @@ O catálogo em src/errors.js gera título, explicação, próxima ação, códig
 
 Em falha de transporte durante uma escrita, o resultado pode ser incerto. Consulte o histórico antes de agir. Não refaça automaticamente a operação. Preserve campos e marque o que precisa ser confirmado novamente. Novos módulos devem testar sessão expirada, acesso negado, rede interrompida, erro desconhecido, concorrência e ausência de segredos no diagnóstico.
 
-Ao expirar a sessão, o espaço de trabalho fica em memória na mesma aba. Volte com a mesma conta e papel, sem recarregar. Trocar de conta, sair explicitamente, fechar ou atualizar a página descarta esse estado. Não há gravação de formulários em armazenamento persistente. Em falhas de rede, confira o histórico antes de repetir qualquer escrita.
+Ao expirar a sessão, o espaço de trabalho fica em memória na mesma aba. Volte em até 15 minutos com a mesma conta e papel, sem recarregar. Trocar de conta, sair explicitamente, fechar ou atualizar a página descarta esse estado. Não há gravação de formulários em armazenamento persistente. Em falhas de rede, confira o histórico antes de repetir qualquer escrita.
 
 O tutorial usa um componente Vue local com seletores de cada tela, rolagem nativa e destaque CSS. Isso evita dependências, downloads e alterações na CSP. O navegador guarda somente a dispensa do convite por origem, conta e tela. Antes da autenticação, o convite permanece disponível a cada visita para evitar compartilhar preferências entre contas.

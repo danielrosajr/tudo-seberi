@@ -34,3 +34,5 @@ Orçar cenários de piloto e expansão por cidade. Medir acessos, fotos por fich
 - [ ] Monitoramento agendado, plantão, expurgo, limites financeiros, plano de contenção e exercício de incidente confirmados.
 - [ ] Restauração integral em outra máquina, chaves recuperadas, MFA e mídia validados, metas de perda e indisponibilidade aprovadas e retorno ensaiado.
 - [ ] CI, acessibilidade, temas, celular e rede lenta validados no artefato final. Aprovação expressa de liberação e acompanhamento do piloto.
+
+Veja o [ensaio de infraestrutura e comparação econômica da etapa 7.2](INFRA_7_2.md) antes de decidir o provedor.
