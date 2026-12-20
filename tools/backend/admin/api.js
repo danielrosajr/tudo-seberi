@@ -16,6 +16,7 @@ export async function rpc(name, args = {}) {
     [
       'check_field',
       'quick_edit',
+      'editorial_decide',
       'disable_selected',
       'assisted_review',
       'undo_approval',

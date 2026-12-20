@@ -30,3 +30,7 @@ Em falha de transporte durante uma escrita, o resultado pode ser incerto. Consul
 Ao expirar a sessão, o espaço de trabalho fica em memória na mesma aba. Volte em até 15 minutos com a mesma conta e papel, sem recarregar. Trocar de conta, sair explicitamente, fechar ou atualizar a página descarta esse estado. Não há gravação de formulários em armazenamento persistente. Em falhas de rede, confira o histórico antes de repetir qualquer escrita.
 
 O tutorial usa um componente Vue local com seletores de cada tela, rolagem nativa e destaque CSS. Isso evita dependências, downloads e alterações na CSP. O navegador guarda somente a dispensa do convite por origem, conta e tela. Antes da autenticação, o convite permanece disponível a cada visita para evitar compartilhar preferências entre contas.
+
+### Central editorial local
+
+Painel 74, contrato 20261216000100 e extensão editorial-1. Em TS-PUB-001, preserve o rascunho, consulte o histórico para saber se a geração terminou, confira campos, capa e validade e refaça a prévia antes de confirmar. Se houver outra geração, aguarde. Em TS-AUTH-002 confira a sessão e o papel administrativo. Não anexe referências de autorização, manifestos ou credenciais ao diagnóstico. Consulte o [roteiro de revisão](EDITORIAL_7_4.md).

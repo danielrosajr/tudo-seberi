@@ -24,6 +24,13 @@ export const guides = {
     ['.cards a', 'Escolha um indicador para abrir os registros correspondentes.'],
     ['.bar', 'As barras comparam o avanço da revisão. Abra uma categoria para continuar a análise.'],
   ],
+  publicacao: [
+    ['.editorial h1', 'Separe revisão, autorização e distribuição. A geração local nunca envia dados para a internet.'],
+    ['.editorial .cards', 'Escolha uma pendência. Use o nome ou município para chegar à ficha e resolver duplicidades antes de continuar.'],
+    ['.editorial .steps', 'Abra Revisar, confira as etapas e salve o progresso. Uma edição posterior exige nova conferência.'],
+    ['.editorial .consent', 'Registre somente autorização comprovada. Escolha campos e direitos, confira a prévia e aprove em uma ação separada.'],
+    ['.editorial .release', 'Compare inclusões, alterações e retiradas. Confirme a geração local e verifique a integridade. O retorno mantém revogações.'],
+  ],
   triagem: [
     ['.smart form select', 'Filtre por prioridade e município. Confira a competência histórica da fonte.'],
     [

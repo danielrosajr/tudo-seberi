@@ -24,6 +24,7 @@ export async function exerciseMfa({ sql, client, key, ok, provision, denied }) {
   sql('update review.security_settings set require_mfa=true');
   assert.equal(ok(await api.rpc('my_role')), 'enroll');
   await denied(api.rpc('panel_stats'));
+  await denied(api.rpc('editorial_read'));
   const mfa = api.auth.mfa;
   const factor = ok(await mfa.enroll({ factorType: 'totp' }));
   const verify = (code) => mfa.challengeAndVerify({ factorId: factor.id, code });
@@ -33,6 +34,7 @@ export async function exerciseMfa({ sql, client, key, ok, provision, denied }) {
   console.log('OK cadastro TOTP com rejeição de código inválido');
   assert.equal(ok(await api.rpc('my_role')), 'admin');
   ok(await api.rpc('panel_stats'));
+  assert.equal(ok(await api.rpc('editorial_read')).contract, 'editorial-1');
   sql('update review.security_settings set require_mfa=false');
   await denied(other.rpc('panel_stats'));
   ok(await other.auth.signInWithPassword(credentials));
@@ -42,6 +44,7 @@ export async function exerciseMfa({ sql, client, key, ok, provision, denied }) {
   await denied(other.rpc('panel_write', { operation: 'categoria', entry: { nome: 'Ensaio' } }));
   sql("delete from auth.sessions where user_id='" + user.id + "'");
   await denied(api.rpc('panel_stats'));
+  await denied(api.rpc('editorial_read'));
   if (process.env.TEST_BROWSER) {
     const fresh = { ...credentials, email: 'browser-' + randomUUID() + '@example.com' };
     const { user: tester } = ok(await provision.auth.admin.createUser({ ...fresh, email_confirm: true }));

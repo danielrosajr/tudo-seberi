@@ -15,7 +15,7 @@ export const csp = "default-src 'self'; script-src 'self'; connect-src 'self'; o
 const read = name => readFile(new URL(name, root));
 
 // Sem acesso à operação. O chamador fornece uma fotografia da revisão e as decisões vigentes.
-export async function prepare(source, previous = null, { lab = false, indexingReleased = false } = {}) {
+export async function prepare(source, previous = null, { lab = false, indexingReleased = false, recode = false } = {}) {
   check(typeof lab === 'boolean' && (!previous || previous.contract === contract && previous.lab === lab));
   const entries = review(source, lab);
   const files = new Map();
@@ -47,8 +47,9 @@ ${indexed ? '' : '  X-Robots-Tag: noindex, nofollow, noarchive'}
 `);
   for (const { row, image, index } of entries) {
     if (image) {
-      const bytes = lab ? image : await decode(image);
-      row.cover = '/media/' + hash(bytes) + (lab ? '.svg' : '.webp');
+      const illustration = lab && !recode;
+      const bytes = illustration ? image : await decode(image);
+      row.cover = '/media/' + hash(bytes) + (illustration ? '.svg' : '.webp');
       put(row.cover.slice(1), bytes);
     }
     const discoverable = indexed && index;

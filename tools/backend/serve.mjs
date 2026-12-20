@@ -2,7 +2,7 @@ import { assertLocal } from './environment.mjs';
 assertLocal();
 import { renderModule } from './compile.mjs';
 import { localGate } from './http.mjs';
-import { panelPort, markEnvironment } from './environment.mjs';
+import { editorialEnabled as editorial, panelPort, markEnvironment } from './environment.mjs';
 import { mediaServer } from './media.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -38,6 +38,8 @@ const paths = new Map(
 );
 for (const file of [
   'support.js',
+  'publication.js',
+  'editorial.js',
   'retention.js',
   'review.js',
   'quick.js',
@@ -61,6 +63,12 @@ for (const file of [
   'style.css',
 ])
   paths.set('/' + file, 'admin/' + file);
+function revision() {
+  try {
+    return execFileSync('git', ['rev-parse','--short=12','HEAD'], { encoding:'utf8', stdio:'pipe' }).trim();
+  } catch { return 'local'; }
+}
+const publish = editorial ? (await import('./editorial/service.mjs')).distribution : null;
 const media = mediaServer(env, settings, port);
 const allowed = localGate(port, true);
 createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
@@ -103,15 +111,10 @@ createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) 
       res.writeHead(503);
       return res.end();
     }
-    let build = 'local';
-    try {
-      build = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-        encoding: 'utf8',
-        stdio: 'pipe',
-      }).trim();
-    } catch {}
-    return res.end(JSON.stringify({ build, front: 72, contract: backend.ok ? await backend.json() : null }));
+    const build = revision();
+    return res.end(JSON.stringify({ build, front: 74, editorial, contract: backend.ok ? await backend.json() : null }));
   }
+  if (path === '/editorial' && publish) return publish(req, res, settings, revision());
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {
     try {
       return await media(req, res);

@@ -2,6 +2,7 @@
 prepare_stack() {
   local api ui
   case "$TEST_PROJECT" in
+    seberi-editorial) api=5732; ui=5574 ;;
     seberi-homolog) api=5632; ui=5374 ;;
     seberi-test-*) api=5532; ui=5274 ;;
     *) return 1 ;;
@@ -9,6 +10,9 @@ prepare_stack() {
   [[ -d "$SEBERI_TEST" && ! -L "$SEBERI_TEST" && "$(realpath "$SEBERI_TEST")" != "$PWD" ]]
   mkdir -p "$SEBERI_TEST/supabase/migrations"
   cp supabase/migrations/*.sql "$SEBERI_TEST/supabase/migrations/"
+  if [[ "$TEST_PROJECT" == seberi-editorial || "$TEST_PROJECT" == seberi-test-* ]]; then
+    cp tools/backend/editorial/*.sql "$SEBERI_TEST/supabase/migrations/"
+  fi
   sed -e "s/tudo-seberi/$TEST_PROJECT/" -e "s/5432/$api/g;s/5174/$ui/g" supabase/config.toml > "$SEBERI_TEST/supabase/config.toml"
   grep -Fxq "project_id = \"$TEST_PROJECT\"" "$SEBERI_TEST/supabase/config.toml"
 }

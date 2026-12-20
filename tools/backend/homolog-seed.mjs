@@ -1,4 +1,4 @@
-import {assertLocal} from './environment.mjs';
+import {assertLocal, editorial, apiPort, panelPort} from './environment.mjs';
 assertLocal();
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,8 @@ import { createClient } from '@supabase/supabase-js';
 import { validCnpj } from './validation.js';
 import { sample } from './test-registry.mjs';
 
-const folder = process.cwd() + '/private/homolog';
+const project = editorial ? 'seberi-editorial' : 'seberi-homolog';
+const folder = process.cwd() + (editorial ? '/private/editorial' : '/private/homolog');
 const run = (cmd, args, input) => execFileSync(cmd, args, { encoding: 'utf8', input, stdio: 'pipe' }).trim();
 const docker = (...args) => run('docker', ['--host', 'unix:///var/run/docker.sock', ...args]);
 const sql = (input) =>
@@ -20,7 +21,7 @@ const sql = (input) =>
       'unix:///var/run/docker.sock',
       'exec',
       '-i',
-      'supabase_db_seberi-homolog',
+      'supabase_db_' + project,
       'psql',
       '-XqAt',
       '-v',
@@ -79,11 +80,11 @@ function fixtures() {
   return { records, edges, source: createHash('sha256').update(JSON.stringify(records)).digest('hex') };
 }
 async function seed() {
-  assert.equal(process.env.TEST_PROJECT, 'seberi-homolog');
+  assert.equal(process.env.TEST_PROJECT, project);
   assert.equal(process.env.SEBERI_TEST, folder);
-  assert.equal(docker('port', 'supabase_kong_seberi-homolog', '8000/tcp'), '127.0.0.1:56321');
+  assert.equal(docker('port', 'supabase_kong_' + project, '8000/tcp'), '127.0.0.1:' + apiPort);
   const env = parseEnv(run('supabase', ['--workdir', folder, 'status', '-o', 'env']));
-  assert.equal(env.API_URL, 'http://127.0.0.1:56321');
+  assert.equal(env.API_URL, 'http://127.0.0.1:' + apiPort);
   if (existsSync(credential)) {
     assert.equal(sql("select count(*) from auth.users where email='admin-homolog@example.test'"), '1');
     return;
@@ -215,7 +216,7 @@ im.save(sys.stdout.buffer,format="PNG")`,
         slot,
         color,
       ]);
-      const origin = 'http://127.0.0.1:5374';
+      const origin = 'http://127.0.0.1:' + panelPort;
       const response = await fetch(origin + '/media?ficha=' + ficha + '&slot=' + slot, {
         method: 'POST',
         headers: { Origin: origin, Authorization: 'Bearer ' + session.access_token },
@@ -224,10 +225,10 @@ im.save(sys.stdout.buffer,format="PNG")`,
       });
       assert.equal(response.status, 200);
     }
-    if (i === 0) await write('publicar', { id: ficha, autorizado: true });
+    if (!editorial && i === 0) await write('publicar', { id: ficha, autorizado: true });
   }
   step = 'validar catálogo';
-  assert.equal(ok(await client(env.PUBLISHABLE_KEY).from('businesses').select('id')).length, 1);
+  assert.equal(ok(await client(env.PUBLISHABLE_KEY).from('businesses').select('id')).length, editorial ? 0 : 1);
   await api.auth.signOut();
   writeFileSync(credential, credentials.join('\n') + '\n', { mode: 0o600, flag: 'wx' });
   console.log('40 candidatos sintéticos, cinco pares e quatro fichas de ensaio.');
@@ -236,7 +237,7 @@ seed().catch(() => {
   console.error(
     'Falha ao ' +
       step +
-      '. Confira os serviços. Para recriar somente a homologação, use npm run homolog:reset.',
+      '. Confira os serviços. Não reinicialize o projeto.',
   );
   process.exitCode = 1;
 });

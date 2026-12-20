@@ -106,7 +106,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '17',
+    '18',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']
@@ -140,6 +140,8 @@ async function test() {
     assert.equal((await api.from('businesses').update({ nome: id }).eq('id', id)).error?.code, '55000');
     if (api !== admin.api) {
       await denied(api.rpc('panel_stats'));
+      await denied(api.rpc('editorial_read'));
+      await denied(api.rpc('editorial_history', {target:'fixture'}));
       await denied(api.rpc('panel_list', { section: 'historico' }));
       await denied(api.rpc('panel_write', { operation: 'categoria', entry: { nome: id } }));
       await denied(stage(api));
@@ -244,6 +246,23 @@ async function test() {
   await (
     await import('./test-work.mjs')
   ).testWork({ admin, member, reviewer, guest, ok, sql, readList, ficha, write, denied });
+  const editorialName = 'Padaria de ensaio';
+  const editorialCategory = await write('categoria', { nome:'Panificação de ensaio' });
+  const listing = await write('salvar', { nome:editorialName, categoria:editorialCategory, municipio:'Teste', uf:'RS', descricao:'Massa de teste' });
+  const card = ok(await admin.api.rpc('editorial_read')).cards.find(r => r.id === listing);
+  const edit = () => admin.api.rpc('editorial_decide', {
+    target:listing, seen:card.revision, prior:0, request_id:randomUUID(), version_name:'editorial-1',
+    operation:'rascunho', payload:{ fields:['nome','municipio','uf','categoria'],checks:[],owner:'' },
+  });
+  const races = await Promise.all([edit(), edit()]);
+  assert.equal(races.filter(r => !r.error).length, 1);
+  assert.equal(races.find(r => r.error).error.code,'TS606');
+  if (process.env.TEST_BROWSER)
+    await (await import('./editorial/test-browser.mjs')).editorialBrowser(admin,editorialName);
+  const audit = ok(await admin.api.rpc('editorial_history',{target:listing}));
+  assert.equal(audit[0].action,process.env.TEST_BROWSER ? 'revogar' : 'rascunho');
+  assert.ok(audit.every(e => e.actor === admin.uid));
+  console.log('OK concorrência e auditoria editorial');
   await (await import('./test-intelligence.mjs')).exercise({ sql, admin, ok, guest });
   const mfa = await (await import('./test-mfa.mjs')).exerciseMfa({ sql, client, key, ok, provision, denied });
   const oldSession = ok(await admin.api.auth.getSession()).session;

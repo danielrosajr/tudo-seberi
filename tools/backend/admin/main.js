@@ -1,3 +1,4 @@
+import { Publication } from './publication.js';
 import { Authenticator } from './mfa.js';
 import { Guide } from './guide.js';
 import { Support, health } from './support.js';
@@ -18,7 +19,7 @@ const state = Vue.reactive({
 });
 const logout = watchAuth(state);
 const Workspace = {
-  components: { Authenticator, Guide, Panel, Support, Intelligence },
+  components: { Authenticator, Guide, Publication, Panel, Support, Intelligence },
   props: ['state', 'routes', 'page', 'health', 'hash', 'dark'],
   emits: ['theme', 'out'],
   data: () => ({ security: false }),
@@ -33,11 +34,12 @@ const Workspace = {
   },
   template: ` <div class="shell"><aside><strong><img src="/logo.svg" width="40" alt=""> Tudo Seberi</strong>
  <nav aria-label="Administração"><template v-for="(label,key) in routes"><a v-if="state.role==='admin'||key==='fila'" :href="'#/admin/'+key" :aria-current="key===page?'page':null">{{label}}</a></template></nav></aside>
- <main><header><span class="eyebrow">Local · 7.2 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
+ <main><header><span class="eyebrow">Local · 7.4 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
  <button class="light" @click="$emit('theme')">{{dark?'Modo claro':'Modo escuro'}}</button><button class="light" @click="$emit('out')" >Sair</button></header>
  <details @toggle="security=$event.target.open"><summary>Segurança da conta · Autenticador</summary><Authenticator v-if="security"/></details>
  <Guide :page="page" :key="hash" :owner="state.owner"/>
- <Support v-if="page==='suporte'" full="sim"/><Intelligence v-else-if="['triagem','pares','qualidade','acoes'].includes(page)" :key="page" :page="page"/><Panel v-else :key="hash+state.email+state.role" :page="page" :admin="state.role==='admin'"/></main></div>`,
+ <KeepAlive><Publication v-if="page==='publicacao' && state.role==='admin'"/></KeepAlive>
+ <Support v-if="page==='suporte'" full="sim"/><Intelligence v-else-if="['triagem','pares','qualidade','acoes'].includes(page)" :key="page" :page="page"/><Panel v-else-if="page!=='publicacao'" :key="hash+state.email+state.role" :page="page" :admin="state.role==='admin'"/></main></div>`,
 };
 Vue.createApp({
   components: { Authenticator, Guide, Workspace, Support, Login },

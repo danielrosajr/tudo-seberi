@@ -1,3 +1,4 @@
+import { health } from './support.js';
 import { Profile } from './profile.js';
 import { Work } from './work.js';
 import { Registry } from './registry.js';
@@ -23,6 +24,7 @@ export const Details = {
   props: ['row', 'section', 'admin', 'previous', 'next'],
   emits: ['close', 'refresh', 'step', 'linked'],
   data: () => ({
+    health,
     initial: '',
     changed: false,
     offerDirty: false,
@@ -269,6 +271,7 @@ export const Details = {
  <button type="button" v-if="issue" class="light" @click="check">Ir ao campo</button>
  <button :disabled="blocked">Salvar</button></form>
  <template v-else>
+ <a v-if="health.editorial && admin && section==='fichas' && row.id && !dirty && !busy" :href="'#/admin/publicacao?id='+encodeURIComponent(row.id)">Revisar autorização e publicação</a>
  <section v-if="section==='fichas'" class="box"><small>Prévia do perfil público</small><h2>{{row.nome}}</h2>{{row.categoria}} · {{row.municipio}} / {{row.uf}}<p>{{row.descricao}}</p><p v-for="k in ['endereco','telefone','whatsapp','site']">{{row[k]}}</p></section>
  <details v-if="row.id&&admin&&!offerDirty&&!profileDirty&&['fila','fichas'].includes(section)"><summary>{{section==='fila'?'Histórico comercial, contatos e agenda':'Correções e reivindicações'}}</summary>
  <Work :row="row" :section="section==='fila'?'empresa':'nova'" @busy="busy=$event" @dirty="workDirty=$event"/></details>

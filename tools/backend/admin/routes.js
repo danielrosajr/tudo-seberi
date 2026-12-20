@@ -1,5 +1,6 @@
 export const routes = {
   inicio: 'Visão geral',
+  publicacao: 'Central de publicação',
   triagem: 'Triagem inteligente',
   pares: 'Resolver duplicidades elegíveis',
   qualidade: 'Qualidade cadastral',

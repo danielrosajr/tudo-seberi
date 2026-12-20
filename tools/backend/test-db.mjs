@@ -34,6 +34,7 @@ try {
     await db.exec(await readFile(new URL(file, dir), 'utf8'));
     console.log('OK', file);
   }
+  await db.exec(await readFile(new URL('./editorial/20261219000200_editorial.sql', import.meta.url), 'utf8'));
   await db.exec(`
  insert into auth.sessions(user_id,id,aal) select id,id,'aal1' from auth.users;
  insert into review.roles(user_id,role_name) values ('${admin}','admin'),('${reviewer}','reviewer');
@@ -193,6 +194,7 @@ try {
   await denied('select * from review.history');
   assert.equal(await one('select count(*) from public.businesses'), 2);
   await (await import('./test-registry.mjs')).testRegistry(db, identity, admin, reviewer, member);
+  await (await import('./editorial/test-db.mjs')).testEditorial(db, identity, admin, reviewer, member);
   console.log('OK transação, idempotência, conflitos, revisão, auditoria e publicação explícita');
 } finally {
   await db.close();

@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Etapa 7.4 · central de publicação
+
+- Revisão guiada, rascunhos, autorizações privadas e aprovação versionada em laboratório isolado.
+- Prévia coletiva, geração estática local, verificação e retorno com revalidação das revogações.
+- Otimização de qualidade aplicada somente na homologação persistente entre os ambientes existentes.
+
 ### Etapa 7.3 · catálogo comercial em preparação
 
 - Piloto local separado com sete fichas fictícias, prévia, confirmação por alteração ou lote, versões verificáveis e retirada de conteúdo.

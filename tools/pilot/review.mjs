@@ -6,7 +6,7 @@ export const contract = 'catalog-1';
 const required = ['nome', 'municipio', 'uf', 'categoria'];
 const offers = ['produtos', 'servicos'];
 const contacts = ['telefone', 'whatsapp'];
-const allowed = [...required, ...offers, ...contacts, 'descricao', 'horarios'];
+const allowed = [...required, ...offers, ...contacts, 'descricao', 'horarios', 'instagram', 'facebook'];
 export function check(ok) {
   if (!ok) throw Error('TS-PUB-001 · Prévia inválida ou vencida. Confira a revisão e gere outra prévia.');
 }
@@ -26,11 +26,24 @@ function field(key, value, grant, lab) {
       (lab ? /^\(00\) 0000-000\d$/.test(value) : /^[1-9]\d{9,10}$/.test(value)));
     return value;
   }
+  if (key === 'instagram' || key === 'facebook') {
+    check(typeof value === 'string' && /^https:\/\/(www\.)?(instagram|facebook)\.com\/[A-Za-z0-9_.-]{1,80}\/?$/.test(value)
+      && new URL(value).hostname.replace(/^www\./, '') === key + '.com');
+    return value;
+  }
   if (key === 'horarios') {
     check(value && typeof value === 'object' && !Array.isArray(value));
     for (const [day, hours] of Object.entries(value)) {
       check(['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].includes(day) &&
-        typeof hours === 'string' && /^(Fechado|(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d)$/.test(hours));
+        typeof hours === 'string' && hours.length <= 100);
+      if (['Fechado','Agendamento'].includes(hours)) continue;
+      let end = '';
+      for (const period of hours.split(',')) {
+        check(/^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/.test(period.trim()));
+        const [a,b] = period.trim().split('-');
+        check(a < b && a >= end);
+        end = b;
+      }
     }
     return { ...value };
   }

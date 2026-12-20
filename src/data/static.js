@@ -14,9 +14,10 @@ export function createRepository({ pilot }) {
       const result = validateRows(rows);
       result.forEach((row, i) => {
         const cover = rows[i].cover;
-        if (cover && (pilot ? /^\/media\/[a-f0-9]{64}\.svg$/ : /^\/media\/[a-f0-9]{64}\.webp$/).test(cover))
+        if (cover && (pilot ? /^\/media\/[a-f0-9]{64}\.(svg|webp)$/ : /^\/media\/[a-f0-9]{64}\.webp$/).test(cover))
           row.staticCover = cover;
         row.details = { horarios: rows[i].horarios };
+        if (!pilot) Object.assign(row.details, { instagram: rows[i].instagram, facebook: rows[i].facebook });
         row.simulated = pilot === true;
       });
       if (pilot) return result.filter(r => r.demo && r.id.startsWith('lab-') && r.published && r.verified);

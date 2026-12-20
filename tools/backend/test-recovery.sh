@@ -28,7 +28,10 @@ tar -xf "$old/checked.tar" -C "$old/plain"
 (cd "$old/plain"; sha256sum --quiet -c hashes)
 [[ $(cat "$old/plain/project") == "$TEST_PROJECT" ]]
 cmp "$config" "$old/plain/config.toml"
-diff -qr supabase/migrations "$old/plain/migrations"
+diff -qr "$old/supabase/migrations" "$old/plain/migrations"
+for sql in supabase/migrations/*.sql tools/backend/editorial/*.sql; do
+  cmp "$sql" "$old/plain/migrations/$(basename "$sql")"
+done
 # Libera as portas da origem sintética. Nenhuma instância persistente é alvo.
 stop_test_stack
 SEBERI_TEST=$(mktemp -d /tmp/tmp.XXXXXXXXXX)

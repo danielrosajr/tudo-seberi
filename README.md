@@ -2,6 +2,10 @@
 
 **Sua cidade em um só lugar.** Guia comunitário de Seberi/RS. A [demonstração no GitHub Pages](https://danielrosajr.github.io/tudo-seberi/) é não comercial e apresenta **100 estabelecimentos fictícios em 20 categorias**. Nenhum exemplo é uma recomendação, contato ou endereço real.
 
+## Central de publicação · etapa 7.4
+
+Veja o [fluxo editorial e os resultados em homologação](docs/EDITORIAL_7_4.md). O painel em 5574 prepara distribuições locais exclusivamente fictícias.
+
 ## Piloto comercial · etapa 7.3
 
 Veja o [roteiro de homologação e publicação](docs/PILOTO_7_3.md). O ensaio local em http://127.0.0.1:5475 usa sete fichas sintéticas. Comece com `npm run piloto -- previa inicial` após instalar as dependências do backend. A operação e a homologação persistente continuam separadas.
