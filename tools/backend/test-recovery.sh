@@ -29,7 +29,7 @@ tar -xf "$old/checked.tar" -C "$old/plain"
 [[ $(cat "$old/plain/project") == "$TEST_PROJECT" ]]
 cmp "$config" "$old/plain/config.toml"
 diff -qr "$old/supabase/migrations" "$old/plain/migrations"
-for sql in supabase/migrations/*.sql tools/backend/editorial/*.sql; do
+for sql in supabase/migrations/*.sql tools/backend/editorial/[0-9]*_*.sql; do
   cmp "$sql" "$old/plain/migrations/$(basename "$sql")"
 done
 # Libera as portas da origem sintética. Nenhuma instância persistente é alvo.
@@ -61,5 +61,23 @@ docker exec -i "$db" pg_restore -U supabase_admin -d postgres -a --disable-trigg
 inventory >"$old/after"
 cmp "$old/before" "$old/after"
 node tools/backend/storage-backup.mjs restore-test "$old/plain"
+query "$(cat tools/backend/editorial-approvals.sql)" >"$SEBERI_TEST/restored-approvals.json"
+cmp "$old/plain/approvals.json" "$SEBERI_TEST/restored-approvals.json"
+# Recuperar fora do diretório ativo. Nunca promover um histórico restaurado automaticamente.
+node tools/backend/editorial/archive.mjs copy "$old/plain/distributions" "$SEBERI_TEST/restored-approvals.json" "$SEBERI_TEST/quarantine"
+if [[ -n ${TEST_BROWSER:-} ]]; then
+ [[ $(query "select count(*) from review.editorial_events where action='revogar'") -gt 0 ]]
+ [[ $(query "select last_value >= (select max(seq) from review.editorial_events) from review.editorial_events_seq_seq") == t ]]
+ [[ $(query "select relrowsecurity and not has_table_privilege('authenticated','review.editorial_events','select,insert,update,delete') from pg_class where oid='review.editorial_events'::regclass") == t ]]
+ node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { active, load } from './tools/pilot/releases.mjs';
+const root = process.env.SEBERI_TEST+'/quarantine';
+const current = await active(root);
+assert.equal(Object.keys(current.decisions).length,0);
+assert.equal(Object.keys((await load(root,current.parent)).decisions).length,1);
+console.log('OK versões anterior e retirada, recibos, revogação, RLS e sequência editorial');
+JS
+fi
 node tools/backend/test-restored.mjs
 echo 'OK recuperação independente de Auth, MFA, dados, auditoria, RLS e Storage'

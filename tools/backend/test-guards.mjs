@@ -61,3 +61,15 @@ assert.ok(searchHelp('inaplicavel','qualidade').glossary.length);
 assert.equal(searchHelp('inaplicavel','login').glossary.length,0);
 assert.ok(searchHelp('confirmar duplicidade').tasks.includes('conflitos'));
 console.log('OK roteiros administrativos, termos e busca sem acentos');
+
+// Mesmo um pedido forjado com aparência de confirmação não habilita o gerador na operação.
+const { canGenerate, panelPort } = await import('./environment.mjs');
+if (panelPort === 5174) {
+  assert.equal(canGenerate,false);
+  const { distribution } = await import('./editorial/service.mjs');
+  const request = { method:'POST', headers:{
+    origin:'http://127.0.0.1:5174', 'content-type':'application/json', authorization:'Bearer synthetic',
+  }};
+  await distribution(request,{ writeHead(status){ assert.equal(status,403); return this; }, end(){} });
+  console.log('OK geração recusada na operação antes de ler qualquer ficha');
+}

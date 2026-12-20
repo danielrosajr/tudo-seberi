@@ -2,7 +2,7 @@ import { assertLocal } from './environment.mjs';
 assertLocal();
 import { renderModule } from './compile.mjs';
 import { localGate } from './http.mjs';
-import { editorialEnabled as editorial, panelPort, markEnvironment } from './environment.mjs';
+import { canGenerate, panelPort, markEnvironment } from './environment.mjs';
 import { mediaServer } from './media.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -71,7 +71,19 @@ function revision() {
     return execFileSync('git', ['rev-parse','--short=12','HEAD'], { encoding:'utf8', stdio:'pipe' }).trim();
   } catch { return 'local'; }
 }
-const publish = editorial ? (await import('./editorial/service.mjs')).distribution : null;
+// A operação usa somente as RPCs privadas. A disponibilidade é verificada ao iniciar.
+function operationalEditorial() {
+  if (port !== 5174 || process.env.SEBERI_TEST) return false;
+  try {
+    const query = "select count(*)=2 and to_regclass('review.editorial_events') is not null " +
+      "and to_regprocedure('public.editorial_read()') is not null from supabase_migrations.schema_migrations " +
+      "where version in ('20261219000100','20261219000200')";
+    return execFileSync('docker', ['--host','unix:///var/run/docker.sock','exec','supabase_db_tudo-seberi',
+      'psql','-XqAt','-U','postgres','-c',query], {encoding:'utf8',stdio:'pipe',timeout:3000}).trim() === 't';
+  } catch { return false; }
+}
+const editorial = canGenerate || operationalEditorial();
+const publish = canGenerate ? (await import('./editorial/service.mjs')).distribution : null;
 const media = mediaServer(env, settings, port);
 const allowed = localGate(port, true);
 createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
@@ -115,7 +127,7 @@ createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) 
       return res.end();
     }
     const build = revision();
-    return res.end(JSON.stringify({ build, front: 74, editorial, contract: backend.ok ? await backend.json() : null }));
+    return res.end(JSON.stringify({ build, front: 74, editorial, canGenerate, contract: backend.ok ? await backend.json() : null }));
   }
   if (path === '/editorial' && publish) return publish(req, res, settings, revision());
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {

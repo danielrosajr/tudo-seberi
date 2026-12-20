@@ -2,6 +2,10 @@
 
 **Sua cidade em um só lugar.** Guia comunitário de Seberi/RS. A [demonstração no GitHub Pages](https://danielrosajr.github.io/tudo-seberi/) é não comercial e apresenta **100 estabelecimentos fictícios em 20 categorias**. Nenhum exemplo é uma recomendação, contato ou endereço real.
 
+## Trabalho diário
+
+Consulte a [rotina de revisão e autorização](docs/ROTINA_EDITORIAL.md) e o [ensaio de recuperação em outro computador](docs/CONTINUIDADE.md). A preparação privada é independente da geração de arquivos fictícios.
+
 ## Ajuda do painel administrativo
 
 Consulte o [roteiro de orientação](docs/AJUDA_ADMIN.md). Na própria tela, abra **Como utilizar esta página?** para acompanhar o procedimento ou **Central de ajuda** para pesquisar uma dúvida.

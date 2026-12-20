@@ -13,6 +13,15 @@ export async function editorialBrowser(credentials, name, port = 5274, withCover
     const errors = [];
     page.on('pageerror', e => errors.push(e.name));
     page.on('dialog', d => d.accept());
+    let exports = 0;
+    if (port===5274) {
+      // Mesmas RPCs e permissões em base descartável, com a interface de preparação privada.
+      await page.route('**/version',async route=>{
+        const response=await route.fetch();
+        await route.fulfill({response,json:{...await response.json(),canGenerate:false}});
+      });
+      page.on('request',request=>{ if (request.url().endsWith('/editorial')) exports++; });
+    }
     await page.goto('http://127.0.0.1:' + port + '/#/admin/publicacao');
     await page.getByLabel('E-mail').fill(credentials.email);
     await page.locator('[type=password]').fill(credentials.password);
@@ -58,6 +67,15 @@ export async function editorialBrowser(credentials, name, port = 5274, withCover
     await button('Registrar autorização').click();
     await button('Aprovar ficha').click();
     await page.getByText(/Último registro · aprovar/).waitFor();
+    if (port===5274) {
+      await page.getByText(/Preparação privada ·/).waitFor();
+      assert.equal(await button('Prévia coletiva').count(),0);
+      assert.equal(exports,0);
+      await page.unroute('**/version');
+      await page.reload();
+      await open();
+      console.log('OK decisão privada sem geração ou pedido de distribuição');
+    }
     const generate = async (action, trigger = 'Prévia coletiva') => {
       await button(trigger).click();
       await page.locator('.release h3, .editorial [role=alert]').filter({hasText:/Comparação|TS-/}).first().waitFor();

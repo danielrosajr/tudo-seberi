@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Preparação editorial e recuperação conjunta
+
+- Homologação com extensão editorial e geração local de ensaio isolada do laboratório.
+- Preparação privada condicionada ao esquema operacional, sem rota de distribuição real.
+- Cópia cifrada das versões aplicadas, decisões, revogações, mídia, histórico de distribuições, manifestos e recibos. Conferência offline e recuperação sintética em quarentena.
+
 ### Orientação administrativa
 
 - Central de ajuda com busca por módulo, procedimento, indicador e campo, disponível também nos diálogos de revisão.

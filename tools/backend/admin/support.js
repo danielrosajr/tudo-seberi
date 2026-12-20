@@ -36,6 +36,7 @@ export async function check(write = false) {
     health.build ||= v.build;
     health.current = v.build;
     health.editorial = v.editorial === true;
+    health.canGenerate = health.editorial && v.canGenerate === true;
     health.contract = v.contract;
     health.online = true;
     health.stale = v.build !== health.build || v.contract !== health.migration || v.front !== 74;

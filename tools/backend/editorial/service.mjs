@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { prepare } from '../../pilot/bundle.mjs';
 import { active, activate, load, verify } from '../../pilot/releases.mjs';
 import { check, hash, digest, contract } from '../../pilot/review.mjs';
-import { editorialEnabled as editorial, panelPort } from '../environment.mjs';
+import { canGenerate, panelPort } from '../environment.mjs';
 
 const summary = m => m && ({
   version: digest(m), parent: m.parent, changes: m.changes,
@@ -57,7 +57,7 @@ export async function distribution(req, res, settings, buildId) {
   const origin = 'http://127.0.0.1:' + panelPort;
   const auth = req.headers.authorization;
   const fail = status => res.writeHead(status).end();
-  if (!editorial || req.method !== 'POST' || req.headers.origin !== origin ||
+  if (!canGenerate || req.method !== 'POST' || req.headers.origin !== origin ||
       req.headers['content-type'] !== 'application/json' || !auth?.startsWith('Bearer ')) return fail(403);
   const root = join(process.env.SEBERI_TEST, 'distributions');
   const send = result => res.writeHead(200, { 'Content-Type':'application/json' }).end(JSON.stringify(result));

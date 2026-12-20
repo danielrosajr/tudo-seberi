@@ -9,6 +9,10 @@ case "$1" in
  homolog)
   export SEBERI_TEST="$PWD/private/homolog" TEST_PROJECT=seberi-homolog
   project=$TEST_PROJECT; api=56321; config="$SEBERI_TEST/supabase/config.toml";;
+ editorial)
+  [[ ${2:-} == snapshot ]] || exit 2
+  export SEBERI_TEST="$PWD/private/editorial" TEST_PROJECT=seberi-editorial
+  project=$TEST_PROJECT; api=57321; config="$SEBERI_TEST/supabase/config.toml";;
  test)
   [[ ${TEST_PROJECT:-} =~ ^seberi-test-[a-z0-9]+$ && ${SEBERI_TEST:-} =~ ^/tmp/tmp\.[a-zA-Z0-9]+$ ]]
   project=$TEST_PROJECT; api=55321; config="$SEBERI_TEST/supabase/config.toml";;

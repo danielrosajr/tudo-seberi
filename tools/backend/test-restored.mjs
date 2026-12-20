@@ -20,6 +20,13 @@ const { mfa, ...credentials } = JSON.parse(readFileSync(3, 'utf8'));
 assert.ok(!(await api.auth.signInWithPassword(credentials)).error);
 assert.equal((await api.rpc('my_role')).data, 'admin');
 assert.equal((await api.rpc('registry_stats')).data.Candidatos, 2002);
+if (process.env.TEST_BROWSER) {
+  const state = (await api.rpc('editorial_read')).data;
+  const card = state.cards.find(r=>r.nome==='Padaria de ensaio');
+  assert.equal(card.event.action,'revogar');
+  const audit = (await api.rpc('editorial_history',{target:card.id})).data;
+  assert.deepEqual(audit.slice(0,3).map(e=>e.action),['revogar','aprovar','autorizar']);
+}
 await api.auth.signOut();
 const { totp } = await import('./test-mfa.mjs');
 assert.ok(!(await api.auth.signInWithPassword(mfa.credentials)).error);

@@ -1,5 +1,7 @@
 # Central de publicação · etapa 7.4
 
+> Registro histórico da etapa 7.4. Para o estado atual dos ambientes e das cópias, consulte [rotina editorial](ROTINA_EDITORIAL.md) e [continuidade](CONTINUIDADE.md).
+
 ## Ensaio diário
 
 Abra [Central de publicação](http://127.0.0.1:5574/#/admin/publicacao) e use a primeira conta sintética de `private/editorial/acesso.txt`. Não copie credenciais para relatórios. Para reiniciar o laboratório após desligar a máquina, o responsável local com acesso ao Docker usa `bash tools/backend/editorial/start.sh`. O projeto seberi-editorial usa API 57321 e banco 57322. Não use dados reais. O guia de sete exemplos em 5475 é independente.

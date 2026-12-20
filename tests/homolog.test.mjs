@@ -11,8 +11,8 @@ function environment(testDir, project) {
         '--input-type=module',
         '-e',
         `
-    import {panelPort,apiPort,markEnvironment} from './tools/backend/environment.mjs';
-    console.log(JSON.stringify([panelPort,apiPort,markEnvironment('/','<body>').includes('DADOS FICTÍCIOS')]));
+    import {panelPort,apiPort,canGenerate,markEnvironment} from './tools/backend/environment.mjs';
+    console.log(JSON.stringify([panelPort,apiPort,canGenerate,markEnvironment('/','<body>').includes('DADOS FICTÍCIOS')]));
   `,
       ],
       { env, stdio: 'pipe' },
@@ -20,9 +20,12 @@ function environment(testDir, project) {
   );
 }
 test('homologação, integração e operação não compartilham as portas', () => {
-  assert.deepEqual(environment('', ''), [5174, 54321, false]);
-  assert.deepEqual(environment('/tmp/isolado', 'seberi-test-isolado'), [5274, 55321, false]);
-  assert.deepEqual(environment('/tmp/ensaio', 'seberi-homolog'), [5374, 56321, true]);
+  assert.deepEqual(environment('', ''), [5174, 54321, false, false]);
+  assert.deepEqual(environment('/tmp/isolado', 'seberi-test-isolado'), [5274, 55321, false, false]);
+  assert.deepEqual(environment(process.cwd()+'/private/homolog', 'seberi-homolog'), [5374, 56321, true, true]);
+  assert.deepEqual(environment(process.cwd()+'/private/editorial', 'seberi-editorial'), [5574, 57321, true, true]);
+  assert.throws(() => environment('/tmp/ensaio', 'seberi-homolog'));
+  assert.throws(() => environment(process.cwd()+'/private/editorial', 'seberi-homolog'));
   assert.throws(() => environment('', 'seberi-homolog'));
 });
 test('não aceitar projeto fornecido à parada ou ao reset', () => {

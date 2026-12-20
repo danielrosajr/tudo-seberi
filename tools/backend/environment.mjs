@@ -1,4 +1,4 @@
-// Portas dos três ambientes locais. A homologação nunca usa o destino padrão.
+// Portas dos quatro ambientes locais. A homologação nunca usa o destino padrão.
 const sandbox = Boolean(process.env.SEBERI_TEST);
 export const editorial = process.env.TEST_PROJECT === 'seberi-editorial';
 if (editorial && process.env.SEBERI_TEST !== new URL('../../private/editorial', import.meta.url).pathname)
@@ -12,7 +12,10 @@ export function assertLocal() {
   if (process.env.NODE_ENV === 'production' || (process.env.SEBERI_ENV || 'local') !== 'local')
     throw Error('Ferramenta exclusiva de ambiente local');
 }
-export const editorialEnabled = editorial || (process.env.TEST_PROJECT?.startsWith('seberi-test-') === true &&
+// Nenhuma rota de geração na operação. A homologação tem pasta e portas próprias.
+if (!editorial && homolog && process.env.SEBERI_TEST !== new URL('../../private/homolog', import.meta.url).pathname)
+  throw Error('Diretório de homologação inválido');
+export const canGenerate = homolog || (process.env.TEST_PROJECT?.startsWith('seberi-test-') === true &&
   /^\/tmp\/tmp\.[a-zA-Z0-9]+$/.test(process.env.SEBERI_TEST));
 export const panelPort = editorial ? 5574 : homolog ? 5374 : sandbox ? 5274 : 5174;
 export const apiPort = editorial ? 57321 : homolog ? 56321 : sandbox ? 55321 : 54321;

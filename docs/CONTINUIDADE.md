@@ -73,3 +73,37 @@ Modelos de unidades de usuário em tools/backend/timers. Não estão instalados 
 Preparar host limpo e isolado, disco protegido, versões equivalentes de PostgreSQL, Auth, Storage, CLI, extensões, migrations e dependências. Bloquear saídas de e-mail, webhooks e serviços externos. Primeiro reproduzir o ensaio descartável com massa sintética. Separar transporte e conferência da mídia e da chave. Somente após autorização específica, validar proveniência, última execução, etiqueta, hashes internos, projeto, contrato, versão de schema e objetos antes de extrair ou importar dados reais. Preservar o ambiente anterior.
 
 Reconstruir papéis, grants, configurações e segredos externos separadamente. Restaurar dados e sequências em destino vazio controlado, sem sessões, desafios ou tokens antigos. Conferir inventários, direitos, login com autenticador, negativas, arquivos privados, auditoria e revogações posteriores à cópia. Não ligar o catálogo antes de reconciliar retiradas. Medir tempo e perda efetiva, obter autorização para a troca e manter retorno ao destino anterior. A suíte local não é uma ferramenta de restauração de produção. Nenhuma recuperação em segunda máquina foi realizada nesta etapa.
+
+## Cópia conjunta e ensaio em outro computador
+
+### Guardar e conferir
+
+Faça a captura sem outras gravações. Cada projeto fica em uma pasta própria. Execute somente os comandos do projeto desejado, na raiz do repositório. O exemplo usa a operação. Para os outros, substitua operational por homolog ou editorial.
+
+```sh
+export SEBERI_BACKUP_KEY="$PWD/private/keys/backup-v71.bin"
+bash tools/backend/snapshot.sh operational
+bash tools/backend/verify-copy.sh operational private/backups/sealed/tudo-seberi/NOME_DO_ARQUIVO.tsb
+```
+
+Substitua NOME_DO_ARQUIVO pelo nome informado ao final da captura, sem repetir a extensão. A conferência offline exige uma cópia conjunta deste formato, a chave correta e as dependências do backend. Ela autentica o arquivo, confere projeto, versões, hashes, mídias e histórico das distribuições, sem iniciar um banco. Não use esse verificador para extrair arquivos recebidos de terceiros.
+
+A captura registra somente as versões aplicadas. Com a extensão, o dump inclui decisões, revogações e sequência. A captura compara inventários antes e depois e percorre o ponteiro current e todos os manifestos anteriores. Confere cada arquivo do site, recibo e referência de aprovação histórica. A origem de distribuições é a pasta distributions dentro de private/operational, private/homolog, private/editorial ou do projeto temporário. Uma instalação sem versões não gera arquivos comerciais para o backup. O piloto fictício independente não deve ser misturado nessas pastas.
+
+O proprietário deve guardar cópias cifradas em mídia independente desconectada, em local seguro. Guarde uma cópia da chave em outro dispositivo protegido, em outro local e com acesso controlado. Não guarde a chave junto com o backup nem a inclua no repositório. Confira periodicamente a leitura das duas mídias. Não descarte a cópia anterior até validar a nova. Nenhuma transferência ou custódia externa é feita pelo sistema.
+
+### Ensaiar sem dados reais
+
+1. Em outra máquina Linux de testes com disco protegido, use a mesma revisão do código. Instale Docker local com acesso regular, Node compatível, npm, Python 3 com Pillow, Chrome, OpenSSL, tar e utilitários GNU. Reserve as portas indicadas na seção de ensaio. Não leve senhas, bancos, arquivos reais ou a chave da operação.
+2. Na raiz da cópia limpa do projeto, prepare as dependências. O ensaio cria uma chave temporária própria e dois projetos descartáveis em sequência.
+
+```sh
+npm ci --prefix tools/backend
+npm install --prefix /tmp/seberi-ensaio-ui --no-save playwright-core@1.66.1
+NODE_PATH=/tmp/seberi-ensaio-ui/node_modules TEST_BROWSER=1 TEST_RECOVERY=1 npm run test:local --prefix tools/backend
+```
+
+3. Aguarde o encerramento. Confira a recusa do arquivo adulterado, a restauração de imagens, as duas distribuições, a aprovação seguida da revogação, o login com segundo fator e a recuperação independente. Se faltar uma confirmação, interrompa e investigue antes de confiar na cópia. O ensaio com navegador é necessário para criar as distribuições.
+4. As versões recuperadas ficam em quarentena, sem ativar o site. Em uma recuperação efetiva, confira a cópia mais recente e todas as revogações posteriores, valide os vínculos e refaça a revisão quando mudar a versão da linha. Nunca reative diretamente o ponteiro de uma cópia antiga. Sem prova de atualidade, mantenha a divulgação bloqueada.
+
+O teste em dois projetos do mesmo computador não comprova os dispositivos físicos, a custódia nem a restauração real em outra máquina. A transferência de dados reais e uma recuperação efetiva exigem plano específico e autorização.
