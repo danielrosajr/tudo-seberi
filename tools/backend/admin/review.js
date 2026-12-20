@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { rpc } from './api.js';
 import { validCnpj } from '../validation.js';
 const reasons = [
@@ -47,7 +48,7 @@ const Decisions = {
  <button v-else :disabled="editing||!valid" @click="$emit('apply')">Aplicar {{valid}} {{valid===1?'decisão válida':'decisões válidas'}}</button></template></section>`,
 };
 export const Assisted = {
-  components: { Decisions },
+  components: { Hint, Decisions },
   props: ['rows'],
   computed: {
     visibleRows() {
@@ -190,7 +191,7 @@ export const Assisted = {
       }
     },
   },
-  template: `<section><h2>Revisão assistida</h2><p>Confirme cada identidade com evidências independentes. Nomes parecidos e raiz de CNPJ não bastam. Os pontos sugerem o principal, sem comprovar correspondência.</p>
+  template: `<section><h2>Revisão assistida</h2><Hint topic="decisao"/><p>Confirme cada identidade com evidências independentes. Nomes parecidos e raiz de CNPJ não bastam. Os pontos sugerem o principal, sem comprovar correspondência.</p>
  <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status"><progress></progress> Conferindo decisões…</p>
  <Decisions role="status" v-if="report" :entries="report.entries" :result="report" finished="sim"/>
  <fieldset :disabled="busy">

@@ -72,7 +72,7 @@ export async function editorialBrowser(credentials, name, port = 5274, withCover
     await generate('incluir');
     await label('Motivo da revogação').fill('Encerramento do ensaio');
     await button('Revogar autorização').click();
-    await page.getByText(/Autorização revogada/).waitFor();
+    await page.locator('.editorial [role=status]').filter({hasText:/Autorização revogada/}).waitFor();
     await generate('retirar');
     await button('Preparar retorno').click();
     await page.getByText(/Retorno seguro · 0 fichas/).waitFor();

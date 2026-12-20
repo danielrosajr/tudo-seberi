@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { rpc, list } from './api.js';
 export const steps = [
   'Aguardando revisão',
@@ -9,6 +10,7 @@ export const steps = [
   'Rejeitado',
 ];
 export const Registry = {
+  components: { Hint },
   props: ['row'],
   emits: ['refresh', 'dirty', 'busy'],
   data: () => ({
@@ -112,7 +114,7 @@ export const Registry = {
  <p>{{row.original}} → {{row.categoria}} {{row.subcategoria}}</p><small>{{row.criterio}}</small>
  <h3>Perfil comercial</h3><p v-if="listing">{{listing.nome}} · {{listing.situacao}} · {{listing.categoria}} · {{listing.descricao}}</p>
  <p v-else>Sem perfil vinculado. Nenhum campo cadastral é copiado automaticamente.</p></section></div>
- <section class="box"><h3>Verificação manual</h3>
+ <section class="box"><h3>Verificação manual</h3><Hint topic="manual"/>
  <template v-if="row.acompanhamento"><p>{{row.acompanhamento.etapa}} · {{date(row.acompanhamento.data)}} · {{row.acompanhamento.autor}}</p>
  <p>Fonte · {{row.acompanhamento.fonte}}</p><p>Confirmações · {{row.acompanhamento.confirmado}}</p><p>{{row.acompanhamento.observacoes}}</p><p>Próxima ação · {{row.acompanhamento.proxima}}</p></template>
  <p v-else>Aguardando revisão. Cadastro ativo não confirma atendimento.</p>

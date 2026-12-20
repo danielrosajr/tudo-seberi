@@ -51,7 +51,7 @@ export const Login = {
   template: `<main class="login"><form class="box" @submit.prevent="submit"><img src="/logo.svg" width="60" alt=""><p class="eyebrow">Tudo Seberi · Administração</p>
  <h1>{{recovery?'Nova senha':reset?'Recuperar senha':'Entrar no painel'}}</h1>
  <p role="alert" v-if="message||notice||expired">{{message||notice||'Sessão expirada. Entre com a mesma conta em até 15 minutos nesta aba para retomar a edição.'}}</p>
- <Field v-if="!recovery" name="email" label="E-mail" v-model="email" :required="true"/>
+ <Field v-if="!recovery" name="email" label="E-mail" help-topic="account" v-model="email" :required="true"/>
  <label v-if="!reset||recovery">Senha<input type="password" v-model="password" :minlength="recovery?10:1" :autocomplete="recovery?'new-password':'current-password'" required></label>
  <small v-if="recovery">Use pelo menos dez caracteres.</small><button :disabled="busy||!!invalid">{{busy?'Aguarde…':recovery?'Salvar senha':reset?'Enviar link':'Entrar'}}</button>
  <button v-if="!recovery" class="light" type="button" @click="reset=!reset;message='';password=''">{{reset?'Voltar':'Esqueci minha senha'}}</button>

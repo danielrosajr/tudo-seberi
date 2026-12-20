@@ -1,8 +1,9 @@
+import { Hint } from './hints.js';
 import { Field } from './field.js';
 import { list, rpc } from './api.js';
 import { problem, clean } from '../validation.js';
 export const Offers = {
-  components: { Field },
+  components: { Hint, Field },
   props: ['listing'],
   emits: ['dirty', 'changed'],
   data: () => ({ q: '', page: 1, rows: [], total: 0, busy: false, error: '', form: null }),
@@ -71,7 +72,7 @@ export const Offers = {
       }
     },
   },
-  template: `<section class="box"><h3>Produtos e serviços</h3>
+  template: `<section class="box"><h3>Produtos e serviços</h3><Hint topic="ofertas"/>
  <p v-if="error" role="alert">{{error}}</p>
  <form v-if="form" @submit.prevent="save()">
  <label>Tipo<select v-model="form.kind"><option value="produto">Produto</option><option value="servico">Serviço</option></select></label>

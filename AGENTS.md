@@ -32,7 +32,11 @@ Diferencie dados confirmados, históricos, ausentes e não verificados. Exija au
 
 ## Orientação contextual do painel
 
-Inclua em cada nova tela administrativa o botão visível “Como utilizar esta página?” e etapas específicas em `tools/backend/admin/guide.js`. Explique o objetivo, onde começar e as consequências das decisões. O tutorial é opcional, navegável por teclado e nunca executa ações da tela. Isole preferências por ambiente e conta, sem guardar dados dos registros. Teste o destaque em áreas roláveis, celular, desktop e ambos os temas.
+Toda funcionalidade administrativa nova ou alterada, inclusive diálogo, ação em lote e etapa de segurança, deve trazer orientação contextual em linguagem simples. Comece com um resumo curto do objetivo, quando usar e qual é a próxima ação. Mantenha os botões visíveis “Como utilizar esta página?” e “Central de ajuda”. Evite grandes blocos de texto. Inclua explicações expansíveis junto aos campos não óbvios com finalidade, obrigatoriedade, exemplo fictício e risco de erro.
+
+Registre os procedimentos relevantes em `tools/backend/admin/lessons.js`, os termos e indicadores em `terms.js` e as dicas dos formulários em `hints.js`, integrados pelo componente `guide.js`. Explique cada classificação, cor, pontuação e filtro pela regra vigente no código ou banco, a ação recomendada e o que não se pode concluir. Atualize a orientação na mesma entrega de qualquer mudança de regra. Antes de decisões importantes informe alcance, consequências, possibilidade de reversão e quando parar.
+
+Cada passo deve mostrar o alvo, a finalidade, onde clicar, o que preencher, o resultado esperado e como se recuperar de dúvidas ou erros. A ajuda é opcional, pesquisável e navegável por teclado, com avanço, retorno, reinício e encerramento. Nunca execute ações do painel pelo tutorial. Preserve filtros e rascunhos. Isole preferências por ambiente e conta, sem salvar buscas, dados dos registros ou segredos. Teste cobertura, busca, foco, destaques em áreas roláveis, telas vazias, celular, desktop e ambos os temas com dados fictícios. Consulte [o roteiro de ajuda](docs/AJUDA_ADMIN.md).
 
 ## Segurança e produção
 

@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Orientação administrativa
+
+- Central de ajuda com busca por módulo, procedimento, indicador e campo, disponível também nos diálogos de revisão.
+- Tutoriais com retorno, reinício, destaques, exemplos e instruções para conferir o resultado antes de continuar.
+- Explicações de pontuações, critérios de seleção e efeitos das decisões, com cobertura automática de todas as páginas do painel.
+
 ### Etapa 7.4 · central de publicação
 
 - Revisão guiada, rascunhos, autorizações privadas e aprovação versionada em laboratório isolado.

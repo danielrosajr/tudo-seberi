@@ -1,3 +1,4 @@
+import { Guide } from './guide.js';
 import { health } from './support.js';
 import { Profile } from './profile.js';
 import { Work } from './work.js';
@@ -20,7 +21,7 @@ const fields = {
   palavras_chave: 'Palavras-chave',
 };
 export const Details = {
-  components: { Profile, Work, Field, Offers, Registry },
+  components: { Guide, Profile, Work, Field, Offers, Registry },
   props: ['row', 'section', 'admin', 'previous', 'next'],
   emits: ['close', 'refresh', 'step', 'linked'],
   data: () => ({
@@ -241,10 +242,17 @@ export const Details = {
   },
   template: `<dialog ref="dialog" @cancel.prevent="close()" aria-label="Detalhes">
  <div class="line"><h2>{{task?'Confirmar ação':edit?'Dados comerciais':'Detalhes'}}</h2><button class="light" :disabled="busy" @click="close()">Fechar</button></div>
+ <Guide compact="yes" :page="section"/>
  <p role="status" v-if="busy||loading">Aguarde…</p>
  <p v-if="error"  role="alert">{{error}}</p>
  <form v-if="task" @submit.prevent="submit">
  <p>{{task}} · {{form.nome||row.nome}}</p>
+ <p v-if="task==='aprovado'">Este candidato passa a aprovado. A ficha comercial ainda precisa ser criada e autorizada. Confira o nome e os conflitos. A reversão por relatório vale apenas para aprovações de triagem em lote e depende da ausência de vínculos.</p>
+ <p v-if="task==='recuperar'">O candidato volta a pendente para uma nova análise. Explique o engano, por exemplo unidade ainda em funcionamento. A decisão anterior fica no histórico.</p>
+ <p v-if="task==='publicar'">Esta ficha poderá aparecer no guia dinâmico. Confira contatos, ofertas e imagens antes de confirmar. Para ocultar, use Despublicar. A distribuição estática é separada.</p>
+ <p v-if="task==='despublicar'||task==='arquivar'">A ficha sai do guia dinâmico. {{task==='arquivar'?'Restaurar permite editar novamente, sem publicar.':'Para voltar, confira a autorização e publique de novo.'}} Confira a retirada na distribuição estática separadamente.</p>
+ <p v-if="task==='restaurar'">A ficha arquivada volta para edição e continua fora do guia até uma nova publicação.</p>
+ <p v-if="task==='categoria'">Confira o nome e o grupo superior. Alterar uma categoria compartilhada pode mudar como várias empresas aparecem no guia.</p>
  <p v-if="task==='salvar'">A edição retira a ficha do catálogo até nova publicação.</p>
  <p v-if="task==='mesmo'">A correspondência fica registrada sem juntar fichas. Rejeite o candidato redundante.</p>
  <template v-if="task==='rejeitado'"><label>Motivo da rejeição<select required v-model="rejection"><option value="">Selecione</option><option v-for="r in ['Estabelecimento encerrado','Fora da região atendida','Atividade não pertinente ao guia','Cadastro incorreto','Registro de teste','Outro motivo']">{{r}}</option></select></label>

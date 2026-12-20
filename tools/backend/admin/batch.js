@@ -1,5 +1,7 @@
+import { Hint } from './hints.js';
 import { list, rpc } from './api.js';
 export const Batch = {
+  components: { Hint },
   props: ['tickets'],
   emits: ['refresh'],
   data: () => ({ action: 'classificar', detail: '', preview: null, busy: false, error: '', categories: [] }),
@@ -43,7 +45,7 @@ export const Batch = {
       }
     },
   },
-  template: `<section class="box"><h2>{{tickets.length}} selecionados nesta página</h2>
+  template: `<section class="box"><h2>{{tickets.length}} selecionados nesta página</h2><Hint topic="lote"/>
  <p v-if="error" role="alert">{{error}}</p>
  <div v-if="!preview" class="filters">
  <label>Operação<select :disabled="busy" v-model="action" @change="detail=''"><option value="classificar">Classificar</option><option value="rejeitar">Rejeitar</option></select></label>

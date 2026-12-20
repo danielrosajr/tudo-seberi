@@ -1,6 +1,8 @@
+import { Hint } from './hints.js';
 import { mask, problem, canonical, limits, states } from '../validation.js';
 export const Field = {
-  props: ['name', 'label', 'required', 'modelValue', 'options', 'choices', 'error'],
+  components: { Hint },
+  props: ['name', 'label', 'required', 'modelValue', 'options', 'choices', 'error', 'helpTopic'],
   emits: ['update:modelValue'],
   data: () => ({ seen: false, limits, states }),
   computed: {
@@ -51,7 +53,7 @@ export const Field = {
  <select v-if="options||name==='uf'" v-bind="attrs" :value="modelValue" @change="change" @blur="blur"><option value="">Selecione</option><option v-for="o in options||states" :value="o.id||o">{{o.nome||o}}</option></select>
  <textarea v-else-if="['descricao','nota','palavras_chave'].includes(name)" v-bind="attrs" :value="modelValue" @input="change" @change="change" @blur="blur"></textarea>
  <input v-else v-bind="attrs" :list="choices?'list-'+name:null" :inputmode="inputMode" :value="modelValue" @input="change" @change="change" @blur="blur">
- </label>
+ </label><Hint :topic="helpTopic || name" field="yes" :required="required"/>
  <datalist v-if="choices" :id="'list-'+name"><option v-for="item in choices" :value="item"></option></datalist>
  <small :id="'hint-'+name" aria-live="polite"><span v-if="seen&&issue" class="issue">{{issue}}</span>
  <span v-else-if="name==='site'">Adicionamos HTTPS. A validação não confirma que o site existe.</span>

@@ -1,3 +1,5 @@
+import { Guide } from './guide.js';
+import { Hint } from './hints.js';
 import { rpc } from './api.js';
 import { mask, validCnpj } from '../validation.js';
 const labels = {
@@ -50,6 +52,7 @@ const presets = [
   'Cadastro redundante',
 ];
 export const Conflicts = {
+  components: { Guide, Hint },
   props: ['row', 'previous', 'next', 'position', 'total'],
   emits: ['close', 'step', 'done'],
   data: () => ({
@@ -176,6 +179,8 @@ export const Conflicts = {
   },
   template: `<dialog class="conflicts" ref="dialog" @cancel.prevent="leave(0)" aria-label="Comparar candidatos">
  <div class="line"><h2>Comparação {{position}} de {{total}}</h2><button class="light" :disabled="busy" @click="leave(0)">Fechar</button></div>
+ <Guide compact="yes" page="conflitos"/>
+ <Hint topic="decisao"/>
  <div class="line"><button :disabled="busy||!previous" @click="leave(-1)">← Anterior</button><button :disabled="busy||!next" @click="leave(1)">Próximo conflito →</button></div>
  <p role="alert" v-if="error">{{error}}</p><p role="status" v-if="busy">Aguarde…</p>
  <template v-if="info">

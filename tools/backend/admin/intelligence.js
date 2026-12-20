@@ -115,7 +115,7 @@ export const Intelligence = {
       if (!saved || saved.top == null) return;
       this.$nextTick(() => {
         const el = this.$el.querySelector('.scroll');
-        if (el) {
+        if (el && !this.$el.closest("main")?.querySelector(".tour")) {
           el.scrollLeft = saved.left;
           window.scrollTo(0, saved.top);
         }

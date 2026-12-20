@@ -1,197 +1,112 @@
-// Cada etapa aponta para um elemento visível. Nunca aciona controles do painel.
-export const guides = {
-  mfa: [
-    [
-      '.security h2',
-      'Abra o aplicativo autenticador. No primeiro uso, adicione a chave manual baseada em tempo sem compartilhar a tela.',
-    ],
-    [
-      '.security input,.security button',
-      'Digite o código atual e confirme. Sem o dispositivo, escolha um fator reserva ou solicite recuperação ao responsável.',
-    ],
-  ],
-  login: [
-    [
-      '.login input',
-      'Entre com o e-mail da conta deste ambiente. Confira o aviso de homologação antes de testar.',
-    ],
-    [
-      '.login button.light',
-      'Use Esqueci minha senha para receber o link. Na homologação, abra o Mailpit de testes.',
-    ],
-  ],
-  inicio: [
-    ['.cards a', 'Escolha um indicador para abrir os registros correspondentes.'],
-    ['.bar', 'As barras comparam o avanço da revisão. Abra uma categoria para continuar a análise.'],
-  ],
-  publicacao: [
-    ['.editorial h1', 'Separe revisão, autorização e distribuição. A geração local nunca envia dados para a internet.'],
-    ['.editorial .cards', 'Escolha uma pendência. Use o nome ou município para chegar à ficha e resolver duplicidades antes de continuar.'],
-    ['.editorial .steps', 'Abra Revisar, confira as etapas e salve o progresso. Uma edição posterior exige nova conferência.'],
-    ['.editorial .consent', 'Registre somente autorização comprovada. Escolha campos e direitos, confira a prévia e aprove em uma ação separada.'],
-    ['.editorial .release', 'Compare inclusões, alterações e retiradas. Confirme a geração local e verifique a integridade. O retorno mantém revogações.'],
-  ],
-  triagem: [
-    ['.smart form select', 'Filtre por prioridade e município. Confira a competência histórica da fonte.'],
-    [
-      '.smart form button',
-      'Gere a prévia e confira os excluídos. Aprovar permite criar rascunhos. A publicação exige outra revisão.',
-    ],
-  ],
-  pares: [
-    ['.smart h2', 'Abra um par e compare fontes, CNPJs e vínculos. A pontuação apenas sugere o principal.'],
-    [
-      '.match summary',
-      'Escolha A ou B e documente a identidade. Prepare as decisões e confira bloqueios na prévia antes de aplicar.',
-    ],
-  ],
-  conflitos: [
-    ['.filters input,.filters select', 'Filtre as correspondências por evidência e situação.'],
-    ['tbody button', 'Abra o par para comparar as diferenças. Se faltar evidência, escolha investigar.'],
-  ],
-  qualidade: [
-    [
-      '.smart .cards button',
-      'Clique em uma pendência para filtrar. Combine várias ou clique novamente para retirar.',
-    ],
-    [
-      '.smart tbody button',
-      'Use Escolher colunas e abra uma célula para preencher o rascunho ou registrar uma avaliação privada.',
-    ],
-  ],
-  acoes: [
-    ['.smart form select', 'Use prioridade, situação e ordenação para organizar o trabalho.'],
-    ['.smart tbody a', 'O nome abre a ficha ou candidato. A última coluna leva à pendência ou comparação.'],
-  ],
-  fila: [
-    ['.filters input,.filters select', 'Filtre os candidatos pela situação.'],
-    [
-      'tbody button',
-      'Abra o candidato, confira a origem e resolva conflitos antes de aprovar. Aprovação e publicação são etapas separadas.',
-    ],
-  ],
-  fichas: [
-    ['.filters input,.filters select', 'Localize a ficha pelo nome e confira a situação.'],
-    [
-      'tbody button',
-      'Abra a ficha para editar o rascunho, ofertas ou imagens. Revise a autorização antes de publicar.',
-    ],
-  ],
-  comercial: [
-    ['.filters input,.filters select', 'Use a fase para separar os contatos que aguardam retorno.'],
-    [
-      '.board button,tbody button',
-      'Abra uma empresa para registrar uma interação privada. Crie um compromisso para agendar o retorno.',
-    ],
-  ],
-  agenda: [
-    [
-      '.filters input,.filters select',
-      'Combine empresa e tipo. Os períodos comparam compromissos ativos pelo horário de São Paulo.',
-    ],
-    [
-      'article',
-      'Abra o nome para consultar a ficha ou o candidato. Use Editar para concluir ou cancelar o compromisso.',
-    ],
-  ],
-  pedido: [
-    ['.filters input,.filters select', 'Filtre solicitações por empresa e situação.'],
-    ['article', 'Analise a evidência e registre o motivo. A decisão não muda automaticamente a ficha.'],
-  ],
-  usuarios: [
-    ['.content h1', 'Confira o papel e o último acesso antes de alterar permissões.'],
-    [
-      '.actions',
-      'Revogar o papel remove o acesso administrativo. Confira a seleção e justifique qualquer desativação.',
-    ],
-  ],
-  metricas: [
-    ['.content h1', 'A coleta pública está desativada. Consulte os totais agregados disponíveis.'],
-    ['article', 'Compare os eventos por ficha. Uma visualização não comprova contato.'],
-  ],
-  categorias: [
-    ['.content h1', 'Pesquise o nome antes de criar uma categoria.'],
-    ['tbody button', 'Abra uma categoria para revisar o nome e o vínculo com a categoria superior.'],
-  ],
-  lotes: [
-    [
-      '.content input[type=file]',
-      'Confira a origem do arquivo e se os dados são de teste antes de importar.',
-    ],
-    [
-      'tbody button',
-      'Consulte os lotes anteriores e revise erros e duplicidades antes de repetir uma carga.',
-    ],
-  ],
-  historico: [
-    ['.content h1', 'Consulte os eventos mais recentes para verificar uma alteração.'],
-    ['tbody button', 'Compare registro e data. Use a paginação para localizar eventos anteriores.'],
-  ],
-  suporte: [
-    [
-      'main section.box h2',
-      'Confira a versão e a compatibilidade com o banco. Preserve rascunhos antes de atualizar.',
-    ],
-    [
-      'main section.box button',
-      'Revise o diagnóstico antes de copiar. Compartilhe apenas o necessário pelo canal de suporte.',
-    ],
-  ],
-};
+import { lessons } from './lessons.js';
+import { terms } from './terms.js';
+import { routes } from './routes.js';
+import { hints } from './hints.js';
+
+const modules = { ...routes, login:'Entrada e recuperação de senha', mfa:'Segurança da conta' };
+const belongs = (pages, page) => pages.split(' ').includes(page);
+const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function searchHelp(query, page = '') {
+  const words = fold(query).split(/[^a-z0-9]+/).filter(word =>
+    word && !['como','para','uma','um','a','o','de','do','da','e','que','posso','no','na'].includes(word));
+  const matches = text => {
+    const normalized = fold(text);
+    return words.every(word => normalized.includes(word));
+  };
+  const tasks = Object.keys(modules).filter(key => (!page || key === page) &&
+    matches([modules[key], ...lessons[key].slice(0,2), ...lessons[key][2].flatMap(step=>step.slice(1))].join(' ')));
+  const glossary = [...terms, ...Object.values(hints)].filter(([pages,title,description]) =>
+    (!page || belongs(pages,page) || pages==='geral') &&
+    matches([title,description,...pages.split(' ').map(key=>modules[key])].join(' ')));
+  return { tasks, glossary };
+}
+
 export const Guide = {
-  props: ['page', 'owner'],
-  data: () => ({ index: -1, offer: false, guides }),
+  props: ['page','owner','compact'],
+  data: () => ({ index:-1, offer:false, modules, lessons, help:false, query:'', module:'', missing:false }),
   computed: {
-    key() {
-      return ['guia-v1', location.origin, this.owner, this.page].join('/');
-    },
+    key() { return ['guia-v2', location.origin, this.owner, this.page].join('/'); },
+    task() { return lessons[this.page]; },
+    step() { return this.task[2][this.index]; },
+    results() { return searchHelp(this.query,this.module); },
+    localTerms() { return terms.filter(([pages])=>belongs(pages,this.page) || pages==='geral'); },
   },
   mounted() {
-    if (!this.owner) {
-      this.offer = true;
-      return;
-    }
-    try {
-      this.offer = !localStorage.getItem(this.key);
-    } catch {
-      this.offer = true;
-    }
+    try { this.offer = !this.owner || !localStorage.getItem(this.key); }
+    catch { this.offer = true; }
   },
-  beforeUnmount() {
-    this.target?.classList.remove('guided');
-  },
+  beforeUnmount() { this.clear(); },
+  deactivated() { this.clear(); this.index=-1; this.help=false; },
   methods: {
     dismiss() {
       this.offer = false;
-      if (this.owner)
-        try {
-          localStorage.setItem(this.key, '1');
-        } catch {}
+      if (this.owner) try { localStorage.setItem(this.key,'1'); } catch {}
+    },
+    clear() { this.target?.classList.remove('guided'); this.target=null; },
+    async library() {
+      this.clear();
+      if (this.compact) this.module=this.page;
+      this.index=-1;
+      this.help=true;
+      await this.$nextTick();
+      this.$refs.library.showModal();
+      this.$refs.search.focus();
     },
     async go(index) {
       this.dismiss();
-      this.target?.classList.remove('guided');
+      this.clear();
       this.index = index;
+      this.missing = false;
       await this.$nextTick();
-      if (index < 0) {
-        this.$refs.start?.focus();
-        return;
-      }
+      if (index < 0) return this.$refs.start?.focus();
       const root = this.$el.closest('main') || document;
-      this.target =
-        root.querySelector(guides[this.page][index][0]) || root.querySelector('h1,h2,.login form');
+      for (const selector of this.step[0].split(',')) {
+        this.target = [...root.querySelectorAll(selector.trim())].find(el=>!el.closest('.guide') && el.getClientRects().length);
+        if (this.target) break;
+      }
+      if (!this.target) {
+        this.missing=true;
+        await this.$nextTick();
+        this.target=root.querySelector('.editorial h1,.smart h1,.content h1') || this.$refs.start;
+      }
       this.target?.classList.add('guided');
-      this.target?.scrollIntoView({ block: 'center', inline: 'nearest' });
-      this.$refs.step?.focus({ preventScroll: true });
+      this.target?.scrollIntoView({block:'center',inline:'nearest'});
+      this.$refs.step?.focus({preventScroll:true});
+      this.$refs.tour.scrollTop=0;
     },
   },
-  template: `<div class="guide" @keydown.esc="go(-1)">
- <button ref="start" class="light" @click="go(0)">Como utilizar esta página?</button>
- <span v-if="offer"> Tutorial opcional <button class="light" @click="dismiss">Pular</button></span>
- <section v-if="index>=0" class="tour box" role="region" aria-label="Tutorial">
- <p ref="step" tabindex="-1" aria-live="polite">Passo {{index+1}} de {{guides[page].length}} · {{guides[page][index][1]}}</p>
- <button :disabled="!index" @click="go(index-1)">Voltar</button>
- <button v-if="index+1<guides[page].length" @click="go(index+1)">Avançar</button>
- <button @click="go(0)">Reiniciar</button><button @click="go(-1)">Pular</button><button @click="go(-1)">Encerrar</button>
- </section></div>`,
+  template: `<div class="guide" @keydown.esc="index>=0 && go(-1)">
+ <button type="button" class="light" aria-haspopup="dialog" @click="library" v-if="compact">Consultar ajuda sem sair</button>
+ <template v-else>
+ <p>{{task[1]}}</p>
+ <button type="button" ref="start" class="light" @click="go(0)">Como utilizar esta página?</button>
+ <button type="button" class="light" aria-haspopup="dialog" @click="library">Central de ajuda</button>
+ <small v-if="offer && owner"> O tutorial não altera dados. <button type="button" class="light" @click="dismiss">Ocultar dica</button></small>
+ <details class="context-help"><summary>Entender os indicadores e termos desta tela</summary>
+ <details v-for="[,title,text] in localTerms" :key="title"><summary>{{title}}</summary><p>{{text}}</p></details></details>
+ <section v-if="step" ref="tour" class="tour box" role="region" aria-label="Tutorial">
+ <div ref="step" tabindex="-1" aria-live="polite"><strong>Passo {{index+1}} de {{task[2].length}} · {{step[1]}}</strong>
+ <p>{{step[2]}}</p><p>{{step[3]}}</p>
+ <small v-if="missing">O controle não está visível agora. Confira os filtros, a etapa e sua permissão. O tutorial não abre registros.</small></div>
+ <div class="tour-controls"><button type="button" :disabled="!index" @click="go(index-1)">Voltar</button>
+ <button type="button" v-if="index+1<task[2].length" @click="go(index+1)">Avançar</button>
+ <button type="button" @click="go(0)">Reiniciar</button><button type="button" @click="go(-1)">Encerrar</button></div>
+ </section>
+ </template>
+ <dialog v-if="help" ref="library" aria-label="Central de ajuda" class="library" @close="help=false">
+ <div class="line"><h2>Central de ajuda</h2><button type="button" @click="$refs.library.close()">Fechar ajuda</button></div>
+ <label>Pesquisar na ajuda<input type="search" ref="search" v-model="query" placeholder="Ex.: confirmar duplicidade, telefone"></label>
+ <label>Módulo<select v-model="module"><option value="">Todos os módulos</option><option v-for="(name,key) in modules" :value="key">{{name}}</option></select></label>
+ <p role="status">{{results.tasks.length}} procedimentos · {{results.glossary.length}} explicações</p>
+ <button type="button" class="light" @click="query=module='';$refs.search.focus()">Limpar pesquisa</button>
+ <p v-if="!results.tasks.length && !results.glossary.length">Tente uma palavra, como aprovação, ou escolha Todos os módulos.</p>
+ <h3>Procedimentos</h3>
+ <details v-for="key in results.tasks" :key="key"><summary>{{modules[key]}} · {{lessons[key][0]}}</summary>
+ <p>{{lessons[key][1]}}</p>
+ <ol><li v-for="step in lessons[key][2]"><strong>{{step[1]}}</strong> {{step[2]}} {{step[3]}}</li></ol>
+ <button type="button" v-if="!compact && page===key" @click="$refs.library.close();go(0)">Iniciar nesta tela</button></details>
+ <h3>Glossário e campos</h3>
+ <details v-for="[pages,title,text] in results.glossary" :key="title"><summary>{{title}}</summary>
+ <small>{{pages.split(' ').map(key=>modules[key]||'Todas as telas').join(' · ')}}</small><p>{{text}}</p></details>
+ </dialog></div>`,
 };

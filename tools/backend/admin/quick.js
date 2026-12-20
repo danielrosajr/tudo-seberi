@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { Field } from './field.js';
 import { days, validate } from './profile.js';
 import { canonical, mask, problem } from '../validation.js';
@@ -29,7 +30,7 @@ export function destination(r, k) {
   );
 }
 export const Quick = {
-  components: { Field },
+  components: { Hint, Field },
   props: ['review', 'busy'],
   emits: ['save', 'cancel'],
   data() {
@@ -97,7 +98,7 @@ export const Quick = {
       });
     },
   },
-  template: `<form class="box" @submit.prevent="submit"><fieldset :disabled="busy"><h3>{{review.r.nome}} · {{review.k}}</h3>
+  template: `<form class="box" @submit.prevent="submit"><fieldset :disabled="busy"><h3>{{review.r.nome}} · {{review.k}}</h3><Hint topic="avaliacao"/>
  <p v-if="key||review.k==='Nome fantasia'">Valor atual · {{display||'Ausente'}}</p>
  <p v-if="review.r.checks?.[review.k]">Última fonte · {{review.r.checks[review.k].source}} · {{new Date(review.r.checks[review.k].date).toLocaleString('pt-BR')}}</p>
  <p v-if="!review.r.listing_id">Sem ficha comercial. {{review.r.state==='aprovado'?'Crie um rascunho pelo candidato.':'Revise a aprovação antes de criar o rascunho.'}}</p>

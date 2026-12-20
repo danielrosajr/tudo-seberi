@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { rpc } from './api.js';
 import { canonical, problem } from '../validation.js';
 const zone = 'America/Sao_Paulo';
@@ -63,6 +64,7 @@ const choices = {
   pedido: { assunto: ['Correção', 'Reivindicação'] },
 };
 export const Work = {
+  components: { Hint },
   props: ['section', 'row'],
   inject: ['agendaViews'],
   emits: ['dirty', 'busy', 'select'],
@@ -290,7 +292,7 @@ export const Work = {
  <label v-if="!u.propria&&!u.bloqueado"><span><input type="checkbox" :value="u.id" v-model="targets" :disabled="busy" @change="preview=null"> Selecionar para desativação</span></label>
  <p v-if="u.indicio">Indício de teste · endereço no domínio de exemplo com prefixo de fixture e identificador gerado. Confira papel, sessões e último acesso. Isso não comprova que a conta pode ser desativada.</p><p v-else>Sem padrão de teste reconhecido. Preserve até confirmar a origem.</p><p>Último acesso · {{u.acesso?date(u.acesso):'Sem registro'}} · {{u.sessoes}} sessões</p>
  <div class="actions" v-if="!u.propria"><button class="light" v-for="a in [u.bloqueado?'Reativar':'Desativar','Encerrar sessões','Revogar papel']" :disabled="busy||(a==='Revogar papel'&&u.papel==='member')" @click="change(u,a)">{{a}}</button></div><small v-else>Sua conta · protegida</small></section></template>
- <template v-else-if="form"><form @submit.prevent="save('ativo')"><h3>{{labels[form.tipo]}}</h3>
+ <template v-else-if="form"><form @submit.prevent="save('ativo')"><h3>{{labels[form.tipo]}}</h3><Hint :topic="form.tipo"/>
  <label v-if="form.tipo!=='pedido'">Data e hora · São Paulo<input type="datetime-local" required v-model="form.quando"></label>
  <label>Responsável<select v-model="form.responsavel"><option v-for="u in users" :value="u.id">{{u.email}}</option></select></label>
  <label v-for="(values,k) in choices[form.tipo]">{{titles[k]}}<select :disabled="form.tipo==='pedido'&&!!form.id" v-model="form.data[k]"><option v-for="v in values">{{v}}</option></select></label>

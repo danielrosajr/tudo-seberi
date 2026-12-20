@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { BusinessCard } from '/src/components/business-card.js';
 import { normalize, normalizeRow } from '/src/data/model.js';
 import { health } from './support.js';
@@ -5,7 +6,7 @@ import { rpc } from './api.js';
 import { labels, fields, filters, status, formFor, distribution, cover } from './editorial.js';
 
 export const Publication = {
-  components:{ BusinessCard },
+  components:{ Hint, BusinessCard },
   data: () => ({
     health, labels, fields, filters, cards:[], history:[], versions:[], today:'',
     busy:false, error:'', message:'', q:'', filter:'', limit:25,
@@ -188,7 +189,7 @@ export const Publication = {
  <label><input type="checkbox" :disabled="!picture" v-model="form.rights"> Direitos de publicação da capa</label>
  <label><input type="checkbox" v-model="form.index"> Autorização para indexação futura</label>
  <p v-if="card.cover && !picture">Confira a capa antes de aprovar imagens.</p>
- <section class="consent"><h3>Autorização privada</h3>
+ <section class="consent"><h3>Autorização privada</h3><Hint topic="direitos"/><Hint topic="validade"/>
  <div class="grid"><label>Responsável pela autorização<input v-model.trim="form.owner" maxlength="100"></label>
  <label>Método de obtenção<select v-model="form.method"><option value="">Escolha</option><option v-for="v in ['Presencial','WhatsApp','E-mail','Documento']">{{v}}</option></select></label>
  <label>Data de obtenção<input type="date" :max="today" v-model="form.date"></label>
@@ -199,12 +200,12 @@ export const Publication = {
  <BusinessCard :business="preview" :detail="true" mode="preview"/>
  <p v-for="network in ['instagram','facebook'].filter(k=>form.fields.includes(k))">{{fields[network]}} · {{card[network]}}</p>
  <p v-if="missing"  role="status">{{missing}}</p>
- <div class="actions"><button class="light" @click="save('rascunho')" :disabled="!dirty || !!reason">Salvar progresso</button>
+ <div class="actions approval"><button class="light" @click="save('rascunho')" :disabled="!dirty || !!reason">Salvar progresso</button>
  <button :disabled="!!missing || !!reason || (!dirty && (approved||card.event?.action==='autorizar'))" @click="save('autorizar')">Registrar autorização</button>
  <button :disabled="!!missing || dirty || card.stale || card.event?.action!=='autorizar'" @click="save('aprovar')">Aprovar ficha</button>
  <button class="light" @click="next">Próxima ficha</button><button class="light" @click="open(null)">Fechar revisão</button></div>
  <p v-if="card.event">Último registro · {{card.event.action}}. Salvar novo rascunho suspende a aprovação anterior.</p>
- <div v-if="card.event && card.event.action!=='revogar'"><label>Motivo da revogação<input v-model="reason" maxlength="240"></label>
+ <div v-if="card.event && card.event.action!=='revogar'"><p>Revogar impede novas inclusões com esta autorização. Gere a retirada em seguida. Uma futura inclusão exige nova autorização e aprovação.</p><label>Motivo da revogação<input v-model="reason" maxlength="240"></label>
  <button :disabled="reason.trim().length<5" @click="save('revogar')">Revogar autorização</button></div>
  <details><summary>Histórico privado de autorizações ({{history.length}})</summary>
  <article v-for="e in history" :key="e.seq"><b>{{e.action}} · {{new Date(e.at_time).toLocaleString('pt-BR')}}</b>

@@ -46,3 +46,18 @@ assert.throws(
   { status: 1 },
 );
 console.log('OK origens, limitação, pré-compilação e bloqueios de ambiente');
+
+const { routes } = await import('./admin/routes.js');
+const { lessons } = await import('./admin/lessons.js');
+const { searchHelp } = await import('./admin/guide.js');
+assert.deepEqual(Object.keys(lessons).sort(), [...Object.keys(routes),'login','mfa'].sort());
+for (const [key,[title,summary,steps]] of Object.entries(lessons)) {
+  assert.ok(title && summary && steps.length >= 3, key);
+  for (const step of steps) assert.ok(step.length === 4 && step.every(Boolean), key);
+  assert.deepEqual(searchHelp('',key).tasks,[key]);
+}
+assert.ok(searchHelp('autorizacao revogada').glossary.length);
+assert.ok(searchHelp('inaplicavel','qualidade').glossary.length);
+assert.equal(searchHelp('inaplicavel','login').glossary.length,0);
+assert.ok(searchHelp('confirmar duplicidade').tasks.includes('conflitos'));
+console.log('OK roteiros administrativos, termos e busca sem acentos');

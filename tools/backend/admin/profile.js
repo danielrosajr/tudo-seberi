@@ -1,3 +1,4 @@
+import { Hint } from './hints.js';
 import { BusinessCard } from '/src/components/business-card.js';
 import { check, failure } from './support.js';
 import { client, rpc, list } from './api.js';
@@ -50,7 +51,7 @@ export function validate(k, v) {
 }
 export const Profile = {
   props: ['id', 'row'],
-  components: { Field, BusinessCard },
+  components: { Hint, Field, BusinessCard },
   emits: ['busy', 'dirty', 'changed'],
   data: () => ({
     card: null,
@@ -209,11 +210,11 @@ export const Profile = {
  <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status">Processando…</p>
  <template v-if="form"><button :disabled="busy" @click="showCard">Visualizar perfil completo</button><BusinessCard v-if="card" :business="card" mode="preview" :detail="true"/>
  <form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
- <h3>Horários confirmados</h3><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>
+ <h3>Horários confirmados</h3><Hint topic="horarios"/><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>
  <div class="grid"><Field v-for="day in days" :name="day" :label="day" v-model="form.horarios[day]" :choices="['Fechado','Agendamento']" :error="validate(day,form.horarios[day])"/></div>
- <h3>Características</h3><div class="grid"><label v-for="k in options">{{k}}<select v-model="form.opcoes[k]"><option :value="undefined">Não informado</option><option>Sim</option><option>Não</option></select></label></div>
+ <h3>Características</h3><small>Opcional. Escolha Sim ou Não apenas após conferir, por exemplo se há entrega. Em caso de dúvida, deixe Não informado para evitar uma promessa incorreta.</small><div class="grid"><label v-for="k in options">{{k}}<select v-model="form.opcoes[k]"><option :value="undefined">Não informado</option><option>Sim</option><option>Não</option></select></label></div>
  <button :disabled="busy||invalid||!dirty">Salvar complementos</button></form>
- <h3 ref="images">Imagens autorizadas</h3><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
+ <h3 ref="images">Imagens autorizadas</h3><Hint topic="fotos"/><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
  <label>Posição<select v-model="slot"><option v-for="(v,k) in slots" :value="k">{{v}}</option></select></label>
  <input type="file" aria-label="Imagem autorizada" :disabled="busy||dirty" accept="image/png,image/jpeg,image/webp" @change="if($event.target.files.length)upload($event.target.files[0]);$event.target.value=''">
  <button type="button" v-if="photos[slot]" :disabled="busy||dirty" @click="upload()">Remover imagem</button>
