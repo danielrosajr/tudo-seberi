@@ -1,5 +1,7 @@
 # Como usar a ajuda do Tudo Seberi
 
+Use **Guia rápido** para iniciar uma tarefa ou siga o [Assistente de cadastro](ASSISTENTE.md) para preparar uma unidade por vez.
+
 Para experimentar, use o [laboratório fictício](http://127.0.0.1:5574/). Não faça ensaios em registros reais. No topo de cada módulo há um resumo, um tutorial e uma busca.
 
 - **Como utilizar esta página?** destaca uma parte da tela por vez. Leia o motivo, a instrução e o que conferir depois. Use Voltar, Avançar, Reiniciar e Encerrar. O tutorial nunca clica, confirma ou preenche por você.

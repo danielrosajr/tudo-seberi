@@ -22,7 +22,7 @@ const fields = {
 };
 export const Details = {
   components: { Guide, Profile, Work, Field, Offers, Registry },
-  props: ['row', 'section', 'admin', 'previous', 'next'],
+  props: ['row', 'section', 'admin', 'guided', 'previous', 'next'],
   emits: ['close', 'refresh', 'step', 'linked'],
   data: () => ({
     health,
@@ -96,6 +96,10 @@ export const Details = {
     window.addEventListener('beforeunload', this.unload);
     window.addEventListener('hashchange', this.guard, true);
     this.$refs.dialog.showModal();
+    if (this.guided===4 && this.$refs.history) {
+      this.$refs.history.open=true;
+      this.$refs.history.scrollIntoView();
+    }
     const section = new URLSearchParams(location.hash.split('?')[1]).get('secao');
     if (this.section === 'fichas' && ['ofertas', 'perfil', 'imagens'].includes(section)) {
       const target = this.$refs[section === 'imagens' ? 'perfil' : section]?.$el;
@@ -257,8 +261,8 @@ export const Details = {
  <p v-if="task==='mesmo'">A correspondência fica registrada sem juntar fichas. Rejeite o candidato redundante.</p>
  <template v-if="task==='rejeitado'"><label>Motivo da rejeição<select required v-model="rejection"><option value="">Selecione</option><option v-for="r in ['Estabelecimento encerrado','Fora da região atendida','Atividade não pertinente ao guia','Cadastro incorreto','Registro de teste','Outro motivo']">{{r}}</option></select></label>
  <p>Para rejeitar como duplicado, escolha o principal em Duplicidades. Rejeitar conserva o histórico.</p>
- <label>Complemento opcional<textarea maxlength="850" v-model.trim="reason"></textarea></label></template>
- <label v-if="task==='recuperar'">Justificativa para recuperar<textarea required minlength="3" maxlength="1000" v-model.trim="reason"></textarea></label>
+ <label>Complemento opcional<textarea maxlength="850" v-model.trim="reason" placeholder="Ex.: Solicitação registrada pela loja"></textarea></label></template>
+ <label v-if="task==='recuperar'">Justificativa para recuperar<textarea required minlength="3" maxlength="1000" v-model.trim="reason" placeholder="Ex.: Solicitação registrada pela loja"></textarea></label>
  <Field v-if="task==='nota'" name="nota" label="Nota interna" v-model="reason"/>
  <label v-if="task==='publicar'" ><input type="checkbox" required v-model="authorized"> Revisei os campos e confirmo a autorização para divulgação comercial.</label>
  <div class="actions"><button :disabled="blocked">Confirmar</button><button class="light" type="button" @click="task='';error='';reason='';authorized=false" :disabled="busy">Voltar</button></div>
@@ -270,7 +274,7 @@ export const Details = {
  <Field name="parent_id" label="Categoria superior (opcional)" :options="categories.filter(c=>!c.parent_id&&c.id!==row.id)" v-model="form.parent_id"/>
  </template>
  <template v-else><p>Informe apenas dados comerciais autorizados. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
- <label>Filtrar categorias<input v-model="filter" type="search"></label>
+ <label>Filtrar categorias<input v-model="filter" type="search" placeholder="Ex.: Aurora"></label>
  <Field name="categoria" label="Categoria" :required="true" v-model="form.categoria" :options="options" :error="categoryError"/>
  <p v-if="!loading&&!categories.length">Cadastre uma categoria antes de salvar.</p>
  <div class="grid"><Field v-for="(title,k) in fields" :key="k" :name="k" :label="title" v-model="form[k]" :required="['nome','municipio','uf'].includes(k)" :choices="k==='municipio'?cities.filter(c=>!form.uf||c.uf===form.uf).map(c=>c.nome):null"/></div>
@@ -279,10 +283,10 @@ export const Details = {
  <button type="button" v-if="issue" class="light" @click="check">Ir ao campo</button>
  <button :disabled="blocked">Salvar</button></form>
  <template v-else>
- <a v-if="health.editorial && admin && section==='fichas' && row.id && !dirty && !busy" :href="'#/admin/publicacao?id='+encodeURIComponent(row.id)">Revisar autorização e publicação</a>
+ <a v-if="!guided && health.editorial && admin && section==='fichas' && row.id && !dirty && !busy" :href="'#/admin/publicacao?id='+encodeURIComponent(row.id)">Revisar autorização e publicação</a>
  <section v-if="section==='fichas'" class="box"><small>Prévia do perfil público</small><h2>{{row.nome}}</h2>{{row.categoria}} · {{row.municipio}} / {{row.uf}}<p>{{row.descricao}}</p><p v-for="k in ['endereco','telefone','whatsapp','site']">{{row[k]}}</p></section>
- <details v-if="row.id&&admin&&!offerDirty&&!profileDirty&&['fila','fichas'].includes(section)"><summary>{{section==='fila'?'Histórico comercial, contatos e agenda':'Correções e reivindicações'}}</summary>
- <Work :row="row" :section="section==='fila'?'empresa':'nova'" @busy="busy=$event" @dirty="workDirty=$event"/></details>
+ <details ref="history" v-if="row.id&&admin&&!offerDirty&&!profileDirty&&['fila','fichas'].includes(section)"><summary>{{section==='fila'?'Histórico comercial, contatos e agenda':'Correções e reivindicações'}}</summary>
+ <Work @saved="guided && $emit('refresh','Registro comercial salvo.')" :row="row" :section="section==='fila'?'empresa':'nova'" @busy="busy=$event" @dirty="workDirty=$event"/></details>
  <Registry v-if="admin&&!workDirty&&section==='fila'" :row="row" @refresh="$emit('refresh',$event)" @dirty="offerDirty=$event" @busy="busy=$event"/>
  <template v-if="section==='fila'&&!offerDirty&&!workDirty">
  <div class="line"><button :disabled="!previous" @click="$emit('step',-1)">Anterior</button><button :disabled="!next" @click="$emit('step',1)">Próximo</button></div>
@@ -299,9 +303,9 @@ export const Details = {
  <button v-if="section==='fila'&&row.situacao==='aprovado'&&!row.ficha" @click="start(row.origem)">Criar ficha em branco</button>
  <button v-if="section==='fila'&&row.situacao==='rejeitado'&&!row.duplicado" @click="task='recuperar'">Recuperar candidato</button>
  <a v-if="row.duplicado" :href="'#/admin/conflitos?ticket='+row.id">Reabrir duplicidade para recuperar</a>
- <button v-if="section==='fila'&&row.ficha" @click="$emit('linked',row.ficha)">Abrir ficha comercial</button>
+ <button v-if="section==='fila'&&row.ficha&&!guided" @click="$emit('linked',row.ficha)">Abrir ficha comercial</button>
  <button v-if="['categorias','fichas'].includes(section)&&row.situacao!=='arquivado'" @click="start()">Editar</button>
- <template v-if="section==='fichas'"><button v-if="row.situacao==='arquivado'" @click="task='restaurar'">Restaurar</button>
+ <template v-if="section==='fichas'&&!guided"><button v-if="row.situacao==='arquivado'" @click="task='restaurar'">Restaurar</button>
  <template v-else><button v-if="row.situacao==='publicado'" @click="task='despublicar'">Despublicar</button><button v-else @click="task='publicar'">Publicar</button>
  <button class="light" @click="task='arquivar'">Arquivar</button></template></template></div></template></dialog>`,
 };

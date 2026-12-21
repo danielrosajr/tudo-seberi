@@ -1,6 +1,6 @@
 import { Hint } from './hints.js';
 import { rpc } from './api.js';
-import { canonical, problem } from '../validation.js';
+import { canonical, mask, problem } from '../validation.js';
 const zone = 'America/Sao_Paulo';
 const local = (date) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })
@@ -67,7 +67,7 @@ export const Work = {
   components: { Hint },
   props: ['section', 'row'],
   inject: ['agendaViews'],
-  emits: ['dirty', 'busy', 'select'],
+  emits: ['dirty', 'busy', 'select', 'saved'],
   data: () => ({
     states: {
       ativo: 'Ativo',
@@ -155,6 +155,14 @@ export const Work = {
     }
   },
   methods: {
+    phone(r){
+      return r.tipo==='contato' && ['Telefone','WhatsApp'].includes(r.dados.canal);
+    },
+    mask,
+    whatsapp(r){
+      if(r.tipo!=='contato'||r.estado!=='ativo'||r.dados.canal!=='WhatsApp'||r.dados.confirmado!=='sim'||problem('whatsapp',r.dados.resumo,true)) return '';
+      return 'https://wa.me/'+canonical('whatsapp',r.dados.resumo);
+    },
     leave(event) {
       if (!this.form) return;
       if (event.type === 'beforeunload') {
@@ -264,6 +272,7 @@ export const Work = {
         if (this.contact) data.resumo = canonical(this.contact, data.resumo);
         await rpc('save_work', { entry: { ...f, estado, data: data, quando: stamp(quando) } });
         this.cancel();
+        this.$emit('saved');
         this.message = 'Registro salvo.';
         this.num = 1;
         const saved = this.section === 'agenda' && this.agendaViews.get(this.originHash);
@@ -285,7 +294,7 @@ export const Work = {
  <p v-if="busy" role="status">Aguarde…</p>
  <template v-if="section==='metricas'"><p>Coleta pública desativada. Somente totais agregados por ficha.</p><article class="box" v-for="r in rows"><b>{{r.nome}}</b><p v-for="k in ['Visualização','WhatsApp','Telefone','Site','Compartilhamento']">{{k}} · {{r.eventos?.[k]||0}}</p></article></template>
  <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas o painel também consulta a sessão no banco.</p>
- <section v-if="targets.length" class="box"><label>Justificativa para {{targets.length}} contas<input v-model.trim="justification" maxlength="500" @input="preview=null"></label>
+ <section v-if="targets.length" class="box"><label>Justificativa para {{targets.length}} contas<input v-model.trim="justification" maxlength="500" @input="preview=null" placeholder="Ex.: Acesso encerrado após desligamento"></label>
  <button :disabled="busy||targets.length>25||justification.length<3" @click="disable()">Conferir desativação</button>
  <template v-if="preview"><p v-for="x in preview.rows">{{x.email}} · {{x.role}} · {{x.sessions}} sessões serão encerradas</p><button :disabled="busy" @click="disable(true)">Confirmar desativação</button></template></section>
  <section class="box" v-for="u in rows"><b>{{u.email}}</b> · {{u.papel==='admin'?'Administrador':u.papel==='reviewer'?'Revisor':'Sem papel administrativo'}} · {{u.bloqueado?'Desativada':'Ativa'}}
@@ -296,24 +305,25 @@ export const Work = {
  <label v-if="form.tipo!=='pedido'">Data e hora · São Paulo<input type="datetime-local" required v-model="form.quando"></label>
  <label>Responsável<select v-model="form.responsavel"><option v-for="u in users" :value="u.id">{{u.email}}</option></select></label>
  <label v-for="(values,k) in choices[form.tipo]">{{titles[k]}}<select :disabled="form.tipo==='pedido'&&!!form.id" v-model="form.data[k]"><option v-for="v in values">{{v}}</option></select></label>
- <label>{{contact?'Contato confirmado manualmente':'Resumo privado'}}<textarea :readonly="form.tipo==='pedido'&&!!form.id" maxlength="1000" v-model.trim="form.data.resumo"></textarea></label>
- <template v-if="contact"><label>Fonte<input v-model="form.data.fonte"></label><label>Finalidade<input v-model="form.data.finalidade"></label><label><input type="checkbox" true-value="sim" false-value="nao" v-model="form.data.confirmado"> Confirmei o uso comercial e a autorização</label></template>
- <template v-if="form.tipo==='interacao'"><label>Observações privadas<textarea maxlength="1000" v-model="form.data.observacoes"></textarea></label><label>Próxima ação<input v-model="form.data.proxima"></label><label>Retorno previsto (crie um compromisso para agendar)<input type="datetime-local" v-model="form.data.retorno"></label></template>
+ <label>{{contact?'Contato confirmado manualmente':'Resumo privado'}}<textarea :readonly="form.tipo==='pedido'&&!!form.id" maxlength="1000" v-model.trim="form.data.resumo" :placeholder="contact?(contact==='email'?'loja@example.com':'(00) 90000-0000'):'Responsável solicitou retorno amanhã'"></textarea></label>
+ <template v-if="contact"><label>Fonte<input v-model="form.data.fonte" placeholder="Ex.: Informado pelo proprietário via WhatsApp"></label><label>Finalidade<input v-model="form.data.finalidade" placeholder="Ex.: Agendar visita comercial"></label><label><input type="checkbox" true-value="sim" false-value="nao" v-model="form.data.confirmado"> Confirmei o uso comercial e a autorização</label></template>
+ <template v-if="form.tipo==='interacao'"><label>Observações privadas<textarea maxlength="1000" v-model="form.data.observacoes" placeholder="Ex.: Responsável solicitou retorno amanhã"></textarea></label><label>Próxima ação<input v-model="form.data.proxima" placeholder="Ex.: Confirmar visita"></label><label>Retorno previsto (crie um compromisso para agendar)<input type="datetime-local" v-model="form.data.retorno"></label></template>
  <p v-if="issue">{{issue}}</p><div class="actions">
- <template v-if="form.tipo==='pedido'&&form.id"><label>Justificativa<textarea v-model="form.data.motivo"></textarea></label><button type="button" v-for="s in ['aprovado','rejeitado']" :disabled="!!issue||busy" @click="save(s)">{{s==='aprovado'?'Aprovar solicitação':'Rejeitar solicitação'}}</button></template>
+ <template v-if="form.tipo==='pedido'&&form.id"><label>Justificativa<textarea v-model="form.data.motivo" placeholder="Ex.: Correção confirmada pela loja"></textarea></label><button type="button" v-for="s in ['aprovado','rejeitado']" :disabled="!!issue||busy" @click="save(s)">{{s==='aprovado'?'Aprovar solicitação':'Rejeitar solicitação'}}</button></template>
  <button v-else :disabled="!!issue||busy">Salvar registro</button>
  <template v-if="form.id&&form.tipo!=='pedido'"><button v-if="form.tipo==='agenda'" type="button" :disabled="busy" @click="save('concluido')">Concluir</button><button type="button" :disabled="busy" @click="save('cancelado')">Cancelar registro</button></template>
  <button type="button" class="light" :disabled="busy" @click="cancel">Voltar</button></div></form></template>
  <template v-else>
  <div v-if="section==='empresa'" class="actions"><button v-for="k in ['interacao','agenda','contato']" @click="start(k)">+ {{labels[k]}}</button></div>
  <button v-else-if="section==='nova'" @click="start('pedido')">Registrar correção ou reivindicação</button>
- <form v-else class="filters" @submit.prevent="num=1;load()"><label v-if="filters.ativas">Empresas do painel<select v-model="filters.ativas"><option value="sim">Somente as não rejeitadas</option><option value="">Todas</option></select></label><label>Empresa<input v-model="filters.q"></label>
+ <form v-else class="filters" @submit.prevent="num=1;load()"><label v-if="filters.ativas">Empresas do painel<select v-model="filters.ativas"><option value="sim">Somente as não rejeitadas</option><option value="">Todas</option></select></label><label>Empresa<input v-model="filters.q" placeholder="Ex.: Aurora"></label>
  <label v-if="section==='agenda'">Tipo de compromisso<select v-model="filters.assunto"><option value="">Todos os tipos</option><option v-for="tipo in choices.agenda.assunto">{{tipo}}</option></select></label>
  <label v-if="section==='agenda'">Período · São Paulo<select v-model="filters.periodo"><option value="">Todos</option><option>Hoje</option><option>Futuros</option><option>Atrasados</option></select></label>
  <label>Situação<select v-model="filters.estado"><option value="">Todas as situações</option><option :value="s" v-for="s in section==='agenda'?['ativo','concluido','cancelado']:['ativo','aprovado','rejeitado']">{{states[s]||s}}</option></select></label>
  <button :disabled="busy">Pesquisar</button><button type="button" class="light" @click="filters={estado:'',periodo:'',assunto:''};num=1;load()">Limpar</button></form>
- <article class="box" v-for="r in rows"><b><a v-if="r.ficha||r.candidato" :href="r.ficha?'#/admin/fichas?id='+encodeURIComponent(r.ficha):'#/admin/fila?id='+r.candidato">{{r.nome}}</a><span v-else>{{r.nome}}</span> · {{r.dados.assunto||r.dados.canal}}</b><p>{{date(r.data)}} · {{states[r.estado]||r.estado}} {{r.aviso}} · {{r.autor}}</p>
- <p v-for="(v,k) in r.dados" v-show="titles[k]&&v">{{titles[k]}} · {{k==='retorno'&&v?date(v):v}}</p>
+ <article class="box" v-for="r in rows"><b><a v-if="r.ficha||r.candidato" :href="r.ficha?'#/admin/fichas?id='+encodeURIComponent(r.ficha):'#/admin/fila?id='+r.candidato">{{r.nome}}</a><span v-else>{{r.nome}}</span> · {{r.dados.assunto||r.dados.canal}}</b><p>{{date(r.data)}} · {{states[r.estado]||r.estado}} <strong v-if="r.tipo==='agenda'&&r.estado==='ativo'&&r.aviso"> · {{r.aviso}}</strong> · {{r.autor}}</p>
+ <p v-for="(v,k) in r.dados" v-show="titles[k]&&v">{{k==='resumo'&&phone(r)?r.dados.canal:titles[k]}} · {{k==='resumo'&&phone(r)?mask('telefone',v):k==='retorno'&&v?date(v):v}}</p>
+ <a v-if="whatsapp(r)" :href="whatsapp(r)" target="_blank" rel="noopener noreferrer">Abrir WhatsApp ↗</a>
  <button class="light" v-if="r.estado==='ativo'" @click="start(r.tipo,r)">{{r.tipo==='pedido'?'Analisar':'Editar'}}</button></article>
  <p v-if="!busy&&!rows.length&&section!=='nova'">Nenhum registro.</p></template>
  <div v-if="!form&&section!=='nova'" class="line"><button class="light" :disabled="busy||num===1" @click="num--;load()">Anterior</button>{{total}} registros<button class="light" :disabled="busy||num*(section==='usuarios'?25:15)>=total" @click="num++;load()">Próxima</button></div></section>`,

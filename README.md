@@ -4,6 +4,8 @@
 
 ## Trabalho diário
 
+Comece pelo [Assistente de cadastro](docs/ASSISTENTE.md). Na fila, escolha **Cadastro guiado**. Em Próximas ações, use **O que fazer agora?** para ver até três sugestões. Correções estruturadas, busca ampliada e vínculo de rascunhos livres dependem da migração local 20261221000100, sujeita a autorização específica.
+
 Consulte a [rotina de revisão e autorização](docs/ROTINA_EDITORIAL.md) e o [ensaio de recuperação em outro computador](docs/CONTINUIDADE.md). A preparação privada é independente da geração de arquivos fictícios.
 
 ## Ajuda do painel administrativo

@@ -1,5 +1,10 @@
 // Cada roteiro descreve uma tarefa. Cada passo reúne alvo, motivo, instrução e verificação.
 export const lessons = {
+  assistente:['Preparar uma empresa','Para revisar uma unidade por vez, escolha na fila ou retome nesta aba. Salve antes de sair.',[
+    ['.assistant h1','Confira onde está.','Abra Assistente de cadastro para continuar uma revisão.','Se não houver etapa salva, comece pela fila.'],
+    ['.assistant a','Localize a unidade.','Clique em Escolher na fila e depois em Cadastro guiado na linha desejada.','Confira a cidade. Se houver homônimos, compare os dados antes de aprovar.'],
+    ['.assistant .line','Retome sem repetir decisões.','Use Retomar nesta aba ou avance pelo roteiro. Abra o formulário indicado e confirme só os dados comprovados.','O formulário salvo volta ao roteiro. Avançar não aprova. Sem autorização, salve o progresso e pare.'],
+  ]],
   inicio: ['Escolher o trabalho do dia', 'Comece aqui para localizar trabalho acumulado. Abra um total e escolha um registro antes de decidir.', [
     ['.content .cards a','Localize a fila que precisa de atenção.','Em Candidatos, compare pendentes, aprovados e rejeitados. Abra Pendentes para conferir, por exemplo, uma padaria nova.','A lista abre filtrada. Se estiver vazia, confira a base e os filtros antes de concluir que acabou.'],
     ['.content .bar a, .content details summary','Distribua o trabalho sem confundir volume e qualidade.','Escolha uma prioridade ou abra Revisados por categoria e compare o avanço de cada grupo.','A barra mostra quantidade relativa. Uma revisão concluída pode ser uma rejeição. Confira a situação na fila.'],
@@ -7,7 +12,7 @@ export const lessons = {
   ]],
   fila: ['Decidir se um candidato pode virar ficha', 'Use quando chegar um nome novo. Compare a origem e os vínculos antes de aprovar, rejeitar ou pedir mais informações.', [
     ['.filters select','Evite revisar o registro errado.','Escolha a situação pendente e pressione Pesquisar. Se disponível, filtre por cidade ou nome, como Padaria Aurora.','Espere a lista filtrada. Se faltar alguém, limpe os filtros e confira a base.'],
-    ['tbody button','Confira se o negócio existe e é único.','Abra a linha. Compare município, nome fantasia e origem. Consulte a verificação manual e os conflitos disponíveis.','Se duas lojas tiverem o mesmo nome, confira a unidade. Deixe pendente se ainda houver dúvida.'],
+    ['tbody button','Confira se o negócio existe e é único.','Para seguir o roteiro, clique em Cadastro guiado. Para uma revisão avulsa, clique em Abrir. Compare município, nome fantasia e origem. Consulte a verificação manual e os conflitos disponíveis.','Se duas lojas tiverem o mesmo nome, confira a unidade. Deixe pendente se ainda houver dúvida.'],
     ['tbody button','Separe a decisão cadastral da divulgação.','Nos detalhes, escolha Aprovar e confira o nome antes de Confirmar. Para rejeitar, escolha o motivo verdadeiro.','O registro muda de situação. Se a aprovação estiver bloqueada, encaminhe o conflito para Duplicidades.'],
     ['.filters select','Continue o cadastro sem expor dados de origem.','Procure o aprovado. Como administrador, abra a ficha vinculada ou escolha Criar ficha em branco e preencha dados comerciais confirmados.','Confira o vínculo depois de salvar. Sem permissão, peça ao administrador. Nada é publicado pela aprovação.'],
   ]],
@@ -34,7 +39,7 @@ export const lessons = {
     ['.smart .cards button','Confirme o efeito da avaliação.','Compare Pendências efetivas com Ausência bruta. Volte ao estabelecimento para conferir a próxima ação.','Um campo inaplicável pode continuar vazio. Se a revisão mudou, confira novamente em vez de inventar um valor.'],
   ]],
   acoes: ['Encontrar a próxima tarefa por empresa', 'Use quando não souber o que resolver primeiro. Comece pelo impedimento indicado e consulte novamente após a correção.', [
-    ['.smart form select','Monte uma lista de trabalho.','Escolha situação e prioridade, selecione a ordenação e clique em Aplicar filtros.','Confira quantos registros sobraram. Se estiver vazio, retire o nome ou a categoria.'],
+    ['.smart form select','Monte uma lista de trabalho.','Escolha situação e prioridade, selecione a ordenação e clique em Aplicar filtros. Use O que fazer agora? para trabalhar com até três sugestões por vez.','Confira quantos registros sobraram. Se estiver vazio, retire o nome ou a categoria.'],
     ['.smart .line button, .smart tbody a','Agrupe tarefas semelhantes.','Escolha um grupo de ações, como Resolver duplicidades. Confira a última coluna e o aviso de compromisso.','Cada empresa tem uma recomendação por vez. A ausência de outra tarefa na lista não significa que esteja resolvida.'],
     ['.smart tbody td:last-child a, .smart tbody td:last-child button','Resolva a causa antes de continuar.','Abra a ação para comparar, avaliar ou editar. Exemplo: confirme os horários com a loja e registre a fonte.','Volte e aplique os filtros outra vez. Se a ação persistir, confira o vínculo e a avaliação.'],
   ]],

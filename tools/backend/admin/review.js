@@ -205,9 +205,9 @@ export const Assisted = {
  <div v-for="(title,k) in labels" :class="{diff:r.a[k]!==r.b[k]}"><dt>{{title}}</dt><dd>{{s[k]||'— Ausente'}}</dd></div>
  <dt>Vínculos</dt><dd>{{s.dependencias.join(', ')||'Nenhum identificado'}}</dd><dt>Evidências do par</dt><dd>{{r.evidence||'Ausente'}}</dd></dl></section></div>
  <template v-if="draft"><div class="pair"><label class="pick" v-for="(s,i) in [r.a,r.b]"><span><input name="principal" type="radio" v-model="draft.keep" :value="s.ticket" @change="draft.confirmed=false"> Manter {{i?'B':'A'}} · {{s.nome}} · {{s.fonte}} {{suggested(r,i)?'· Sugerido':''}}</span></label></div>
- <label v-if="different(r)">Fonte e evidência que explicam os CNPJs diferentes (mínimo 12 caracteres)<textarea maxlength="300" v-model.trim="draft.evidence" @input="draft.confirmed=false"></textarea></label>
+ <label v-if="different(r)">Fonte e evidência que explicam os CNPJs diferentes (mínimo 12 caracteres)<textarea maxlength="300" v-model.trim="draft.evidence" @input="draft.confirmed=false" placeholder="Ex.: Documentos das duas unidades conferidos"></textarea></label>
  <label>Justificativa rápida<select @change="draft.reason=$event.target.value;draft.confirmed=false"><option value="">Escrever</option><option v-for="x in reasons">{{x}}</option></select></label>
- <label>Justificativa<textarea :maxlength="different(r)?650:1000" v-model.trim="draft.reason" @input="draft.confirmed=false"></textarea></label>
+ <label>Justificativa<textarea :maxlength="different(r)?650:1000" v-model.trim="draft.reason" @input="draft.confirmed=false" placeholder="Ex.: Mesma unidade confirmada em visita"></textarea></label>
  <label><span><input type="checkbox" v-model="draft.confirmed"> Confirmei a identidade e a escolha do principal. Rejeitar o secundário como duplicado sem excluir os originais.</span></label>
  <button :disabled="!draft.confirmed||!draft.keep||draft.reason.length<3||(different(r)&&draft.evidence.length<12)" @click="run('add',r)">Preparar decisão</button><button @click="draft=null">Cancelar</button></template>
  <button v-else :disabled="!!draft||!r.a.ticket||prepared.length>=50||prepared.some(x=>x.item.pair===r.ticket)" @click="edit(r)">Revisar correspondência</button>

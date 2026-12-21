@@ -102,7 +102,7 @@ export const Authenticator = {
  <template v-if="secret"><p>Chave para cadastro manual</p><code>{{secret}}</code><button class="light" @click="cancel">Cancelar configuração</button></template>
  <form v-if="secret||mode==='challenge'" @submit.prevent="verify">
  <label v-if="factors.length>1&&!secret">Dispositivo<select v-model="id"><option v-for="(f,i) in factors" :value="f.id">{{f.friendly_name||'Autenticador '+(i+1)}}</option></select></label>
- <label>Código do autenticador<input required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" v-model.trim="code"></label>
+ <label>Código do autenticador<input placeholder="6 dígitos" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" v-model.trim="code"></label>
  <button :disabled="!id||code.length!==6">Confirmar código</button></form>
  <p>Perdeu o dispositivo? Use o reserva ou solicite a recuperação ao responsável. Trocar a senha mantém a segunda etapa.</p>
  <button v-if="!mode" class="light" @click="revoke">Encerrar outras sessões</button></template>

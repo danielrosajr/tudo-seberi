@@ -35,6 +35,7 @@ export const Intelligence = {
   data() {
     return {
       routes,
+      simple:false, offset:0,
       success: '',
       actions: {
         'Encontrar telefone': 'Telefone',
@@ -108,6 +109,14 @@ export const Intelligence = {
       }
     },
     destination,
+    suggestedStep(r){
+      if(r.conflict) return 3;
+      if(r.state==='pendente') return 5;
+      if(['Atualizar verificação','Pesquisar estabelecimento','Confirmar nome comercial'].includes(r.next_action)) return 1;
+      if(!r.listing_id) return 6;
+      if(r.next_action==='Pronto para publicação') return 9;
+      return r.archived || r.publicar ? 7 : 8;
+    },
     position() {
       return { top: window.scrollY, left: this.$el.querySelector('.scroll')?.scrollLeft || 0 };
     },
@@ -134,7 +143,7 @@ export const Intelligence = {
       this.$nextTick(() => this.$el.querySelector('form.box')?.scrollIntoView());
     },
     invalidate() {
-      this.result = null;
+      this.offset=0; this.result = null;
       this.ready = false;
       this.omitted = [];
       this.report = null;
@@ -193,6 +202,7 @@ export const Intelligence = {
       return 'Preenchido · não verificado';
     },
     async load(page_no = 1, apply = false) {
+      this.offset=0;
       if (this.busy) return;
       if (
         apply &&
@@ -249,6 +259,7 @@ export const Intelligence = {
     },
   },
   template: `<section class="smart"><h1>{{routes[page]}}</h1>
+ <button v-if="page==='acoes'" :disabled="!!review" :aria-pressed="simple" @click="simple=!simple">{{simple?'Ver tabela completa':'O que fazer agora?'}}</button>
  <Reports v-if="!quality"/>
  <label v-if="pairs"><span><input type="checkbox" v-model="assisted" :disabled="preparing||busy"> Revisão assistida com decisão humana por par</span></label>
  <Assisted v-if="pairs&&assisted" :rows="result?.rows||[]" @dirty="preparing=$event" @done="load(num)"/>
@@ -256,10 +267,10 @@ export const Intelligence = {
  <form v-if="!pairs" @submit.prevent="load()"><fieldset :disabled="busy||!!review" @input="invalidate"><div class="grid">
  <label>Prioridade<select v-model="criteria.priority"><option value="">Todas as prioridades</option><option>Alta</option><option>Média</option><option>Baixa</option><option>Revisar</option></select></label>
  <label>Categoria<input placeholder="Todas as categorias" v-model.trim="criteria.area" maxlength="150"></label>
- <template v-if="quality"><label>Pesquisar nome<input v-model.trim="criteria.q"></label>
+ <template v-if="quality"><label>Pesquisar nome<input v-model.trim="criteria.q" placeholder="Ex.: Aurora"></label>
  <label>Situação<select v-model="criteria.state"><option value="">Todas as situações</option><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option></select></label>
  <label>Ordenação<select v-model="criteria.sort"><option value="">Prioridade e compromissos</option><option value="nome">Nome</option><option value="perfil">Perfil mais completo</option></select></label></template>
- <template v-else><label>Município<input v-model.trim="criteria.city" maxlength="100"></label><label>Subcategoria<input v-model.trim="criteria.sub"></label>
+ <template v-else><label>Município<input v-model.trim="criteria.city" maxlength="100" placeholder="Ex.: Vila Exemplo"></label><label>Subcategoria<input v-model.trim="criteria.sub" placeholder="Ex.: Padaria"></label>
  <label v-for="(label,k) in {active:'Ativa na fonte',valid:'CNPJ válido',previous:'Excluir rejeições anteriores',brand:'Com nome fantasia',contact:'Com contato comercial registrado',approved:'Somente aprovados sem ficha',drafts:'Criar fichas comerciais como rascunho para os candidatos aprovados.'}">
  <span><input type="checkbox" v-model="criteria[k]" :disabled="k==='drafts'&&criteria.approved"> {{label}}</span></label></template></div>
  <p v-if="!quality">Conflitos, rejeições atuais e duplicados vinculados ficam fora. Sem nome fantasia utilizável ou categoria, confirme os dados antes de criar a ficha. Somente aprovados gera rascunhos sem nova aprovação.</p>
@@ -272,15 +283,27 @@ export const Intelligence = {
  <p v-if="success" role="status">{{success}}</p>
  <template v-if="result"><fieldset :disabled="busy||!!review">
  <template v-if="quality">
- <p>Indicadores da seleção por nome, categoria, prioridade e situação. Combine pendências clicando nos cartões. As pendências descontam ausências justificadas. Preenchimento não comprova veracidade.</p>
+ <template v-if="simple">
+ <p>Até três sugestões desta página, na ordem dos filtros. Abra uma por vez.</p>
+ <p v-if="!result.rows.length">Sem resultados. Confira os filtros.</p>
+ <article class="box" v-for="r in result.rows.slice(offset,offset+3)" :key="r.ticket">
+ <h2>{{r.nome}}</h2><p>Categoria · {{r.area}} · Prioridade · {{r.priority}}</p>
+ <button v-if="actions[r.next_action]" @click="evaluate(r,actions[r.next_action])">{{r.next_action}}</button>
+ <a v-else :href="'#/admin/assistente?id='+r.ticket+'&passo='+suggestedStep(r)">{{r.next_action}}</a>
+ <div v-if="r.scheduled"><a :href="'#/admin/assistente?id='+r.ticket+'&passo=4'">Conferir compromisso e retorno</a></div>
+ <div><a :href="'#/admin/assistente?id='+r.ticket+'&passo='+(r.listing_id?9:2)">{{r.listing_id?'Conferir autorização e finalizar ficha':'Verificar CNPJ'}}</a></div>
+ </article><div class="line">
+ <button v-if="offset" @click="offset-=3">Sugestões anteriores</button>
+ <button v-if="offset+3<result.rows.length" @click="offset+=3">Outras sugestões</button></div></template>
+ <template v-else><p>Indicadores da seleção por nome, categoria, prioridade e situação. Combine pendências clicando nos cartões. As pendências descontam ausências justificadas. Preenchimento não comprova veracidade.</p>
  <label>Indicadores<select v-model="criteria.mode" @change="load()"><option value="pending">Pendências efetivas</option><option value="raw">Ausência bruta</option></select></label>
  <div class="cards"><button class="box" v-for="k in columns" :aria-pressed="criteria.missing.includes(k)" @click="filter(k)">{{k}} · {{(criteria.mode==='raw'?result.raw:result.counts)?.[k]||0}}</button></div>
  <div class="line"><button v-for="(n,k) in result.groups" class="light" :aria-pressed="criteria.action===k" @click="criteria.action=criteria.action===k?'':k;load()">{{k}} · {{n}}</button><button @click="criteria={priority:'',state:'',sort:'',missing:[],mode:'pending'};load()">Limpar filtros</button></div>
  <details><summary>Escolher colunas</summary><div class="grid"><label v-for="k in columns"><span><input type="checkbox" :value="k" v-model="shown"> {{k}}</span></label></div></details>
  <p>{{total}} resultados · pontuações de cadastro, comercial e perfil. Atualidade avaliada após 180 dias.</p>
  <p v-if="!total">Nenhum cadastro corresponde aos filtros atuais.</p><div class="scroll"><table><thead><tr><th>Empresa</th><th v-for="k in shown">{{k}}</th><th>Completude</th><th>Próxima ação</th></tr></thead>
- <tbody><tr v-for="r in result.rows"><td><a :href="destination(r)">{{r.nome}}</a><br><a :href="destination(r)">{{r.listing_id?'Abrir ficha':'Abrir candidato'}}</a> · {{r.area}} · {{r.priority}}</td><td v-for="k in shown"><button v-if="!['Ficha','Conflito','Desatualizado','Verificação'].includes(k)" class="light" @click="evaluate(r,k)">{{k}} · {{mark(r,k)}}</button><span v-else>{{k}} · {{mark(r,k)}}</span></td><td>Cadastro {{r.registry}}% · Comercial {{r.commercial}}% · Perfil {{r.profile}}%<small>{{r.stage||'Sem verificação'}} · {{r.checked?new Date(r.checked).toLocaleDateString('pt-BR'):'Sem data'}}</small></td>
- <td><button v-if="actions[r.next_action]" @click="evaluate(r,actions[r.next_action])">{{r.next_action}}</button><a v-else :href="r.conflict?'#/admin/conflitos?situacao=aberto&ticket='+r.ticket:destination(r)">{{r.next_action}}</a> <small v-if="r.scheduled">Compromisso pendente</small></td></tr></tbody></table></div></template>
+ <tbody><tr v-for="r in result.rows"><td><a :href="destination(r)">{{r.nome}}</a><br><a :href="destination(r)">{{r.listing_id?'Abrir ficha':'Abrir candidato'}}</a><div>Categoria · {{r.area}}</div><div>Prioridade · {{r.priority}}</div></td><td v-for="k in shown"><button v-if="!['Ficha','Conflito','Desatualizado','Verificação'].includes(k)" class="light" @click="evaluate(r,k)">{{k}} · {{mark(r,k)}}</button><span v-else>{{k}} · {{mark(r,k)}}</span></td><td>Cadastro {{r.registry}}% · Comercial {{r.commercial}}% · Perfil {{r.profile}}%<small>{{r.stage||'Sem verificação'}} · {{r.checked?new Date(r.checked).toLocaleDateString('pt-BR'):'Sem data'}}</small></td>
+ <td><button v-if="actions[r.next_action]" @click="evaluate(r,actions[r.next_action])">{{r.next_action}}</button><a v-else :href="r.conflict?'#/admin/conflitos?situacao=aberto&ticket='+r.ticket:destination(r)">{{r.next_action}}</a> <small v-if="r.scheduled">Compromisso pendente</small></td></tr></tbody></table></div></template></template>
  <template v-else>
  <template v-if="!pairs||!assisted"><h2>Prévia · {{result.total}} analisados</h2><p>{{result.eligible}} elegíveis · {{result.total-result.eligible}} excluídos · {{result.selected}} selecionados em todas as páginas.</p>
  <template v-if="!pairs"><p>{{result.conflicts}} com conflito · {{result.rejected}} com rejeição anterior · {{result.drafts}} rascunhos previstos.</p>

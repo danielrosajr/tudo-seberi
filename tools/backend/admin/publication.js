@@ -6,6 +6,7 @@ import { rpc } from './api.js';
 import { labels, fields, filters, status, formFor, distribution, cover } from './editorial.js';
 
 export const Publication = {
+  props:['target','phase'], emits:['return'],
   components:{ Hint, BusinessCard },
   data: () => ({
     health, labels, fields, filters, cards:[], history:[], versions:[], today:'',
@@ -48,8 +49,10 @@ export const Publication = {
     },
     approved() { return !this.card?.stale && this.card?.event?.action === 'aprovar'; },
   },
-  mounted() { window.addEventListener('beforeunload', this.guard); },
+  mounted() { window.addEventListener('beforeunload', this.guard);
+    if(this.target) this.run(()=>this.reload(this.target)); },
   activated() {
+    if(this.target) return;
     const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
     if (health.editorial && !this.dirty && !this.busy) this.run(async () => {
       await this.reload(id || this.card?.id);
@@ -113,6 +116,7 @@ export const Publication = {
       this.open(rows[rows.indexOf(this.card)+1] || null);
     },
     save(operation) {
+      if (operation==='rascunho' && this.approved && !confirm('Salvar este progresso suspende a aprovação anterior. Continuar?')) return;
       if (operation !== 'rascunho' && !confirm({
         autorizar:'Registrar a autorização privada dos campos selecionados? A aprovação será separada.',
         aprovar:'Aprovar esta revisão para uma próxima distribuição local?',
@@ -129,6 +133,7 @@ export const Publication = {
           reason:operation === 'revogar' ? this.reason.trim() : '', version_name:'editorial-1',
         });
         await this.reload(r.id);
+        if(this.target) this.$emit('return',operation==='aprovar'?'Aprovação editorial registrada. Nenhuma publicação externa.':operation==='autorizar'?'Autorização registrada. Avance para conferir a prévia.':'Decisão registrada no histórico.');
         this.message = operation === 'revogar' ? (health.canGenerate ? 'Autorização revogada. Confira a retirada na prévia coletiva.' :
           'Autorização revogada. A decisão foi registrada no histórico privado.') :
           'Etapa salva no histórico privado. Nenhuma publicação externa.';
@@ -165,7 +170,8 @@ export const Publication = {
  <p v-else class="box">Preparação privada · Registre a autorização comprovada e aprove cada ficha separadamente. Pronta indica preparação concluída. Exportação e geração estão bloqueadas. Não use Publicar na ficha para preparar o catálogo estático.</p>
  <p v-if="error" ref="alert" tabindex="-1" role="alert">{{error}}</p><p role="status">{{busy?'Conferindo dados…':message}}</p>
  <fieldset :disabled="busy" class="editor-controls">
- <div class="cards"><button v-for="key in indicators" class="box" :aria-pressed="filter===key" @click="filter=filter===key?'':key;limit=25">
+ <button v-if="target" @click="allowed() && $emit('return','')">Voltar ao assistente</button>
+ <template v-else><div class="cards"><button v-for="key in indicators"  class="box" :aria-pressed="filter===key" @click="filter=filter===key?'':key;limit=25">
  <b>{{cards.filter(r=>r.tags.includes(key)).length}}</b>{{key}}</button></div>
  <div class="line"><label>Pesquisar na central<input type="search" v-model="q" @input="limit=25" placeholder="Nome, cidade ou categoria"></label>
  <button class="light" @click="filter=q='';limit=25">Limpar filtros</button>
@@ -179,13 +185,13 @@ export const Publication = {
  <a v-if="r.conflict" href="#/admin/conflitos">Resolver duplicidade</a>
  <button v-if="r.id" @click="open(r)" :aria-label="'Revisar '+r.nome">Revisar</button></div></div>
  <button v-if="filtered.length>limit" @click="limit+=25">Mostrar mais</button></div>
- <section class="steps box">
+ </template><section class="steps box">
  <h2 ref="title" tabindex="-1">{{card?card.nome:'Revisão guiada'}}</h2>
  <p v-if="!card">Escolha uma ficha na lista. Para começar com um candidato, confira a fila e crie o rascunho comercial.</p>
  <template v-else>
  <p>{{card.tags.join(' · ')}} · {{form.checks.length}} de 6 etapas · {{dirty?'Alterações não salvas':'Sem alterações locais'}}</p>
  <p v-if="card.stale">A ficha mudou. A autorização anterior não vale para a nova revisão.</p>
- <div class="actions"><a :href="'#/admin/fichas?id='+card.id">Editar ficha</a>
+ <div v-if="!target" class="actions"><a :href="'#/admin/fichas?id='+card.id">Editar ficha</a>
  <a :href="'#/admin/fichas?id='+card.id+'&secao=ofertas'">Produtos e serviços</a>
  <a :href="'#/admin/fichas?id='+card.id+'&secao=perfil'">Horários, contatos e redes</a>
  <a :href="'#/admin/fichas?id='+card.id+'&secao=imagens'">Imagens</a></div>
@@ -199,11 +205,11 @@ export const Publication = {
  <label><input type="checkbox" v-model="form.index"> Autorização para indexação futura</label>
  <p v-if="card.cover && !picture">Confira a capa antes de aprovar imagens.</p>
  <section class="consent"><h3>Autorização privada</h3><Hint topic="direitos"/><Hint topic="validade"/>
- <div class="grid"><label>Responsável pela autorização<input v-model.trim="form.owner" maxlength="100"></label>
+ <div class="grid"><label>Responsável pela autorização<input v-model.trim="form.owner" maxlength="100" placeholder="Ex.: Equipe Aurora"></label>
  <label>Método de obtenção<select v-model="form.method"><option value="">Escolha</option><option v-for="v in ['Presencial','WhatsApp','E-mail','Documento']">{{v}}</option></select></label>
  <label>Data de obtenção<input type="date" :max="today" v-model="form.date"></label>
  <label>Válida até (opcional)<input type="date" :min="today" v-model="form.expires"></label></div>
- <label>Referência privada da evidência<input maxlength="240" v-model.trim="form.evidence"></label>
+ <label>Referência privada da evidência<input maxlength="240" v-model.trim="form.evidence" placeholder="Ex.: Termo de ensaio 03"></label>
  <p>CNPJ ou presença na internet não comprovam autorização. {{health.canGenerate?'Use apenas referências fictícias neste ensaio.':'Indique onde está a prova. Não copie a conversa privada.'}}</p></section>
  <h3>Prévia dos campos selecionados</h3>
  <BusinessCard :business="preview" :detail="true" mode="preview"/>
@@ -211,17 +217,17 @@ export const Publication = {
  <p v-if="missing"  role="status">{{missing}}</p>
  <div class="actions approval"><button class="light" @click="save('rascunho')" :disabled="!dirty || !!reason">Salvar progresso</button>
  <button :disabled="!!missing || !!reason || (!dirty && (approved||card.event?.action==='autorizar'))" @click="save('autorizar')">Registrar autorização</button>
- <button :disabled="!!missing || dirty || card.stale || card.event?.action!=='autorizar'" @click="save('aprovar')">Aprovar ficha</button>
- <button class="light" @click="next">Próxima ficha</button><button class="light" @click="open(null)">Fechar revisão</button></div>
+ <button v-if="phase!==9" :disabled="!!missing || dirty || card.stale || card.event?.action!=='autorizar'" @click="save('aprovar')">Aprovar ficha</button>
+ <button v-if="!target" class="light" @click="next">Próxima ficha</button><button v-if="!target" class="light" @click="open(null)">Fechar revisão</button></div>
  <p v-if="card.event">Último registro · {{card.event.action}}. Salvar novo rascunho suspende a aprovação anterior.</p>
- <div v-if="card.event && card.event.action!=='revogar'"><p>Revogar impede novas inclusões com esta autorização. <span v-if="health.canGenerate">Gere a retirada em seguida.</span> Uma futura inclusão exige nova autorização e aprovação.</p><label>Motivo da revogação<input v-model="reason" maxlength="240"></label>
+ <div v-if="card.event && card.event.action!=='revogar'"><p>Revogar impede novas inclusões com esta autorização. <span v-if="health.canGenerate">Gere a retirada em seguida.</span> Uma futura inclusão exige nova autorização e aprovação.</p><label>Motivo da revogação<input v-model="reason" maxlength="240" placeholder="Ex.: Solicitação registrada pela loja"></label>
  <button :disabled="reason.trim().length<5" @click="save('revogar')">Revogar autorização</button></div>
  <details><summary>Histórico privado de autorizações ({{history.length}})</summary>
  <article v-for="e in history" :key="e.seq"><b>{{e.action}} · {{new Date(e.at_time).toLocaleString('pt-BR')}}</b>
  <p>{{e.form.owner}} {{e.form.method}} {{e.form.date}} {{e.form.evidence}} {{e.reason}}</p>
  <p>{{e.form.fields?.join(', ')}} · Capa {{e.form.rights?'sim':'não'}} · Indexação {{e.form.index?'sim':'não'}} · Validade {{e.form.expires||'não indicada'}}</p></article></details>
  </template></section>
- <section v-if="health.canGenerate" class="release box"><h2 ref="release" tabindex="-1">Distribuição local</h2>
+ <section v-if="!target&&health.canGenerate" class="release box"><h2 ref="release" tabindex="-1">Distribuição local</h2>
  <p>O laboratório gera arquivos privados sem deploy. Revogar exige gerar a retirada. O retorno considera somente aprovações anteriores ainda válidas.</p>
  <div class="actions"><button :disabled="!!dirty" @click="plan()">Prévia coletiva</button>
  <button :disabled="!!dirty || !versions[0]?.parent" @click="plan(versions[0].parent)">Preparar retorno</button>

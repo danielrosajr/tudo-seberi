@@ -90,6 +90,15 @@ async function test() {
   }
   console.log('OK Auth e atribuição pelo proprietário');
   const [member, reviewer, admin] = users;
+  const call = (operation, entry) => admin.api.rpc('panel_write', { operation, entry });
+  const write = async (operation, entry) => ok(await call(operation, entry));
+  const readList = async (section, filters = {}) =>
+    ok(await admin.api.rpc('panel_list', { section, filters }));
+  if(process.env.TEST_ASSISTANT_ONLY==='1') {
+    assert.notEqual(process.env.TEST_RECOVERY,'1');
+    await write('categoria',{nome:'Panificação de ensaio'});
+    return (await import('./test-assistant.mjs')).exercise({admin,ok,readList,sql});
+  }
   ok(await member.api.auth.updateUser({ data: { role: 'admin' } }));
   ok(await member.api.auth.refreshSession());
   const sessions = [guest, ...users.map((u) => u.api)];
@@ -141,6 +150,8 @@ async function test() {
     if (api !== admin.api) {
       await denied(api.rpc('panel_stats'));
       await denied(api.rpc('editorial_read'));
+      await denied(api.rpc("assistant_read",{person:admin.uid}));
+      await denied(api.rpc("assistant_write",{person:admin.uid,seen:"0",changes:{},contract:"cadastro-1"}));
       await denied(api.rpc('editorial_history', {target:'fixture'}));
       await denied(api.rpc('panel_list', { section: 'historico' }));
       await denied(api.rpc('panel_write', { operation: 'categoria', entry: { nome: id } }));
@@ -163,10 +174,6 @@ async function test() {
       !JSON.stringify(row).includes('restrito'),
   );
   assert.ok(ok(await reviewer.api.rpc('review_queue')).length);
-  const call = (operation, entry) => admin.api.rpc('panel_write', { operation, entry });
-  const write = async (operation, entry) => ok(await call(operation, entry));
-  const readList = async (section, filters = {}) =>
-    ok(await admin.api.rpc('panel_list', { section, filters }));
   const second = { ...record, id: id + '-2' };
   assert.equal(ok(await admin.api.rpc('stage_candidates', { records: [second] })).conflicts, 1);
   assert.ok((await decide(admin.api)).error);
@@ -264,6 +271,7 @@ async function test() {
   assert.ok(audit.every(e => e.actor === admin.uid));
   console.log('OK concorrência e auditoria editorial');
   await (await import('./test-intelligence.mjs')).exercise({ sql, admin, ok, guest });
+  if(process.env.TEST_BROWSER) await (await import('./test-assistant.mjs')).exercise({admin,ok,readList,sql});
   const mfa = await (await import('./test-mfa.mjs')).exerciseMfa({ sql, client, key, ok, provision, denied });
   const oldSession = ok(await admin.api.auth.getSession()).session;
   for (const { api } of users) assert.equal((await api.auth.signOut()).error, null);
@@ -282,6 +290,7 @@ test().catch((error) => {
       ?.split('\n')
       .find(
         (s) =>
+          s.includes('test-assistant.mjs') ||
           s.includes('test-mfa.mjs') ||
           s.includes('test-intelligence.mjs') ||
           s.includes('test-work.mjs') ||

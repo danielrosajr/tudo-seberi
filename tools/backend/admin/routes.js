@@ -1,4 +1,5 @@
 export const routes = {
+  assistente: 'Assistente de cadastro',
   inicio: 'Visão geral',
   publicacao: 'Central de publicação',
   triagem: 'Triagem inteligente',

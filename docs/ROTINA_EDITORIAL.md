@@ -2,6 +2,8 @@
 
 ## Antes de começar
 
+Para seguir uma empresa por vez e retomar a etapa nesta aba, use o [Assistente de cadastro](ASSISTENTE.md).
+
 Em 19/12/2026, a operação local e a homologação chegaram a 18 migrações. A Central de Publicação está habilitada para preparação privada na operação. A migração editorial passou para `supabase/migrations` sem alteração do SQL aplicado. O comentário inicial descreve a fase de laboratório. Não reaplique o arquivo manualmente.
 
 Se o painel estiver fechado e o Supabase local já estiver em execução, rode `npm run admin --prefix tools/backend` na raiz do projeto. Aguarde a mensagem de início e mantenha o terminal aberto. Se a central estiver indisponível ou o ambiente indicar dados fictícios, pare e confira o endereço e a versão antes de editar.

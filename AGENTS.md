@@ -45,3 +45,9 @@ Consulte [o relatório 7.1](docs/SEGURANCA_7_1.md), [continuidade](docs/CONTINUI
 Use apenas projetos descartáveis e credenciais sintéticas nos testes de escrita e recuperação. Exija sessão ativa e autorização no banco, valide AAL2 quando aplicável e teste a negativa com sessão revogada. Nunca registre chave TOTP, códigos, senhas ou tokens. Mantenha templates Vue estáticos pré-compiláveis e CSP sem unsafe-eval no painel e catálogo. Não use variáveis de ambiente para redirecionar ferramentas locais a infraestrutura externa.
 
 Consulte [infraestrutura 7.2](docs/INFRA_7_2.md). Mantenha demonstração, painel e ensaios fora da indexação. Preserve o isolamento por projeto e porta mesmo quando o remoto estiver pausado. Não use o monitor como teste de leitura, pois ele expurga diagnósticos.
+
+## Cadastro guiado e sugestões
+
+Mantenha o Assistente de cadastro integrado aos formulários administrativos e à revisão editorial. Apresente uma etapa por vez, com ação, motivo, retorno e próxima etapa. Navegar nunca equivale a aprovar. Preserve a retomada por conta e ambiente, sem gravar valores de formulários no navegador. Ofereça exemplos fictícios e guia rápido junto à ajuda detalhada.
+
+Use a ordem e as pendências de Próximas ações nas sugestões simplificadas. Separe espelho importado, correção justificada e perfil comercial. Atraso só vale para compromisso ativo vencido. Nunca envie mensagens automaticamente. A semelhança de nomes apenas orienta a comparação. Preserve decisões nos dois sentidos do par e exija confirmação para abrir conflitos, corrigir identificadores ou vincular fichas. Teste a retomada, a falta de autorização e a disputa pelo mesmo vínculo em ambiente descartável. Consulte [o roteiro do assistente](docs/ASSISTENTE.md).

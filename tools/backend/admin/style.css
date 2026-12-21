@@ -470,3 +470,32 @@ label:has(input:is([type=radio],[type=checkbox]):disabled) {opacity:.65;cursor:d
 @media(max-height:450px){.tour-controls{position:static}.tour{max-height:55dvh}}
 #app > div:has(.tour) {padding-bottom:50dvh;background:var(--bg)}
 .guide .tour strong,.library strong,.context-help strong {display:inline;font-size:inherit}
+
+.assistant > .box {
+  max-width: 54rem;
+  margin: 1rem auto;
+}
+.assistant fieldset {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+.assistant .line a, td a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.assistant .line a {
+  font-weight: 650;
+  padding: .5rem;
+}
+.assistant progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.assistant .box > h2 { margin: .8rem 0; }
+.assistant fieldset button { margin: .25rem; max-width: 100%; }
+.assistant select { max-width: 100%; }
+.source-data { border-inline-start: .35rem solid var(--muted); }
+.manual-data { border-inline-start: .35rem solid var(--green); background: var(--soft); }
+td > div + div { margin-top: .35rem; }

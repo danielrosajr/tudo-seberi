@@ -21,6 +21,10 @@ try {
   async function tutorial(id) {
     context=id;
     const guide=page.locator('.guide').first();
+    await key('Guia rápido',guide);
+    await guide.getByText('O que faço agora?',{exact:true}).waitFor();
+    await guide.getByText(lessons[id][2][0][2],{exact:true}).waitFor();
+    await key('Fechar guia rápido',guide);
     await key('Como utilizar esta página?',guide);
     for (const [i,step] of lessons[id][2].entries()) {
       if (i) await key('Avançar',guide);

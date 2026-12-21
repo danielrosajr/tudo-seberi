@@ -23,7 +23,7 @@ export function searchHelp(query, page = '') {
 
 export const Guide = {
   props: ['page','owner','compact'],
-  data: () => ({ index:-1, offer:false, modules, lessons, help:false, query:'', module:'', missing:false }),
+  data: () => ({ fast:false, index:-1, offer:false, modules, lessons, help:false, query:'', module:'', missing:false }),
   computed: {
     key() { return ['guia-v2', location.origin, this.owner, this.page].join('/'); },
     task() { return lessons[this.page]; },
@@ -79,6 +79,10 @@ export const Guide = {
  <button type="button" class="light" aria-haspopup="dialog" @click="library" v-if="compact">Consultar ajuda sem sair</button>
  <template v-else>
  <p>{{task[1]}}</p>
+ <button type="button" class="light" :aria-expanded="fast" @click="fast=!fast">{{fast?'Fechar guia rápido':'Guia rápido'}}</button>
+ <section class="box" v-if="fast"><strong>O que faço agora?</strong><p>{{task[2][0][1]}}</p>
+ <b>Onde clico e o que preencho?</b><p>{{task[2][0][2]}}</p>
+ <b>Próxima etapa</b><p>{{task[2][1][1]}}</p></section>
  <button type="button" ref="start" class="light" @click="go(0)">Como utilizar esta página?</button>
  <button type="button" class="light" aria-haspopup="dialog" @click="library">Central de ajuda</button>
  <small v-if="offer && owner"> O tutorial não altera dados. <button type="button" class="light" @click="dismiss">Ocultar dica</button></small>

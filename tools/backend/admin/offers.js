@@ -81,7 +81,7 @@ export const Offers = {
  <p v-if="invalid">Confira nome e descrição antes de salvar.</p>
  <div class="actions"><button :disabled="busy||!!invalid">Salvar oferta</button><button type="button" class="light" :disabled="busy" @click="discard">Cancelar</button></div></form>
  <template v-else>
- <form class="actions" @submit.prevent="page=1;load()"><label>Pesquisar ofertas<input type="search" v-model="q"></label><button :disabled="busy">Buscar</button></form>
+ <form class="actions" @submit.prevent="page=1;load()"><label>Pesquisar ofertas<input type="search" v-model="q" placeholder="Ex.: Aurora"></label><button :disabled="busy">Buscar</button></form>
  <p>{{total}} ofertas</p><div v-for="o in rows"><p>{{o.nome}} · {{o.kind==='produto'?'Produto':'Serviço'}} · {{o.descricao}}</p>
  <div class="actions"><button :disabled="busy" @click="edit(o)">Editar oferta</button><button :disabled="busy" class="light" @click="save(o)">Remover</button></div></div>
  <div class="line"><button :disabled="busy" @click="edit()">Adicionar oferta</button>

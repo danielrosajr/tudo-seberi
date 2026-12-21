@@ -50,7 +50,7 @@ export const Batch = {
  <div v-if="!preview" class="filters">
  <label>Operação<select :disabled="busy" v-model="action" @change="detail=''"><option value="classificar">Classificar</option><option value="rejeitar">Rejeitar</option></select></label>
  <label v-if="action==='classificar'">Categoria<select v-model="detail" :disabled="busy"><option value="">Selecione</option><option v-for="c in categories" :value="c.id">{{c.nome}}</option></select></label>
- <label v-else>Justificativa (3 a 500 caracteres)<textarea maxlength="500" v-model.trim="detail" :disabled="busy"></textarea></label></div>
+ <label v-else>Justificativa (3 a 500 caracteres)<textarea maxlength="500" v-model.trim="detail" :disabled="busy" placeholder="Ex.: Cadastro fora da região"></textarea></label></div>
  <template v-else><h3>Prévia · {{action}} · {{preview.destino}}</h3><p v-for="r in preview.rows">{{r.nome}} · {{r.cidade}} · {{r.categoria||'Sem categoria'}}</p>
  <button :disabled="busy" class="light" @click="preview=null">Voltar</button></template>
  <button :disabled="busy||!detail||(action==='rejeitar'&&detail.length<3)" @click="run">{{busy?'Aguarde…':preview?'Confirmar lote':'Ver prévia'}}</button></section>`,

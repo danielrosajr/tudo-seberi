@@ -17,6 +17,7 @@ test('Suporte usa somente campos permitidos e separa sessão, permissão e incer
     ['TS601', 400, 'BATCH-001'],
     ['TS602', 409, 'VERSION-001'],
     ['23514', 400, 'FORM-001'],
+    ['40001', 409, 'EDIT-001'],
     ['TS604', 400, 'MEDIA-001'],
   ])
     assert.equal(diagnose({ code }, status).report.codigo, 'TS-' + key);

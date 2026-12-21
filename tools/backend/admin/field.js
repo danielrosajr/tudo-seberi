@@ -37,6 +37,14 @@ export const Field = {
     },
   },
   methods: {
+    example(name){
+      return ({nome:'Aurora',municipio:'Vila Exemplo',cep:'00000-000',endereco:'Rua Exemplo, 25',
+        telefone:'(00) 3000-0000',whatsapp:'(00) 90000-0000',site:'https://loja.example',
+        descricao:'Padaria com retirada no balcão',nota:'Confirmar horário na visita',palavras_chave:'pães, bolos',
+        bairro:'Linha Aurora',numero:'S/N',complemento:'Sala 2',link:'https://loja.example/cardapio',
+        pagamentos:'Pix e dinheiro',email:'loja@example.com',instagram:'https://instagram.com/loja_exemplo',facebook:'https://facebook.com/loja_exemplo'
+      })[name] || (this.choices?'08:00-12:00':'Exemplo fictício');
+    },
     change(e) {
       this.seen = true;
       const v = mask(this.name, e.target.value);
@@ -51,8 +59,8 @@ export const Field = {
   },
   template: `<div><label><span>{{label}}<span v-if="required" aria-hidden="true"> *</span></span>
  <select v-if="options||name==='uf'" v-bind="attrs" :value="modelValue" @change="change" @blur="blur"><option value="">Selecione</option><option v-for="o in options||states" :value="o.id||o">{{o.nome||o}}</option></select>
- <textarea v-else-if="['descricao','nota','palavras_chave'].includes(name)" v-bind="attrs" :value="modelValue" @input="change" @change="change" @blur="blur"></textarea>
- <input v-else v-bind="attrs" :list="choices?'list-'+name:null" :inputmode="inputMode" :value="modelValue" @input="change" @change="change" @blur="blur">
+ <textarea :placeholder="example(name)" v-else-if="['descricao','nota','palavras_chave'].includes(name)" v-bind="attrs" :value="modelValue" @input="change" @change="change" @blur="blur"></textarea>
+ <input v-else :placeholder="example(name)" v-bind="attrs" :list="choices?'list-'+name:null" :inputmode="inputMode" :value="modelValue" @input="change" @change="change" @blur="blur">
  </label><Hint :topic="helpTopic || name" field="yes" :required="required"/>
  <datalist v-if="choices" :id="'list-'+name"><option v-for="item in choices" :value="item"></option></datalist>
  <small :id="'hint-'+name" aria-live="polite"><span v-if="seen&&issue" class="issue">{{issue}}</span>

@@ -95,6 +95,7 @@ export function diagnose(error = {}, status, operation, writing = false, version
       TS606: 'EDIT-001',
       42501: 'AUTH-002',
       23505: 'EDIT-001',
+      40001: 'EDIT-001',
       23514: 'FORM-001',
       23502: 'FORM-001',
       22023: 'FORM-001',

@@ -110,6 +110,6 @@ export const Quick = {
  <template v-if="key==='horarios'"><p>Exemplo · 08:00-12:00, 14:00-18:00</p><Field v-for="d in days" :name="d" :label="d" v-model="value[d]" :choices="['Fechado','Agendamento']" :error="validate(d,value[d])"/></template>
  <Field v-else :required="true" :name="key" :label="review.k" v-model="value" :error="issue"/></template>
  <label>Situação da verificação<select v-model="status"><option>Não verificada</option><option value="Nova pesquisa">Solicitar nova pesquisa</option><template v-if="absent&&!editing"><option>Não existe</option><option>Não se aplica</option></template><option v-else>Confirmada</option></select></label>
- <label>Fonte consultada e evidência privada<input v-model.trim="source" maxlength="300" required></label>
+ <label>Fonte consultada e evidência privada<input v-model.trim="source" maxlength="300" required placeholder="Ex.: Informado pelo proprietário via WhatsApp"></label>
  <button :disabled="invalid||source.length<3">{{editing?'Salvar valor e avaliação':'Registrar avaliação'}}</button><button type="button" @click="$emit('cancel')">Cancelar</button></fieldset></form>`,
 };

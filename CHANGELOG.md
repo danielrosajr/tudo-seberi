@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Assistente de cadastro · etapa 7.6
+
+- Dez etapas com retorno aos formulários, retomada por conta na aba, sugestões simplificadas e guia rápido.
+- Fila com rótulos separados, exemplos fictícios, contatos formatados e abertura manual do WhatsApp. Atraso restrito a compromissos ativos vencidos.
+- Migração 20261221000100 para correções justificadas, vínculo exclusivo de rascunhos livres e sugestões de pares com confirmação humana. A aplicação operacional requer autorização própria.
+
 ### Preparação editorial e recuperação conjunta
 
 - Homologação com extensão editorial e geração local de ensaio isolada do laboratório.

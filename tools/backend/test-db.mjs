@@ -192,6 +192,29 @@ try {
   await identity(null);
   await denied('select * from review.history');
   assert.equal(await one('select count(*) from public.businesses'), 2);
+  await identity(admin);
+  await stage([{...record,id:'corrigir',nome:'Unidade fictícia',match_key:'unidade'}]);
+  const current=async()=> (await one(`select public.panel_list('fila','{"q":"Unidade fictícia"}')`)).rows[0];
+  const first=await current();
+  const correct=(cnpj,version=first.versao,contract='cadastro-1')=>db.query(
+    'select public.assistant_write($1,$2,$3,$4)',[first.id,version,JSON.stringify({
+      cnpj,razao:'Empresa simulada',alias:'Loja de teste',reason:'Revisão fictícia',source:'Documento de teste'
+    }),contract]);
+  await assert.rejects(correct('123'));
+  await assert.rejects(correct('12ABC34501DE35'),{code:'23505'});
+  await assert.rejects(correct('',first.versao,'antigo'),{code:'22023'});
+  await correct('11222333000181');
+  await assert.rejects(correct(''),{code:'40001'});
+  const after=await current();
+  assert.equal(after.cnpj,'11222333000181');
+  await assert.rejects(correct('',after.versao));
+  const read=`select public.assistant_read('${first.id}')`;
+  assert.equal((await one(read)).history.length,1);
+  assert.equal((await one(read)).original,null);
+  await identity(reviewer);
+  await denied(read);
+  await assert.rejects(correct('',after.versao),{code:'42501'});
+  console.log('OK identidade, contrato, CNPJ único, histórico, concorrência e permissão');
   await (await import('./test-registry.mjs')).testRegistry(db, identity, admin, reviewer, member);
   await (await import('./editorial/test-db.mjs')).testEditorial(db, identity, admin, reviewer, member);
   console.log('OK transação, idempotência, conflitos, revisão, auditoria e publicação explícita');

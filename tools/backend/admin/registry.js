@@ -100,10 +100,10 @@ export const Registry = {
  <section class="box" v-for="ref in row.referencias"><h3>Referências privadas não verificadas</h3>{{ref.fonte}}<p v-for="(v,k) in ref.valores">{{({fantasia:'Nome fantasia',nome:'Nome de origem',categoria:'Categoria',subcategoria:'Subcategoria',cnae:'CNAE'})[k]}} · {{v}}</p></section><p>Identificação de origem · {{row.base}} · {{row.situacao}}</p>
  <p v-if="error" role="alert">{{error}}</p>
  <div class="compare">
- <section class="box"><h3>{{row.cadastro?'Receita Federal · espelho':'Outra fonte'}}</h3>
+ <section class="box source-data"><h3>{{row.cadastro?'Receita Federal · espelho histórico':'Outra fonte'}}</h3>
  <p>{{row.fonte||'Sem fonte'}} · {{row.municipio}} / {{row.uf}}</p>
  <p v-if="row.cadastro">Situação {{row.cadastro}} na fonte · {{row.unidade}} · abertura {{row.abertura}}</p>
- <p>CNPJ · {{row.cnpj||'Não informado'}}</p><p>Razão social · {{row.razao||'Sem informação'}}</p><p>Nome fantasia · {{row.fantasia||'Sem informação'}}</p>
+ <p>Razão social · {{row.razao||'Sem informação'}}</p><p>Nome fantasia · {{row.fantasia||'Sem informação'}}</p>
  <button v-if="row.fantasia" class="light" @click="search()">Pesquisar nome fantasia ↗</button>
  <template v-if="row.fantasia"><button class="light" v-for="term in ['site oficial','redes sociais','contato comercial']" @click="search(term)">Pesquisar {{term}} ↗</button></template>
  <p v-if="row.cnae">CNAE principal · {{row.cnae}}</p>
@@ -114,14 +114,14 @@ export const Registry = {
  <p>{{row.original}} → {{row.categoria}} {{row.subcategoria}}</p><small>{{row.criterio}}</small>
  <h3>Perfil comercial</h3><p v-if="listing">{{listing.nome}} · {{listing.situacao}} · {{listing.categoria}} · {{listing.descricao}}</p>
  <p v-else>Sem perfil vinculado. Nenhum campo cadastral é copiado automaticamente.</p></section></div>
- <section class="box"><h3>Verificação manual</h3><Hint topic="manual"/>
+ <section class="box manual-data"><p>CNPJ atual · {{row.cnpj||'Não informado'}}</p><h3>Verificação manual · dados privados</h3><Hint topic="manual"/>
  <template v-if="row.acompanhamento"><p>{{row.acompanhamento.etapa}} · {{date(row.acompanhamento.data)}} · {{row.acompanhamento.autor}}</p>
  <p>Fonte · {{row.acompanhamento.fonte}}</p><p>Confirmações · {{row.acompanhamento.confirmado}}</p><p>{{row.acompanhamento.observacoes}}</p><p>Próxima ação · {{row.acompanhamento.proxima}}</p></template>
  <p v-else>Aguardando revisão. Cadastro ativo não confirma atendimento.</p>
  <button v-if="!edit" @click="start">Registrar verificação</button>
  <form v-else @submit.prevent="save"><label>Acompanhamento<select v-model="form.etapa"><option v-for="s in steps">{{s}}</option></select></label>
  <label v-for="(title,k) in {fonte:'Fonte consultada',confirmado:'Informações confirmadas',observacoes:'Observações privadas',proxima:'Próxima ação'}">{{title}}
- <textarea maxlength="1000" v-model.trim="form[k]"></textarea></label>
+ <textarea maxlength="1000" v-model.trim="form[k]" :placeholder="({fonte:'Informado pelo proprietário via WhatsApp',confirmado:'Nome da unidade e endereço',observacoes:'Responsável solicitou retorno amanhã',proxima:'Agendar visita comercial'})[k]"></textarea></label>
  <p v-if="form.etapa==='Verificado'">Informe a fonte e o que foi confirmado, com ao menos três caracteres cada.</p>
  <button :disabled="busy||(form.etapa==='Verificado'&&(form.fonte.length<3||form.confirmado.length<3))">Salvar verificação</button>
  <button class="light" type="button" :disabled="busy" @click="cancel">Cancelar</button></form></section>

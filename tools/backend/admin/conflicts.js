@@ -1,3 +1,4 @@
+import { evidence } from './matching.js';
 import { Guide } from './guide.js';
 import { Hint } from './hints.js';
 import { rpc } from './api.js';
@@ -71,6 +72,9 @@ export const Conflicts = {
     advance: true,
   }),
   computed: {
+    similarity() {
+      return evidence({...this.info.a,comercial:this.info.a.ficha},{...this.info.b,comercial:this.info.b.ficha});
+    },
     sides() {
       return [this.info.a, this.info.b];
     },
@@ -185,6 +189,7 @@ export const Conflicts = {
  <p role="alert" v-if="error">{{error}}</p><p role="status" v-if="busy">Aguarde…</p>
  <template v-if="info">
  <p><b>Por que comparar?</b> {{info.evidencia}}. Nomes e raiz de CNPJ iguais não comprovam identidade.</p>
+ <p v-if="similarity">Confiança na semelhança · {{similarity.level}} · {{similarity.reasons.join(' · ')}}</p>
  <p v-if="info.principal"><b>Principal mantido · {{info.principal===info.a.ticket?'A':'B'}}</b> · {{sides.find(s=>s.ticket===info.principal)?.nome}}. O outro registro foi rejeitado como duplicado.</p>
  <p v-if="info.motivo">Última decisão · {{info.motivo}} · {{new Date(info.data).toLocaleString('pt-BR')}}</p>
  <div class="pair heads"><strong v-for="(side,i) in sides">{{i?'B':'A'}} · {{side.nome}} {{info.principal&&side.ticket===info.principal?'· Principal':''}}</strong></div>
@@ -198,12 +203,12 @@ export const Conflicts = {
  <h3>{{options[choice][0]}}</h3>
  <template v-if="!preview"><template v-if="choice==='mesmo'">
  <p v-if="suggested">Sugestão · {{suggested}} tem maior peso de identificação e vínculos. Verificação vale 8, ficha 6, CNPJ válido 5, vínculos 3, razão social ativa e fantasia 2 cada e CNAE 1. Confira a origem antes de decidir.</p>
- <label v-if="different" class="warning">CNPJs diferentes. Documente a fonte e por que identificam o mesmo estabelecimento (mínimo 12 caracteres).<textarea maxlength="300" v-model="evidence"></textarea></label>
+ <label v-if="different" class="warning">CNPJs diferentes. Documente a fonte e por que identificam o mesmo estabelecimento (mínimo 12 caracteres).<textarea maxlength="300" v-model="evidence" placeholder="Ex.: Documento conferido com a loja"></textarea></label>
  <label class="pick" v-for="(s,i) in sides"><span><input type="radio" v-model="keep" :value="s.ticket" @change="fields=[]"> Manter {{i?'B':'A'}} · {{s.nome}} · {{s.fonte}}</span></label>
  <template v-if="keep"><h3>Referências privadas opcionais</h3>
  <label v-for="k in ['fantasia','nome','categoria','subcategoria','cnae']" v-show="other[k]"><input type="checkbox" :value="k" v-model="fields">{{labels[k]}} · {{other[k]}}</label></template></template>
  <label>Motivo rápido<select @change="reason=$event.target.value"><option value="">Escrever justificativa</option><option v-for="p in presets">{{p}}</option></select></label>
- <label>Justificativa obrigatória<textarea v-model="reason" :maxlength="different?650:1000"></textarea></label>
+ <label>Justificativa obrigatória<textarea v-model="reason" :maxlength="different?650:1000" placeholder="Ex.: Solicitação registrada pela loja"></textarea></label>
  <button :disabled="busy||!ready" @click="run('preview')">Conferir prévia</button>
  <button class="light" :disabled="busy" @click="choice='';reason='';fields=[];keep=null">Voltar</button></template>
  <template v-else><h3>Prévia da decisão</h3>
