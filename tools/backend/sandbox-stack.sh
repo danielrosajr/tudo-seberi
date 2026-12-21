@@ -10,7 +10,6 @@ prepare_stack() {
   [[ -d "$SEBERI_TEST" && ! -L "$SEBERI_TEST" && "$(realpath "$SEBERI_TEST")" != "$PWD" ]]
   mkdir -p "$SEBERI_TEST/supabase/migrations"
   cp supabase/migrations/*.sql "$SEBERI_TEST/supabase/migrations/"
-  cp tools/backend/editorial/[0-9]*_*.sql "$SEBERI_TEST/supabase/migrations/"
   sed -e "s/tudo-seberi/$TEST_PROJECT/" -e "s/5432/$api/g;s/5174/$ui/g" supabase/config.toml > "$SEBERI_TEST/supabase/config.toml"
   grep -Fxq "project_id = \"$TEST_PROJECT\"" "$SEBERI_TEST/supabase/config.toml"
 }

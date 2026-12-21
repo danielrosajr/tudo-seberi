@@ -34,7 +34,6 @@ try {
     await db.exec(await readFile(new URL(file, dir), 'utf8'));
     console.log('OK', file);
   }
-  await db.exec(await readFile(new URL('./editorial/20261219000200_editorial.sql', import.meta.url), 'utf8'));
   await db.exec(`
  insert into auth.sessions(user_id,id,aal) select id,id,'aal1' from auth.users;
  insert into review.roles(user_id,role_name) values ('${admin}','admin'),('${reviewer}','reviewer');

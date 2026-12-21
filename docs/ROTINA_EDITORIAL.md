@@ -1,5 +1,11 @@
 # Preparação privada do catálogo de Seberi
 
+## Antes de começar
+
+Em 19/12/2026, a operação local e a homologação chegaram a 18 migrações. A Central de Publicação está habilitada para preparação privada na operação. A migração editorial passou para `supabase/migrations` sem alteração do SQL aplicado. O comentário inicial descreve a fase de laboratório. Não reaplique o arquivo manualmente.
+
+Se o painel estiver fechado e o Supabase local já estiver em execução, rode `npm run admin --prefix tools/backend` na raiz do projeto. Aguarde a mensagem de início e mantenha o terminal aberto. Se a central estiver indisponível ou o ambiente indicar dados fictícios, pare e confira o endereço e a versão antes de editar.
+
 ## Uma empresa de cada vez
 
 1. Entre no [painel operacional](http://127.0.0.1:5174/). Confira o ambiente antes de preencher. Para praticar, use somente a [homologação fictícia](http://127.0.0.1:5374/) ou o [laboratório](http://127.0.0.1:5574/).
@@ -7,7 +13,7 @@
 3. Confira nome, unidade, município, origem, histórico e vínculos. Se houver conflito, abra **Duplicidades**. Para filiais distintas, escolha **São distintos**. Se faltar prova, escolha **Investigar**. Confirmar correspondência mantém o principal e rejeita o secundário. Confira ambos na prévia.
 4. Em **Comercial**, abra a empresa e registre a conversa em **Interação**. Para visitar, crie também um **Compromisso** com dia, hora, responsável e assunto. Confira a **Agenda**. Após a visita registre o resultado e atualize a verificação manual com a fonte e os fatos confirmados. Mantenha contatos privados fora da ficha.
 5. Se a identidade estiver comprovada, decida individualmente sobre a aprovação cadastral. Abra a ficha vinculada ou use **Criar ficha em branco**. Preencha apenas informações comerciais confirmadas, descrição, horários, ofertas e imagens permitidas. Use **Qualidade cadastral** e **Próximas ações** para conferir o que falta. Não use **Publicar** para preparar o catálogo estático.
-6. Com a extensão habilitada, abra **Revisar autorização e publicação**. Confira os seis itens e a prévia. Se precisar interromper, use **Salvar progresso**. Salvar novo rascunho suspende a aprovação anterior.
+6. Abra **Revisar autorização e publicação**. Confira os seis itens e a prévia. Se precisar interromper, use **Salvar progresso**. Salvar novo rascunho suspende a aprovação anterior.
 7. Quando houver permissão comprovada, registre responsável, método, data, referência privada do documento e eventual vencimento. Marque somente os campos permitidos. Confirme separadamente contatos comerciais, direitos sobre a capa e indexação. Confira se a autorização cobre nome, categoria, município e UF. Sem essa permissão, pare. Não cole o documento ou a conversa no campo de referência.
 8. Use **Registrar autorização**. Leia a prévia novamente antes de **Aprovar ficha**. A preparação operacional termina em **Pronta**. Geração de arquivos, exportação e envio externo permanecem bloqueados na central operacional.
 9. Ao fim do dia, compare **Visão geral**, **Agenda** e os indicadores da central. Retome fichas incompletas, vencidas ou alteradas. Se a permissão for retirada, registre o motivo e revogue imediatamente. Confira o histórico. A revogação não apaga arquivos de versões anteriores.
@@ -16,7 +22,7 @@
 
 | Ambiente | Painel | API e banco | Uso |
 |---|---:|---|---|
-| Operação | 5174 | 54321 e 54322 | Preparação privada após liberação expressa |
+| Operação | 5174 | 54321 e 54322 | Preparação privada habilitada |
 | Homologação | 5374 | 56321 e 56322 | Revisão e geração de ensaio com dados fictícios |
 | Laboratório | 5574 | 57321 e 57322 | Cenários fictícios e versões próprias |
 | Descartável | 5274 | 55321 e 55322 | Testes de escrita, concorrência e recuperação |

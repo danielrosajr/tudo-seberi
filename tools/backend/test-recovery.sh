@@ -29,7 +29,7 @@ tar -xf "$old/checked.tar" -C "$old/plain"
 [[ $(cat "$old/plain/project") == "$TEST_PROJECT" ]]
 cmp "$config" "$old/plain/config.toml"
 diff -qr "$old/supabase/migrations" "$old/plain/migrations"
-for sql in supabase/migrations/*.sql tools/backend/editorial/[0-9]*_*.sql; do
+for sql in supabase/migrations/*.sql; do
   cmp "$sql" "$old/plain/migrations/$(basename "$sql")"
 done
 # Libera as portas da origem sintética. Nenhuma instância persistente é alvo.

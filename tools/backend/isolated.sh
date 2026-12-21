@@ -25,7 +25,18 @@ guide=$!
 cd tools/backend
 node serve.mjs &
 panel=$!
-sleep 2
+# A consulta de status do Supabase pode atrasar a abertura do painel.
+for port in 5274 5275; do
+  deadline=$((SECONDS + 60))
+  until curl --noproxy '*' -fs --max-time 2 -o /dev/null "http://127.0.0.1:$port/"; do
+    kill -0 "$panel" "$guide"
+    if (( SECONDS >= deadline )); then
+      echo "Serviço de teste indisponível na porta $port" >&2
+      exit 1
+    fi
+    sleep 0.5
+  done
+done
 kill -0 "$panel" "$guide"
 node test-gateway.mjs
 query_test(){ docker exec "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 -c "$1"; }

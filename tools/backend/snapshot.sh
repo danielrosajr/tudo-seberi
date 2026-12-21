@@ -31,7 +31,7 @@ mkdir "$out/migrations"
 while read -r version; do
  [[ $version =~ ^[0-9]{14}$ ]]
  shopt -s nullglob
- sql=(supabase/migrations/"$version"_*.sql tools/backend/editorial/"$version"_*.sql)
+ sql=(supabase/migrations/"$version"_*.sql)
  [[ ${#sql[@]} == 1 ]]
  cp "${sql[0]}" "$out/migrations/"
 done <"$out/versions"

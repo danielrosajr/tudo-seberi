@@ -5,7 +5,8 @@
 ### Preparação editorial e recuperação conjunta
 
 - Homologação com extensão editorial e geração local de ensaio isolada do laboratório.
-- Preparação privada condicionada ao esquema operacional, sem rota de distribuição real.
+- Central de Publicação habilitada na operação local após a otimização cadastral e a extensão editorial. A geração de distribuições reais continua bloqueada.
+- Migração editorial incorporada à sequência comum de instalação, testes e recuperação. A suíte isolada aguarda os dois servidores responderem antes de testar o acesso.
 - Cópia cifrada das versões aplicadas, decisões, revogações, mídia, histórico de distribuições, manifestos e recibos. Conferência offline e recuperação sintética em quarentena.
 
 ### Orientação administrativa
