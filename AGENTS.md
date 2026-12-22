@@ -55,3 +55,7 @@ Use a ordem e as pendências de Próximas ações nas sugestões simplificadas. 
 ## Mesclagem assistida
 
 Siga [o roteiro de mesclagem](docs/MESCLAGEM.md). Preserve fontes, autoria, solicitações e identidade fiscal. Teste com dois históricos fictícios, filiais, prévia vencida, reversão e autorização editorial anterior. Nunca transfira consentimento. Restrinja erros estruturados a campos e regras permitidos no cliente.
+
+## Continuidade do cadastro
+
+Siga [o contrato de retomada](docs/CONTINUIDADE_CADASTRO.md). Isole posições e referências por conta e projeto. Não registre texto integral importado no navegador ou no suporte. Diferencie visita, conferência pessoal e decisão efetiva. Preserve a revisão individual de sugestões, o vínculo transacional e o uso de links do Maps apenas para consulta manual. Teste fechamento do navegador, novo login, concorrência e restauração com dados fictícios.

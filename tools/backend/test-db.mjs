@@ -218,6 +218,7 @@ try {
   await (await import('./test-registry.mjs')).testRegistry(db, identity, admin, reviewer, member);
   await (await import('./editorial/test-db.mjs')).testEditorial(db, identity, admin, reviewer, member);
   await (await import('./test-merge.mjs')).testMerge(db,identity,admin,reviewer);
+  await (await import("./test-progress.mjs")).testProgress(db,identity,admin,member,reviewer);
   console.log('OK transação, idempotência, conflitos, revisão, auditoria e publicação explícita');
 } finally {
   await db.close();

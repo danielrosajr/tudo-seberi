@@ -43,3 +43,7 @@ Execute `npm test --prefix tools/backend` para validar a pré-compilação, a co
 ## Cadastros com histórico
 
 Em Duplicidades, abra a [Central de mesclagem](MESCLAGEM.md). Confira os vínculos antes de escolher o principal. Em caso de dúvida, mantenha o par em investigação.
+
+## Retomada e sugestões
+
+Consulte o [roteiro da etapa 7.8](CONTINUIDADE_CADASTRO.md). Demonstre a diferença entre abrir uma etapa e confirmar uma informação. Confira o retorno ao principal e a preservação dos campos não selecionados. Não abra links externos durante os ensaios.

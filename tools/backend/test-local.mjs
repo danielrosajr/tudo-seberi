@@ -115,7 +115,7 @@ async function test() {
   assert.equal(
     sql(`select count(*) from pg_class where relnamespace in
     ('directory'::regnamespace,'review'::regnamespace) and relkind='r' and relrowsecurity`),
-    '19',
+    '20',
   );
   assert.equal(
     sql(`select reloptions @> array['security_invoker=true','security_barrier=true']

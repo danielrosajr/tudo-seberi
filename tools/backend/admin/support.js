@@ -39,7 +39,7 @@ export async function check(write = false) {
     health.canGenerate = health.editorial && v.canGenerate === true;
     health.contract = v.contract;
     health.online = true;
-    health.stale = v.build !== health.build || v.contract !== health.migration || v.front !== 77;
+    health.stale = v.build !== health.build || v.contract !== health.migration || v.front !== 78;
   } catch {
     health.online = false;
     if (write) throw failure({}, 0, 'version');
@@ -100,7 +100,7 @@ export const Support = {
     },
   },
   template: `<section v-if="full" class="box"><h2>Diagnóstico e suporte</h2>
- <p>Painel 0.3.0 · etapa 7.7 · {{h.build}} · servidor {{h.current}}</p><p>Banco {{h.online?'acessível':'sem resposta'}} · contrato {{h.contract||'indisponível'}} · migration necessária {{h.migration}} · {{!h.online?'sem confirmação':h.stale?'incompatível':'compatível'}}</p>
+ <p>Painel 0.3.0 · etapa 7.8 · {{h.build}} · servidor {{h.current}}</p><p>Banco {{h.online?'acessível':'sem resposta'}} · contrato {{h.contract||'indisponível'}} · migration necessária {{h.migration}} · {{!h.online?'sem confirmação':h.stale?'incompatível':'compatível'}}</p>
  <p v-for="(ok,name) in checks">{{name}} · {{ok?'disponível':'sem resposta'}}</p>
  <button @click="test">Verificar serviços</button><h3>Erros desta página e histórico protegido</h3><p>Memória da aba e cópias administrativas locais · até 100 eventos por 7 dias, com limpeza em consultas, registros e no monitor local quando agendado. Horários em UTC. A auditoria é independente.</p>
  <p v-if="h.unsaved">Não foi possível sincronizar todos os diagnósticos locais.</p><div class="grid"><label>Módulo, operação ou código<input placeholder="Ex.: TS-SYS-001" v-model="query"></label><label>Data<input type="date" v-model="day"></label><label>Gravidade<select v-model="level"><option value="">Todas</option><option>alta</option><option>aviso</option></select></label>

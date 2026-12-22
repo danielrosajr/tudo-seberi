@@ -35,7 +35,7 @@ const Workspace = {
   },
   template: ` <div class="shell"><aside><strong><img src="/logo.svg" width="40" alt=""> Tudo Seberi</strong>
  <nav aria-label="Administração"><template v-for="(label,key) in routes"><a v-if="state.role==='admin'||key==='fila'" :href="'#/admin/'+key" :aria-current="key===page?'page':null">{{label}}</a></template></nav></aside>
- <main><header><span class="eyebrow">Local · 7.7 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
+ <main><header><span class="eyebrow">Local · 7.8 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
  <button class="light" @click="$emit('theme')">{{dark?'Modo claro':'Modo escuro'}}</button><button class="light" @click="$emit('out')" >Sair</button></header>
  <details @toggle="security=$event.target.open"><summary>Segurança da conta · Autenticador</summary><template v-if="security"><Guide page="mfa" :owner="state.owner"/><Authenticator/></template></details>
  <Guide :page="page" :key="hash" :owner="state.owner"/>

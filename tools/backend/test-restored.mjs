@@ -26,12 +26,20 @@ if (process.env.TEST_BROWSER) {
   const rows=(await api.rpc('panel_list',{section:'fila',filters:{municipio:'Vila Guia'}})).data.rows;
   assert.equal(rows.length,2);
   const guided=rows.find(x=>x.ficha);
+  const progress=(await api.rpc("assistant_progress")).data.find(p=>p.id===guided.id);
+  assert.equal(progress.step,10);
+  assert.ok(progress.visited.includes(6));
+  assert.ok(progress.identity_done);
   assert.equal(guided.conflito,false);
   const meta=(await api.rpc('assistant_read',{person:guided.id})).data;
   assert.equal(meta.manual.alias,'Drogaria de ensaio');
   assert.equal(meta.history.length,1);
   const state = (await api.rpc('editorial_read')).data;
-  assert.equal(state.cards.find(x=>x.id===guided.ficha).event.action,'aprovar');
+  const recovered=state.cards.find(x=>x.id===guided.ficha);
+  assert.equal(recovered.event.action,'aprovar');
+  // A restauração lógica pode mudar xmin. Nunca validar uma revisão diferente pela posição do roteiro.
+  assert.equal(progress.authorized,recovered.revision===recovered.event.revision);
+  console.log('OK posição, marca pessoal e revalidação independente da revisão editorial');
   const card = state.cards.find(r=>r.nome==='Padaria de ensaio');
   assert.equal(card.event.action,'revogar');
   const audit = (await api.rpc('editorial_history',{target:card.id})).data;

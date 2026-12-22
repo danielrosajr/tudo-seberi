@@ -1,3 +1,4 @@
+import { Suggestions } from './suggestions.js';
 import { Hint } from './hints.js';
 import { BusinessCard } from '/src/components/business-card.js';
 import { check, failure } from './support.js';
@@ -51,10 +52,10 @@ export function validate(k, v) {
 }
 export const Profile = {
   props: ['id', 'row'],
-  components: { Hint, Field, BusinessCard },
+  components: { Suggestions, Hint, Field, BusinessCard },
   emits: ['busy', 'dirty', 'changed'],
   data: () => ({
-    card: null,
+    importing:false,card: null,
     fields,
     days,
     options,
@@ -76,7 +77,7 @@ export const Profile = {
       );
     },
     dirty() {
-      return this.form && this.initial !== JSON.stringify(this.form);
+      return this.importing || this.form && this.initial !== JSON.stringify(this.form);
     },
   },
   watch: {
@@ -195,6 +196,12 @@ export const Profile = {
         await this.load();
       });
     },
+    apply(values){
+      for(const [key,value] of Object.entries(values)){
+        if(days.includes(key))this.form.horarios[key]=value;
+        else this.form[key]=value;
+      }
+    },
     save() {
       if (this.invalid || !confirm('Salvar informações públicas e retornar a rascunho?')) return;
       this.run(async () => {
@@ -209,11 +216,11 @@ export const Profile = {
   template: `<details class="box"><summary>Endereço, links, horários, características e imagens</summary>
  <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p><p v-if="busy" role="status">Processando…</p>
  <template v-if="form"><button :disabled="busy" @click="showCard">Visualizar perfil completo</button><BusinessCard v-if="card" :business="card" mode="preview" :detail="true"/>
- <form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
+ <Suggestions :form="form" @apply="apply" @dirty="importing=$event"/><form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
  <h3>Horários confirmados</h3><Hint topic="horarios"/><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>
  <div class="grid"><Field v-for="day in days" :name="day" :label="day" v-model="form.horarios[day]" :choices="['Fechado','Agendamento']" :error="validate(day,form.horarios[day])"/></div>
  <h3>Características</h3><small>Opcional. Escolha Sim ou Não apenas após conferir, por exemplo se há entrega. Em caso de dúvida, deixe Não informado para evitar uma promessa incorreta.</small><div class="grid"><label v-for="k in options">{{k}}<select v-model="form.opcoes[k]"><option :value="undefined">Não informado</option><option>Sim</option><option>Não</option></select></label></div>
- <button :disabled="busy||invalid||!dirty">Salvar complementos</button></form>
+ <button :disabled="busy||importing||invalid||!dirty">Salvar complementos</button></form>
  <h3 ref="images">Imagens autorizadas</h3><Hint topic="fotos"/><p>Salve os complementos antes de enviar imagens. PNG, JPEG ou WebP, até 6 MB e 16 megapixels por arquivo.</p>
  <label>Posição<select v-model="slot"><option v-for="(v,k) in slots" :value="k">{{v}}</option></select></label>
  <input type="file" aria-label="Imagem autorizada" :disabled="busy||dirty" accept="image/png,image/jpeg,image/webp" @change="if($event.target.files.length)upload($event.target.files[0]);$event.target.value=''">

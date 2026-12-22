@@ -4,6 +4,8 @@
 
 ## Trabalho diário
 
+Na etapa 7.8, abra **Assistente de cadastro → Continuar de onde parei**. A [retomada por conta, criação direta e comparação de sugestões](docs/CONTINUIDADE_CADASTRO.md) usa a migração 20261223000100. Guarde a etapa e salve os formulários antes de sair.
+
 Veja como [comparar cadastros com histórico e revisar nomes alternativos](docs/MESCLAGEM.md). A central da etapa 7.7 depende da migração 20261222000100, com autorização específica.
 
 Comece pelo [Assistente de cadastro](docs/ASSISTENTE.md). Na fila, escolha **Cadastro guiado**. Em Próximas ações, use **O que fazer agora?** para ver até três sugestões. Correções estruturadas, busca ampliada e vínculo de rascunhos livres dependem da migração local 20261221000100, sujeita a autorização específica.

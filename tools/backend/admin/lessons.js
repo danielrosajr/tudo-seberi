@@ -1,10 +1,12 @@
 // Cada roteiro descreve uma tarefa. Cada passo reúne alvo, motivo, instrução e verificação.
 export const lessons = {
-  assistente:['Preparar uma empresa','Para revisar uma unidade por vez, escolha na fila ou retome nesta aba. Salve antes de sair.',[
+  assistente:['Preparar uma empresa','Para revisar uma unidade por vez, escolha na fila ou abra Continuar de onde parei. Salve antes de sair.',[
     ['.assistant h1','Confira onde está.','Abra Assistente de cadastro para continuar uma revisão.','Se não houver etapa salva, comece pela fila.'],
     ['.assistant a','Localize a unidade.','Clique em Escolher na fila e depois em Cadastro guiado na linha desejada.','Confira a cidade. Se houver homônimos, compare os dados antes de aprovar.'],
     ['.assistant .line','Separe nome público e nomes de origem.','Na etapa 2, revise nomes alternativos, um por linha. Na ficha da etapa 7, use Editar para mudar o nome comercial.','Razão social e fantasia de origem continuam no espelho. Na autorização, marque a pesquisa pública somente com permissão comprovada.'],
-    ['.assistant .line','Retome sem repetir decisões.','Use Retomar nesta aba ou avance pelo roteiro. Abra o formulário indicado e confirme só os dados comprovados.','O formulário salvo volta ao roteiro. Avançar não aprova. Sem autorização, salve o progresso e pare.'],
+    ['.assistant .line','Retome sem repetir decisões.','Em Continuar de onde parei, escolha Retomar cadastro. Confira a última atividade e a próxima ação. Abra o formulário indicado e confirme só os dados comprovados.','O formulário salvo volta ao roteiro. Avançar não aprova. Sem autorização, salve o progresso e pare.'],
+    ['.assistant .line','Evite perfis em duplicidade.','Na etapa 6, confira os rascunhos locais. Se não houver um da mesma unidade, clique em Criar perfil comercial.','Revise nome, categoria, cidade e UF. Clique em Salvar e compare possíveis coincidências antes de confirmar. O perfil fica em rascunho.'],
+    ['.assistant .line','Aproveite dados com permissão.','Abra Importar ou sugerir dados no formulário. Cole texto da empresa, compare e marque os valores desejados.','Aplicar altera apenas o formulário. Corrija divergências e salve. Para consultar o Maps, guarde o link em Referências privadas.'],
   ]],
   inicio: ['Escolher o trabalho do dia', 'Comece aqui para localizar trabalho acumulado. Abra um total e escolha um registro antes de decidir.', [
     ['.content .cards a','Localize a fila que precisa de atenção.','Em Candidatos, compare pendentes, aprovados e rejeitados. Abra Pendentes para conferir, por exemplo, uma padaria nova.','A lista abre filtrada. Se estiver vazia, confira a base e os filtros antes de concluir que acabou.'],
@@ -15,7 +17,7 @@ export const lessons = {
     ['.filters select','Evite revisar o registro errado.','Escolha a situação pendente e pressione Pesquisar. Se disponível, filtre por cidade ou nome, como Padaria Aurora.','Espere a lista filtrada. Se faltar alguém, limpe os filtros e confira a base.'],
     ['tbody button','Confira se o negócio existe e é único.','Para seguir o roteiro, clique em Cadastro guiado. Para uma revisão avulsa, clique em Abrir. Compare município, nome fantasia e origem. Consulte a verificação manual e os conflitos disponíveis.','Se duas lojas tiverem o mesmo nome, confira a unidade. Deixe pendente se ainda houver dúvida.'],
     ['tbody button','Separe a decisão cadastral da divulgação.','Nos detalhes, escolha Aprovar e confira o nome antes de Confirmar. Para rejeitar, escolha o motivo verdadeiro.','O registro muda de situação. Se a aprovação estiver bloqueada, encaminhe o conflito para Duplicidades.'],
-    ['.filters select','Continue o cadastro sem expor dados de origem.','Procure o aprovado. Como administrador, abra a ficha vinculada ou escolha Criar ficha em branco e preencha dados comerciais confirmados.','Confira o vínculo depois de salvar. Sem permissão, peça ao administrador. Nada é publicado pela aprovação.'],
+    ['.filters select','Continue o cadastro sem expor dados de origem.','Procure o aprovado. Como administrador, abra a ficha vinculada ou escolha Criar perfil comercial e preencha dados comerciais confirmados.','Confira o vínculo depois de salvar. Sem permissão, peça ao administrador. Nada é publicado pela aprovação.'],
   ]],
   triagem: ['Revisar um grupo e criar rascunhos', 'Use quando vários candidatos seguem o mesmo critério. Comece com um grupo pequeno e confira a seleção inteira.', [
     ['.smart form select','Delimite o grupo de trabalho.','Selecione a prioridade e informe o município, por exemplo Seberi. Confira os filtros de atividade, CNPJ e rejeições anteriores.','A situação da fonte é histórica. Se precisar de análise individual, volte à fila.'],

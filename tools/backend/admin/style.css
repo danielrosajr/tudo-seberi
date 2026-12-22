@@ -506,3 +506,12 @@ td > div + div { margin-top: .35rem; }
 .merge .pair > * { min-width: 0; overflow-wrap: anywhere; }
 .merge .pair { margin: .4rem 0; }
 .merge .difference label { background: var(--soft); padding: .4rem; }
+.assistant .checkpoint,.suggestions .difference {
+  padding: .7rem;
+  border-inline-start: .25rem solid var(--green);
+  background: var(--soft);
+  margin-block: .55rem;
+}
+.assistant article a,.assistant .line a {display:inline-block;padding:.65rem .25rem}
+.assistant fieldset,.suggestions {min-width:0;max-width:100%}
+.suggestions textarea {min-height:7rem}

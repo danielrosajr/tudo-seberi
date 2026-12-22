@@ -1,4 +1,6 @@
 export const hints = {
+  reference:['assistente','Referência privada','Opcional. Guarde o link HTTPS da unidade, como https://share.google/exemplo. Confira o destino antes de abrir uma aba externa. Evite links com dados pessoais. A localização deve vir da empresa. Não copie textos ou fotos do Maps.'],
+  suggestions:['assistente fila fichas','Comparar sugestões','Opcional. Cole dados comerciais com direito de reutilização. Exemplo fictício em JSON {"nome":"Padaria Aurora"}. Use apenas campos da mesma unidade. Uma divergência pode indicar outra filial. Aplicar não valida nem publica.'],
   account:['login','E-mail da conta','Use o endereço cadastrado nesse ambiente, no formato pessoa@example.test. Um erro impede o acesso ou o recebimento da recuperação. Não use o contato de uma loja no lugar da sua conta.'],
   nome:['fichas categorias','Nome visível','Use a identificação escolhida para a loja, categoria ou oferta. Exemplo fictício: Padaria Aurora. Não cole a razão social sem conferir como a empresa se apresenta.'],
   parent_id:['categorias','Categoria superior','Grupo que reúne atividades. Exemplo: Alimentação para Padarias. Deixe vazio para um grupo principal. Um vínculo errado dificulta localizar a atividade.'],

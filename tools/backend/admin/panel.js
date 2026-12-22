@@ -299,7 +299,7 @@ export const Panel = {
  <div>Conflito aberto · {{r.conflito?'Sim':'Não'}}</div></template>
  <div v-if="r.publicada">Envolve publicação</div><div v-if="r.ficha">Ficha vinculada</div></td>
  <td><button class="light" @click="selected=r">Abrir</button>
- <div v-if="admin&&['fila','comercial'].includes(page)"><a :href="'#/admin/assistente?id='+r.id+'&passo=1'">Cadastro guiado</a></div></td></tr></tbody></table>
+ <div v-if="admin&&['fila','comercial'].includes(page)"><a :href="'#/admin/assistente?id='+r.id">Cadastro guiado</a></div></td></tr></tbody></table>
  <p v-if="!busy&&!rows.length">Nenhum registro encontrado.</p>
  <div class="line"><button class="light" :disabled="busy||num===1" @click="num--;load()">Anterior</button><small>{{total}} registros · pág. {{num}} de {{Math.max(1,Math.ceil(total/filters.size))}}</small>
  <button class="light" :disabled="busy||num*filters.size>=total" @click="num++;load()">Próxima</button></div></section>

@@ -58,7 +58,7 @@ for (const file of [
   'offers.js',
   'batch.js',
   'registry.js',
-  'assistant.js', 'matching.js', 'merge.js',
+  'assistant.js', 'matching.js', 'suggestions.js', 'merge.js',
   'profile.js',
   'work.js',
   'conflicts.js',
@@ -128,7 +128,7 @@ createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) 
       return res.end();
     }
     const build = revision();
-    return res.end(JSON.stringify({ build, front: 77, editorial, canGenerate, contract: backend.ok ? await backend.json() : null }));
+    return res.end(JSON.stringify({ build, front: 78, editorial, canGenerate, contract: backend.ok ? await backend.json() : null }));
   }
   if (path === '/editorial' && publish) return publish(req, res, settings, revision());
   if (path === '/media' && req.headers.host === '127.0.0.1:' + port) {

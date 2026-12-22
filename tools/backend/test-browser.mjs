@@ -219,7 +219,7 @@ export async function browserTests([member, reviewer, admin]) {
       .last()
       .waitFor();
     await openRow();
-    await button('Criar ficha em branco').click();
+    await button('Criar perfil comercial').click();
     assert.equal(await page.getByLabel('Nome comercial').inputValue(), '');
     await button('Fechar').click();
     console.log('OK aprovação sem cópia de dados privados');

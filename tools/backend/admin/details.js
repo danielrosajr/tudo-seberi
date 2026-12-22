@@ -1,3 +1,4 @@
+import { Suggestions } from './suggestions.js';
 import { Guide } from './guide.js';
 import { health } from './support.js';
 import { Profile } from './profile.js';
@@ -21,8 +22,8 @@ const fields = {
   palavras_chave: 'Palavras-chave',
 };
 export const Details = {
-  components: { Guide, Profile, Work, Field, Offers, Registry },
-  props: ['row', 'section', 'admin', 'guided', 'previous', 'next'],
+  components: { Suggestions, Guide, Profile, Work, Field, Offers, Registry },
+  props: ['direct','row', 'section', 'admin', 'guided', 'previous', 'next'],
   emits: ['close', 'refresh', 'step', 'linked'],
   data: () => ({
     health,
@@ -31,7 +32,7 @@ export const Details = {
     offerDirty: false,
     cities: [],
     filter: '',
-    loading: false,
+    importing:false,preview:null,distinct:false,loading: false,
     rejection: '',
     profileDirty: false,
     workDirty: false,
@@ -48,7 +49,7 @@ export const Details = {
   computed: {
     dirty() {
       return (
-        this.offerDirty ||
+        this.importing || this.offerDirty ||
         this.profileDirty ||
         this.workDirty ||
         this.reason !== '' ||
@@ -62,6 +63,11 @@ export const Details = {
         if (problem(key, this.form[key], ['nome', 'uf', 'municipio'].includes(key))) return fields[key];
       }
       return this.categoryError;
+    },
+    localData(){
+      if(!this.form.origem||/maps|google|mapas/i.test(this.row.fonte||''))return null;
+      const r=this.row;
+      return {nome:r.fantasia||(!r.razao?r.nome:''),municipio:r.municipio,uf:r.uf,categoria:r.categoria,endereco:r.endereco,cep:r.cep};
     },
     categoryError() {
       if (this.section === 'categorias')
@@ -78,7 +84,7 @@ export const Details = {
     blocked() {
       return (
         this.busy ||
-        this.loading ||
+        this.importing || this.loading ||
         !!this.issue ||
         (this.task === 'rejeitado' && !this.rejection) ||
         (this.task === 'publicar' && !this.authorized) ||
@@ -96,6 +102,7 @@ export const Details = {
     window.addEventListener('beforeunload', this.unload);
     window.addEventListener('hashchange', this.guard, true);
     this.$refs.dialog.showModal();
+    if(this.direct) await this.start(this.row.origem);
     if (this.guided===4 && this.$refs.history) {
       this.$refs.history.open=true;
       this.$refs.history.scrollIntoView();
@@ -131,7 +138,13 @@ export const Details = {
           this.changed ? 'Perfil atualizado. Ficha em rascunho.' : '',
         );
     },
-    check() {
+    entry(){
+      return Object.fromEntries(Object.entries(this.form).map(([k,v])=>[k,canonical(k,v)]));
+    },
+    profile(confirmation=null){
+      return rpc('assistant_profile',{target:this.row.id,seen:this.row.versao,entry:this.entry(),confirmation});
+    },
+    async check() {
       if (this.blocked) {
         this.$refs.dialog
           .querySelector(
@@ -139,6 +152,14 @@ export const Details = {
           )
           ?.focus();
         return;
+      }
+      if(this.form.origem){
+        this.busy=true;this.error='';this.distinct=false;
+        try{this.preview=await this.profile();}
+        catch(e){
+          if(!e.missingProgress){this.error=e.message;return;}
+          this.preview=null;
+        }finally{this.busy=false;}
       }
       this.task = this.section === 'categorias' ? 'categoria' : 'salvar';
     },
@@ -209,7 +230,10 @@ export const Details = {
       this.error = '';
       try {
         const op = this.task;
-        if (['aprovado', 'rejeitado'].includes(op)) {
+        if(op==='salvar'&&this.preview){
+          if(this.preview.matches.length&&!this.distinct)return;
+          await this.profile(this.preview.token);
+        } else if (['aprovado', 'rejeitado'].includes(op)) {
           await rpc('decide_candidate', {
             candidate_id: this.row.origem,
             decision: op,
@@ -219,7 +243,7 @@ export const Details = {
         } else {
           const entry =
             op === 'salvar'
-              ? Object.fromEntries(Object.entries(this.form).map(([k, v]) => [k, canonical(k, v)]))
+              ? this.entry()
               : op === 'categoria'
                 ? { id: this.row.id, nome: canonical('nome', this.form.nome), parent_id: this.form.parent_id }
                 : op === 'nota'
@@ -257,7 +281,14 @@ export const Details = {
  <p v-if="task==='despublicar'||task==='arquivar'">A ficha sai do guia dinâmico. {{task==='arquivar'?'Restaurar permite editar novamente, sem publicar.':'Para voltar, confira a autorização e publique de novo.'}} Confira a retirada na distribuição estática separadamente.</p>
  <p v-if="task==='restaurar'">A ficha arquivada volta para edição e continua fora do guia até uma nova publicação.</p>
  <p v-if="task==='categoria'">Confira o nome e o grupo superior. Alterar uma categoria compartilhada pode mudar como várias empresas aparecem no guia.</p>
- <p v-if="task==='salvar'">A edição retira a ficha do catálogo até nova publicação.</p>
+ <section v-if="task==='salvar'&&form.origem">
+ <b>Vincular {{form.nome}} a {{row.nome}} · {{form.municipio}} / {{form.uf}}</b>
+ <p>Confirme a unidade. O vínculo é permanente no painel. O perfil ficará em rascunho.</p>
+ <p v-if="!preview" role="alert">Banco anterior à 7.8. A pesquisa automática de coincidências está indisponível. Volte e confira manualmente os perfis da unidade antes de confirmar.</p>
+ <template v-if="preview?.matches.length"><p role="alert">Há perfis semelhantes neste município. Se for a mesma unidade, feche e procure o perfil existente na etapa 6.</p>
+ <p v-for="d in preview.matches">{{d.nome}} · {{d.endereco||'Sem endereço'}} · {{d.available?'Disponível para vínculo':d.archived?'Arquivado':'Verificar vínculo'}}</p>
+ <label><input type="checkbox" required v-model="distinct"> Conferi que são unidades diferentes.</label></template></section>
+ <p v-else-if="task==='salvar'">A edição retira a ficha do catálogo até nova publicação.</p>
  <p v-if="task==='mesmo'">A correspondência fica registrada sem juntar fichas. Rejeite o candidato redundante.</p>
  <template v-if="task==='rejeitado'"><label>Motivo da rejeição<select required v-model="rejection"><option value="">Selecione</option><option v-for="r in ['Estabelecimento encerrado','Fora da região atendida','Atividade não pertinente ao guia','Cadastro incorreto','Registro de teste','Outro motivo']">{{r}}</option></select></label>
  <p>Para rejeitar como duplicado, escolha o principal em Duplicidades. Rejeitar conserva o histórico.</p>
@@ -273,7 +304,10 @@ export const Details = {
  <Field name="nome" label="Nome da categoria" :required="true" :error="categoryError" v-model="form.nome"/>
  <Field name="parent_id" label="Categoria superior (opcional)" :options="categories.filter(c=>!c.parent_id&&c.id!==row.id)" v-model="form.parent_id"/>
  </template>
- <template v-else><p>Informação comercial · poderá aparecer após aprovação. Edite o nome comercial para alterar o nome público. Isso não altera a razão social nem o nome fantasia oficial. Revise a autorização após salvar. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
+ <template v-else><Suggestions v-if="!loading" :form="form" :categories="categories"
+ :local="localData"
+ :origin="'Cadastro local · '+(row.fonte||'origem a conferir')" @dirty="importing=$event" @apply="Object.assign(form,$event)"/>
+ <p>Informação comercial · poderá aparecer após aprovação. Edite o nome comercial para alterar o nome público. Isso não altera a razão social nem o nome fantasia oficial. Revise a autorização após salvar. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
  <label>Filtrar categorias<input v-model="filter" type="search" placeholder="Ex.: Aurora"></label>
  <Field name="categoria" label="Categoria" :required="true" v-model="form.categoria" :options="options" :error="categoryError"/>
  <p v-if="!loading&&!categories.length">Cadastre uma categoria antes de salvar.</p>
@@ -281,7 +315,7 @@ export const Details = {
  <h3>Prévia pública</h3><p>{{form.nome}} · {{form.municipio}} {{form.uf}}</p><p>{{form.descricao}}</p></template>
  <p v-if="issue" role="status">{{dirty?'Para salvar, confira '+issue:'Preencha os campos obrigatórios para salvar.'}}</p>
  <button type="button" v-if="issue" class="light" @click="check">Ir ao campo</button>
- <button :disabled="blocked">Salvar</button></form>
+ <small v-if="importing">Aplique ou descarte as sugestões antes de salvar.</small><button :disabled="blocked||importing">Salvar</button></form>
  <template v-else>
  <a v-if="!guided && health.editorial && admin && section==='fichas' && row.id && !dirty && !busy" :href="'#/admin/publicacao?id='+encodeURIComponent(row.id)">Revisar autorização e publicação</a>
  <section v-if="section==='fichas'" class="box"><small>Prévia do perfil público</small><h2>{{row.nome}}</h2>{{row.categoria}} · {{row.municipio}} / {{row.uf}}<p>{{row.descricao}}</p><p v-for="k in ['endereco','telefone','whatsapp','site']">{{row[k]}}</p></section>
@@ -300,7 +334,7 @@ export const Details = {
  <dl><template v-for="(value,k) in row"><template v-if="!['acompanhamento','referencias','versao','duplicado'].includes(k)&&value!==null&&value!==''"><dt>{{label(k)}}</dt><dd>{{k==='cnpj'||k==='cnpj_anterior'?mask('cnpj',value):typeof value==='boolean'?(value?'Sim':'Não'):value}}</dd></template></template></dl></details>
  <div class="actions" v-if="admin&&!changed&&!offerDirty&&!workDirty&&!profileDirty&&!busy">
  <template v-if="section==='fila'&&row.situacao==='pendente'"><button :disabled="row.conflito" @click="task='aprovado'">Aprovar</button><button class="light" @click="task='rejeitado'">Rejeitar</button></template>
- <button v-if="section==='fila'&&row.situacao==='aprovado'&&!row.ficha" @click="start(row.origem)">Criar ficha em branco</button>
+ <button v-if="section==='fila'&&row.situacao==='aprovado'&&!row.ficha" @click="start(row.origem)">Criar perfil comercial</button>
  <button v-if="section==='fila'&&row.situacao==='rejeitado'&&!row.duplicado" @click="task='recuperar'">Recuperar candidato</button>
  <a v-if="row.duplicado" :href="'#/admin/conflitos?ticket='+row.id">Reabrir duplicidade para recuperar</a>
  <button v-if="section==='fila'&&row.ficha&&!guided" @click="$emit('linked',row.ficha)">Abrir ficha comercial</button>

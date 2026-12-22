@@ -2,6 +2,12 @@
 
 ## Em preparação · v0.3.0
 
+### Continuidade do cadastro · etapa 7.8
+
+- Progresso por conta e estabelecimento, retomada após novo login, revalidação de etapas e retorno ao principal.
+- Criação direta com comparação de perfis anteriores, confirmação e vínculo em transação.
+- Referência privada para Maps e comparação seletiva de dados locais, texto, JSON e vCard, sem chamadas a APIs externas.
+
 ### Mesclagem assistida · etapa 7.7
 
 - Comparação por campo, prévia, confirmação, histórico privado e reversão protegida. O cadastro guiado acompanha o principal.

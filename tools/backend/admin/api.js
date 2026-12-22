@@ -12,7 +12,7 @@ persist(async (event_data) => {
   return data;
 });
 export async function rpc(name, args = {}) {
-  const write = name==='merge_pair' ? !!args.confirmation :
+  const write = name==='assistant_progress' ? !!args.target : name==='assistant_profile' ? !!args.confirmation : name==='merge_pair' ? !!args.confirmation :
     name==='resolve_pair' ? !!args.confirmation :
     [
       'check_field',
@@ -41,6 +41,9 @@ export async function rpc(name, args = {}) {
   }
   const { data, error, status } = response;
   if (error) {
+    // Instalações anteriores podem ainda não oferecer o contrato de continuidade.
+    if (error.code==='PGRST202' && (name==='assistant_progress'||name==='assistant_profile'&&!write))
+      throw Object.assign(Error('Atualização 7.8 pendente.'),{missingProgress:true});
     const problem = failure(error, status, name, write);
     if (problem.issue.report.codigo === 'TS-AUTH-001') window.dispatchEvent(new Event('unauthorized'));
     throw problem;

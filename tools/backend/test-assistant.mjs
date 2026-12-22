@@ -38,9 +38,9 @@ export async function exercise({admin,ok,readList,sql}) {
   assert.equal(results.filter(x=>!x.error).length,1);
   assert.equal((await readList('fila',{q:'Vínculo simulado'})).rows.filter(x=>x.ficha===listing).length,1);
   console.log('OK vínculo exclusivo com revalidação e concorrência');
-  const browser=await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'});
+  let browser=await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'});
   try {
-    const page=await browser.newPage({viewport:{width:390,height:850}});
+    let page=await browser.newPage({viewport:{width:390,height:850}});
     page.setDefaultTimeout(16000);
     page.on('dialog',d=>d.accept());
     page.on('pageerror',e=>console.log('Erro na interface',e.name));
@@ -73,6 +73,8 @@ export async function exercise({admin,ok,readList,sql}) {
     await aliases.fill(valid);
     await click('Conferir correção');
     await page.getByText(/Nome alternativo · Drogaria/).waitFor();
+    await click('Marcar etapa como revisada');
+    await page.locator('.checkpoint').filter({hasText:'Requisito atendido'}).waitFor();
     await next();
     await click('Procurar nomes semelhantes');
     await click('Abrir conflito para revisão');
@@ -108,13 +110,21 @@ export async function exercise({admin,ok,readList,sql}) {
     await click('Confirmar');
     await page.locator('dialog[open]').waitFor({state:'detached'});
     await next();
-    await click('Conferir candidato e criar ficha');
-    await click('Criar ficha em branco');
+    await click('Criar perfil comercial');
     const dialog=page.locator('dialog[open]');
     await dialog.locator('select[name=categoria]').selectOption({label:'Panificação de ensaio'});
-    await dialog.getByLabel('Nome comercial').fill('Loja de ensaio guiado');
-    await dialog.getByLabel('Cidade').fill('Vila Guia');
-    await dialog.getByLabel('UF').selectOption('RS');
+    await dialog.locator('input[name=nome]').fill('Nome anterior');
+    await dialog.getByText('Importar ou sugerir dados',{exact:true}).click();
+    await dialog.getByLabel(/Texto, JSON/).fill('Nome comercial: Loja de ensaio guiado\nCidade: Outra cidade');
+    await dialog.getByText('Comparar sugestões',{exact:true}).click();
+    await dialog.getByText(/Divergente/).first().waitFor();
+    await dialog.getByLabel('Usar Nome comercial').check();
+    await dialog.getByText('Aplicar ao formulário',{exact:true}).click();
+    assert.equal(await dialog.locator('input[name=nome]').inputValue(),'Loja de ensaio guiado');
+    assert.equal(await dialog.locator('[name=municipio]').inputValue(),'');
+    await dialog.getByText('Importar ou sugerir dados',{exact:true}).click();
+    await dialog.locator('input[name=municipio]').fill('Vila Guia');
+    await dialog.locator('select[name=uf]').selectOption('RS');
     await dialog.getByLabel('Descrição').fill('Unidade simulada de testes');
     await click('Salvar');
     await click('Confirmar');
@@ -124,10 +134,14 @@ export async function exercise({admin,ok,readList,sql}) {
     await click('Fechar');
     await next();
     await page.getByText(/Próxima ação sugerida/).waitFor();
+    await page.getByText('Referências privadas de consulta',{exact:true}).click();
+    await page.getByLabel('Link do Google Maps').fill('https://maps.app.goo.gl/ensaio');
+    await click('Salvar referência privada');
+    await page.getByText('Referência privada salva.').waitFor();
     await page.reload();
     await page.getByText(/Etapa 8 de 10/).waitFor();
     await page.locator('nav a[href="#/admin/assistente"]').click();
-    await page.getByText('Retomar nesta aba').click();
+    await page.locator('.assistant article').filter({hasText:r.nome}).first().getByText('Retomar cadastro').click();
     await page.getByText(/Etapa 8 de 10/).waitFor();
     await page.getByRole('button',{name:/^Telefone ·/}).click();
     await page.locator('.assistant form select').selectOption({label:'Não se aplica'});
@@ -156,6 +170,23 @@ export async function exercise({admin,ok,readList,sql}) {
     await click('O que fazer agora?');
     await page.locator('.smart article').first().waitFor();
     assert.equal(await page.locator('.smart article').count(),3);
+    await browser.close();
+    browser=await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'});
+    page=await browser.newPage({viewport:{width:1280,height:850}});
+    page.setDefaultTimeout(16000);
+    await page.goto('http://127.0.0.1:5274/#/admin/assistente');
+    await page.getByLabel('E-mail').fill(admin.email);
+    await page.locator('[type=password]').fill(admin.password);
+    await click('Entrar');
+    await page.locator('nav a[href="#/admin/assistente"]').click();
+    await page.locator('.assistant article').nth(1).waitFor();
+    await page.getByRole('button',{name:/Modo (escuro|claro)/}).click();
+    await page.locator('.assistant article').filter({hasText:'Etapa 10'}).first().getByText('Retomar cadastro').click();
+    await page.getByText(/Etapa 10 de 10/).waitFor();
+    await page.locator('.progress-summary').filter({hasText:'Autorização vigente'}).waitFor();
+    await page.getByText('Referências privadas de consulta',{exact:true}).click();
+    assert.equal(await page.getByLabel('Link do Google Maps').inputValue(),'https://maps.app.goo.gl/ensaio');
+    console.log('OK reinício do navegador, novo login, múltiplos cadastros, referência e preenchimento seletivo');
     console.log('OK assistente, retomada, duplicidades, contatos e autorização sem CNPJ');
   } finally {await browser.close();}
 }

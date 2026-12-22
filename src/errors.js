@@ -72,6 +72,7 @@ export const catalog = {
   ],
 };
 const actions = {
+  assistant_progress:'Consultar ou guardar o progresso',assistant_profile:'Criar e vincular o perfil comercial',
   panel_list:'Consultar registros',panel_stats:'Consultar o painel',registry_stats:'Consultar a fila',work_stats:'Consultar o trabalho comercial',
   candidate_history:'Consultar histórico',metric_list:'Consultar métricas',my_role:'Conferir acesso',
   assistant_write:'Atualizar cadastro ou vínculo',assistant_read:'Conferir identidade',merge_pair:'Comparar ou mesclar o par',
@@ -85,6 +86,7 @@ const actions = {
   import:'Validar importação',catalog:'Consultar catálogo',
 };
 const rules = {
+  maps:['reference','Referência privada inválida.','Use um link HTTPS do Google Maps ou deixe vazio. Use até 200 caracteres para a localização.'],
   digits:['cnpj','CNPJ inválido.','Confira as 14 posições e os dígitos verificadores.'],
   taken:['cnpj','CNPJ já utilizado por outro cadastro.','Pesquise o número na fila e compare as unidades antes de criar um conflito.'],
   bound:['cnpj','CNPJ protegido por decisão, vínculo ou par anterior.','Confira o histórico. Só altere em pendente sem ficha nem pares.'],
