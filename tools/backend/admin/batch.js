@@ -46,7 +46,7 @@ export const Batch = {
     },
   },
   template: `<section class="box"><h2>{{tickets.length}} selecionados nesta página</h2><Hint topic="lote"/>
- <p v-if="error" role="alert">{{error}}</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p>
  <div v-if="!preview" class="filters">
  <label>Operação<select :disabled="busy" v-model="action" @change="detail=''"><option value="classificar">Classificar</option><option value="rejeitar">Rejeitar</option></select></label>
  <label v-if="action==='classificar'">Categoria<select v-model="detail" :disabled="busy"><option value="">Selecione</option><option v-for="c in categories" :value="c.id">{{c.nome}}</option></select></label>

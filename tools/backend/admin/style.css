@@ -499,3 +499,10 @@ label:has(input:is([type=radio],[type=checkbox]):disabled) {opacity:.65;cursor:d
 .source-data { border-inline-start: .35rem solid var(--muted); }
 .manual-data { border-inline-start: .35rem solid var(--green); background: var(--soft); }
 td > div + div { margin-top: .35rem; }
+.field-error { outline: 3px solid #ab321b; outline-offset: 3px; }
+.dark .field-error { outline-color: #ffb49d; }
+.merge fieldset { border: 0; padding: 0; min-width: 0; }
+.merge .difference { padding: .8rem; border-bottom: 1px solid var(--edge); }
+.merge .pair > * { min-width: 0; overflow-wrap: anywhere; }
+.merge .pair { margin: .4rem 0; }
+.merge .difference label { background: var(--soft); padding: .4rem; }

@@ -51,3 +51,7 @@ Consulte [infraestrutura 7.2](docs/INFRA_7_2.md). Mantenha demonstração, paine
 Mantenha o Assistente de cadastro integrado aos formulários administrativos e à revisão editorial. Apresente uma etapa por vez, com ação, motivo, retorno e próxima etapa. Navegar nunca equivale a aprovar. Preserve a retomada por conta e ambiente, sem gravar valores de formulários no navegador. Ofereça exemplos fictícios e guia rápido junto à ajuda detalhada.
 
 Use a ordem e as pendências de Próximas ações nas sugestões simplificadas. Separe espelho importado, correção justificada e perfil comercial. Atraso só vale para compromisso ativo vencido. Nunca envie mensagens automaticamente. A semelhança de nomes apenas orienta a comparação. Preserve decisões nos dois sentidos do par e exija confirmação para abrir conflitos, corrigir identificadores ou vincular fichas. Teste a retomada, a falta de autorização e a disputa pelo mesmo vínculo em ambiente descartável. Consulte [o roteiro do assistente](docs/ASSISTENTE.md).
+
+## Mesclagem assistida
+
+Siga [o roteiro de mesclagem](docs/MESCLAGEM.md). Preserve fontes, autoria, solicitações e identidade fiscal. Teste com dois históricos fictícios, filiais, prévia vencida, reversão e autorização editorial anterior. Nunca transfira consentimento. Restrinja erros estruturados a campos e regras permitidos no cliente.

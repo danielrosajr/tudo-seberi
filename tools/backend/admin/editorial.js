@@ -10,7 +10,7 @@ export const labels = {
   publico:'Revisei a prévia dos campos públicos',
 };
 export const fields = {
-  descricao:'Descrição', produtos:'Produtos', servicos:'Serviços', horarios:'Horários',
+  palavras_chave:'Nomes alternativos para pesquisa pública',descricao:'Descrição', produtos:'Produtos', servicos:'Serviços', horarios:'Horários',
   telefone:'Telefone', whatsapp:'WhatsApp', instagram:'Instagram', facebook:'Facebook',
 };
 export const base = ['nome','municipio','uf','categoria'];

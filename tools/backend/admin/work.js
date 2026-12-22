@@ -106,13 +106,13 @@ export const Work = {
     issue() {
       const f = this.form;
       if (!f) return '';
-      if (f.data.resumo.trim().length < 3) return 'Informe ao menos três caracteres.';
+      if (f.data.resumo.trim().length < 3) return this.contact?'Contato incompleto. Confira o canal e o valor.':'Resumo privado · informe pelo menos três caracteres.';
       if (this.contact)
         return (
           problem(this.contact, f.data.resumo, true) ||
-          (!f.data.fonte?.trim() || !f.data.finalidade?.trim() || f.data.confirmado !== 'sim'
-            ? 'Confirme origem, finalidade e autorização.'
-            : '')
+          ((f.data.fonte?.trim().length||0)<3 ? 'Fonte · informe pelo menos três caracteres.' :
+          (f.data.finalidade?.trim().length||0)<3 ? 'Finalidade · informe pelo menos três caracteres.' :
+          f.data.confirmado !== 'sim' ? 'Confirme o uso comercial somente se houver autorização.' : '')
         );
       if (f.tipo === 'pedido' && f.id && !(f.data.motivo?.trim().length >= 3)) return 'Justifique a decisão.';
       return '';
@@ -290,7 +290,7 @@ export const Work = {
       }
     },
   },
-  template: `<section class="box"><p v-if="error" role="alert">{{error}}</p><p v-if="message" role="status">{{message}}</p>
+  template: `<section class="box"><p v-if="error" role="alert">{{error}} <Correction :message="error"/></p><p v-if="message" role="status">{{message}}</p>
  <p v-if="busy" role="status">Aguarde…</p>
  <template v-if="section==='metricas'"><p>Coleta pública desativada. Somente totais agregados por ficha.</p><article class="box" v-for="r in rows"><b>{{r.nome}}</b><p v-for="k in ['Visualização','WhatsApp','Telefone','Site','Compartilhamento']">{{k}} · {{r.eventos?.[k]||0}}</p></article></template>
  <template v-else-if="section==='usuarios'"><p>Revogar o papel retira o acesso administrativo. Desativar bloqueia o acesso. Encerrar sessões impede renovação, mas o painel também consulta a sessão no banco.</p>
@@ -305,8 +305,8 @@ export const Work = {
  <label v-if="form.tipo!=='pedido'">Data e hora · São Paulo<input type="datetime-local" required v-model="form.quando"></label>
  <label>Responsável<select v-model="form.responsavel"><option v-for="u in users" :value="u.id">{{u.email}}</option></select></label>
  <label v-for="(values,k) in choices[form.tipo]">{{titles[k]}}<select :disabled="form.tipo==='pedido'&&!!form.id" v-model="form.data[k]"><option v-for="v in values">{{v}}</option></select></label>
- <label>{{contact?'Contato confirmado manualmente':'Resumo privado'}}<textarea :readonly="form.tipo==='pedido'&&!!form.id" maxlength="1000" v-model.trim="form.data.resumo" :placeholder="contact?(contact==='email'?'loja@example.com':'(00) 90000-0000'):'Responsável solicitou retorno amanhã'"></textarea></label>
- <template v-if="contact"><label>Fonte<input v-model="form.data.fonte" placeholder="Ex.: Informado pelo proprietário via WhatsApp"></label><label>Finalidade<input v-model="form.data.finalidade" placeholder="Ex.: Agendar visita comercial"></label><label><input type="checkbox" true-value="sim" false-value="nao" v-model="form.data.confirmado"> Confirmei o uso comercial e a autorização</label></template>
+ <label>{{contact?'Contato confirmado manualmente':'Resumo privado'}}<textarea :name="contact||'resumo'" :readonly="form.tipo==='pedido'&&!!form.id" maxlength="1000" v-model.trim="form.data.resumo" :placeholder="contact?(contact==='email'?'loja@example.com':'(00) 90000-0000'):'Responsável solicitou retorno amanhã'"></textarea></label>
+ <template v-if="contact"><label>Fonte<input name="fonte" v-model="form.data.fonte" placeholder="Ex.: Informado pelo proprietário via WhatsApp"></label><label>Finalidade<input name="finalidade" v-model="form.data.finalidade" placeholder="Ex.: Agendar visita comercial"></label><label><input type="checkbox" true-value="sim" false-value="nao" v-model="form.data.confirmado"> Confirmei o uso comercial e a autorização</label></template>
  <template v-if="form.tipo==='interacao'"><label>Observações privadas<textarea maxlength="1000" v-model="form.data.observacoes" placeholder="Ex.: Responsável solicitou retorno amanhã"></textarea></label><label>Próxima ação<input v-model="form.data.proxima" placeholder="Ex.: Confirmar visita"></label><label>Retorno previsto (crie um compromisso para agendar)<input type="datetime-local" v-model="form.data.retorno"></label></template>
  <p v-if="issue">{{issue}}</p><div class="actions">
  <template v-if="form.tipo==='pedido'&&form.id"><label>Justificativa<textarea v-model="form.data.motivo" placeholder="Ex.: Correção confirmada pela loja"></textarea></label><button type="button" v-for="s in ['aprovado','rejeitado']" :disabled="!!issue||busy" @click="save(s)">{{s==='aprovado'?'Aprovar solicitação':'Rejeitar solicitação'}}</button></template>

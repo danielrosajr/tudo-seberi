@@ -93,7 +93,7 @@ export const Authenticator = {
   },
   template: `<section class="box security"><h2>Autenticador em duas etapas</h2>
  <ol><li>Abra um aplicativo autenticador e escolha adicionar uma chave manual.</li><li>Use uma chave baseada em tempo. Mantenha a chave privada, sem enviá-la ao suporte.</li><li>Digite o código de seis dígitos para confirmar. Cadastre um segundo dispositivo de reserva antes de trocar o primeiro.</li></ol>
- <p v-if="error" role="alert">{{error}}</p><p role="status">{{busy?'Aguarde…':message}}</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p><p role="status">{{busy?'Aguarde…':message}}</p>
  <fieldset :disabled="busy">
  <button v-if="!loaded" @click="load">Consultar autenticadores</button>
  <template v-else>

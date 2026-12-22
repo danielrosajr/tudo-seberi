@@ -1,3 +1,4 @@
+import { Merge } from './merge.js';
 import { evidence } from './matching.js';
 import { Guide } from './guide.js';
 import { Hint } from './hints.js';
@@ -53,11 +54,11 @@ const presets = [
   'Cadastro redundante',
 ];
 export const Conflicts = {
-  components: { Guide, Hint },
-  props: ['row', 'previous', 'next', 'position', 'total'],
-  emits: ['close', 'step', 'done'],
+  components: { Guide, Hint, Merge },
+  props: ['guided','row', 'previous', 'next', 'position', 'total'],
+  emits: ['close', 'step', 'done','merged'],
   data: () => ({
-    labels,
+    merging:false, labels,
     options,
     presets,
     info: null,
@@ -111,22 +112,31 @@ export const Conflicts = {
     },
   },
   mounted() {
+    this.origin=location.hash;
+    window.addEventListener('hashchange',this.guard,true);
     this.$refs.dialog.showModal();
     this.run('consultar');
     window.addEventListener('beforeunload', this.unload);
   },
   beforeUnmount() {
+    window.removeEventListener('hashchange',this.guard,true);
     window.removeEventListener('beforeunload', this.unload);
   },
   methods: {
+    guard(e){
+      if(!this.merging&&!this.choice)return;
+      if(this.busy||!confirm('Descartar a seleção de mesclagem sem gravar?')){
+        e.stopImmediatePropagation(); history.replaceState(null,'',this.origin);
+      }
+    },
     unload(e) {
-      if (this.choice || this.busy) {
+      if (this.merging || this.choice || this.busy) {
         e.preventDefault();
         e.returnValue = true;
       }
     },
     leave(step) {
-      if (!this.busy && (!this.choice || confirm('Descartar a decisão ainda não salva?')))
+      if (!this.busy && ((!this.choice && !this.merging) || confirm('Descartar a decisão ainda não salva?')))
         this.$emit(step ? 'step' : 'close', step);
     },
     value(side, k) {
@@ -162,7 +172,8 @@ export const Conflicts = {
               : ''),
           confirmation: mode === 'apply' ? this.preview.token : null,
         });
-        if (mode === 'apply') this.$emit('done', this.advance);
+        if (mode === 'apply' && this.choice==='mesmo' && this.guided) this.$emit('merged',{main:this.keep,done:'merge'});
+        else if (mode === 'apply') this.$emit('done', this.advance);
         else if (mode === 'consultar') this.info = result;
         else {
           this.info = result;
@@ -184,10 +195,12 @@ export const Conflicts = {
   template: `<dialog class="conflicts" ref="dialog" @cancel.prevent="leave(0)" aria-label="Comparar candidatos">
  <div class="line"><h2>Comparação {{position}} de {{total}}</h2><button class="light" :disabled="busy" @click="leave(0)">Fechar</button></div>
  <Guide compact="yes" page="conflitos"/>
- <Hint topic="decisao"/>
+ <Merge v-if="merging" :resolved="info.resolvido" :pair="row.id" @busy="busy=$event" @return="$emit('merged',$event)" @cancel="merging=false;preview=null;choice=''"/>
+ <template v-else><Hint topic="decisao"/>
  <div class="line"><button :disabled="busy||!previous" @click="leave(-1)">← Anterior</button><button :disabled="busy||!next" @click="leave(1)">Próximo conflito →</button></div>
- <p role="alert" v-if="error">{{error}}</p><p role="status" v-if="busy">Aguarde…</p>
+ <p role="alert" v-if="error">{{error}} <Correction :message="error"/></p><p role="status" v-if="busy">Aguarde…</p>
  <template v-if="info">
+ <button v-if="info.a.ticket&&(!info.resolvido||info.principal)" @click="merging=true">Central de mesclagem</button>
  <p><b>Por que comparar?</b> {{info.evidencia}}. Nomes e raiz de CNPJ iguais não comprovam identidade.</p>
  <p v-if="similarity">Confiança na semelhança · {{similarity.level}} · {{similarity.reasons.join(' · ')}}</p>
  <p v-if="info.principal"><b>Principal mantido · {{info.principal===info.a.ticket?'A':'B'}}</b> · {{sides.find(s=>s.ticket===info.principal)?.nome}}. O outro registro foi rejeitado como duplicado.</p>
@@ -217,9 +230,11 @@ export const Conflicts = {
  <p v-if="preview.recuperar">O secundário voltará à fila de pendentes. As referências ficarão apenas no histórico.</p>
  <p>{{options[choice][1]}} Os demais dados ficam nas fontes originais. Nenhum CNPJ será substituído. Nenhuma ficha será publicada.</p>
  <p>Fichas vinculadas · {{info.a.ficha||'Nenhuma'}} / {{info.b.ficha||'Nenhuma'}}. Outros pares preservados · {{info.outros.length}}.</p>
- <p>Motivo · {{reason}} {{choice==="mesmo"?evidence:""}}</p><p role="alert" v-if="preview.bloqueio">{{preview.bloqueio}}</p>
+ <p>Motivo · {{reason}} {{choice==="mesmo"?evidence:""}}</p><section role="alert" v-if="preview.bloqueio"><p>{{preview.bloqueio}} Nada foi salvo.</p>
+ <template v-if="other&&choice==='mesmo'"><p>Secundário · {{other.nome}} · {{other.revisao}}. Vínculos · {{other.dependencias.join(' · ')||'Nenhum'}}.</p>
+ <button @click="merging=true">Resolver com histórico preservado</button></template></section>
  <label><input type="checkbox" v-model="advance"> Continuar revisando</label>
  <button :disabled="busy||!!preview.bloqueio" @click="run('apply')">Confirmar decisão</button>
  <button class="light" :disabled="busy" @click="preview=null">Alterar prévia</button></template></section>
- </template></dialog>`,
+ </template></template></dialog>`,
 };

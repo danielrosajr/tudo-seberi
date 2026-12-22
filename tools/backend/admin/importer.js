@@ -67,7 +67,7 @@ export const Importer = {
     },
   },
   template: `<section class="box"><h2>Importar dados sintéticos</h2><label>CSV ou JSON · 5 MB · até 5.000 registros<input type="file" accept=".csv,.json" @change="select" :disabled="busy"></label>
- <p role="alert" v-if="error">{{error}}</p>
+ <p role="alert" v-if="error">{{error}} <Correction :message="error"/></p>
  <div v-if="preview"><p>{{preview.report.valid}} válidos de {{preview.report.total}} · {{preview.report.errors.length}} erros · {{preview.report.warnings.length}} alertas</p>
  <p v-if="preview.private" role="alert">Campos fora do contrato sintético. Carga cadastral somente pela ferramenta local protegida.</p>
  <p v-if="preview.unknown.length" role="alert">Mapeie as categorias antes de importar · {{preview.unknown.join(', ')}}</p>

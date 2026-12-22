@@ -26,3 +26,7 @@ O painel 7.6 mantém o contrato geral 20261216000100. A migração local 2026122
 A busca compara, sob demanda, candidatos não rejeitados da mesma base, município e UF. Ignora pares existentes nos dois sentidos. Compara nomes de origem, fantasia, razão social, nomes revisados e ficha. Normaliza acentos, pontuação, plurais simples e abreviações conhecidas. Tolera uma edição ou transposição em palavras de pelo menos quatro letras. A razão entre o dobro dos termos correspondentes e o total das duas listas orienta o grau apresentado. Consulte Confiança de semelhança na ajuda. Não é uma probabilidade. Endereço igual com número reforça a indicação. Raiz comum pode significar filiais. A busca não cobre todos os apelidos ou erros possíveis.
 
 Use a suíte em memória e o [ensaio descartável com navegador](CONTINUIDADE.md). Com Playwright disponível no NODE_PATH, `TEST_ASSISTANT_ONLY=1 npm run test:local --prefix tools/backend` restringe o ensaio ao cadastro guiado. Não combine esse modo com recuperação. O laboratório editorial persistente é usado para navegação sem aplicar a migração.
+
+## Cadastros com histórico
+
+Em Duplicidades, abra a [Central de mesclagem](MESCLAGEM.md). Confira os vínculos antes de escolher o principal. Em caso de dúvida, mantenha o par em investigação.

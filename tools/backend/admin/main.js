@@ -2,7 +2,7 @@ import { Assistant } from './assistant.js';
 import { Publication } from './publication.js';
 import { Authenticator } from './mfa.js';
 import { Guide } from './guide.js';
-import { Support, health } from './support.js';
+import { Support, health, Correction } from './support.js';
 import { Intelligence, clearQueues } from './intelligence.js';
 import { Login, watchAuth } from './auth.js';
 import { Panel, clearFilters } from './panel.js';
@@ -35,7 +35,7 @@ const Workspace = {
   },
   template: ` <div class="shell"><aside><strong><img src="/logo.svg" width="40" alt=""> Tudo Seberi</strong>
  <nav aria-label="Administração"><template v-for="(label,key) in routes"><a v-if="state.role==='admin'||key==='fila'" :href="'#/admin/'+key" :aria-current="key===page?'page':null">{{label}}</a></template></nav></aside>
- <main><header><span class="eyebrow">Local · 7.6 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
+ <main><header><span class="eyebrow">Local · 7.7 · {{health.build}}</span><span>{{state.email}} · {{state.role==='admin'?'Administrador':'Revisor'}}</span>
  <button class="light" @click="$emit('theme')">{{dark?'Modo claro':'Modo escuro'}}</button><button class="light" @click="$emit('out')" >Sair</button></header>
  <details @toggle="security=$event.target.open"><summary>Segurança da conta · Autenticador</summary><template v-if="security"><Guide page="mfa" :owner="state.owner"/><Authenticator/></template></details>
  <Guide :page="page" :key="hash" :owner="state.owner"/>
@@ -80,4 +80,4 @@ Vue.createApp({
  <main v-else-if="state.mfa" class="login"><Guide page="mfa"/><Authenticator :mode="state.mfa" @leave="logout()" @verified="state.mfa=''"/></main>
  <template v-else-if="!state.role"><Guide page="login"/><Login :expired="state.expired" :notice="state.notice" :recovery="state.recovery"/></template>
  <KeepAlive :key="state.generation+'-'+state.owner" :max="1"><Workspace v-if="state.role" :state="{owner:state.owner,email:state.email,role:state.role}" :routes="routes" :page="page" :health="health" :hash="hash" :dark="dark" @theme="dark=!dark" @out="logout()"/></KeepAlive></div>`,
-}).mount('#app');
+}).component('Correction',Correction).mount('#app');

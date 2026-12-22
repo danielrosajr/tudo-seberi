@@ -171,8 +171,12 @@ export const Panel = {
         this.selected = this.rows.at(delta > 0 ? 0 : -1) || null;
       }
     },
+    returnToGuide(result){
+      location.hash='#/admin/assistente?id='+result.main+'&passo=3';
+    },
     title(item) {
       const names = {
+        'review.merges': 'Mesclagem privada',
         'review.field_checks': 'Avaliação privada',
         'review.receipts': 'Operação em lote',
         'review.work': 'Atividade administrativa',
@@ -248,7 +252,7 @@ export const Panel = {
   },
   template: `<section class="content"><div class="line"><h1>{{routes[page]}}</h1>
  <button v-if="['categorias','fichas'].includes(page)" @click="selected={}">{{page==='fichas'?'+ Nova ficha':'+ Nova categoria'}}</button></div>
- <p v-if="message"  role="status">{{message}}</p><p v-if="error" role="alert">{{error}}</p>
+ <p v-if="message"  role="status">{{message}}</p><p v-if="error" role="alert">{{error}} <Correction :message="error"/></p>
  <p v-if="busy" role="status">Carregando…</p>
  <template v-if="page==='inicio'"><p>Base real · cadastros em triagem. Revisão concluída em {{stats.Candidatos?Math.round(1000*(stats.Aprovados+stats.Rejeitados)/stats.Candidatos)/10:0}}%. Registros de teste e desconhecidos são contados separadamente.</p><div class="cards"><template v-for="(n,k) in stats"><a class="box" :href="link(k)" v-if="!['prioridades','areas'].includes(k)"><small>{{k}}</small><b>{{n}}</b></a></template></div>
  <h2>Trabalho comercial</h2><div class="cards"><template v-for="(v,k) in more"><a class="box" v-if="k!=='progresso'" :href="workLink(k)"><small>{{k}}</small><b>{{v}}</b></a></template></div>
@@ -300,6 +304,6 @@ export const Panel = {
  <div class="line"><button class="light" :disabled="busy||num===1" @click="num--;load()">Anterior</button><small>{{total}} registros · pág. {{num}} de {{Math.max(1,Math.ceil(total/filters.size))}}</small>
  <button class="light" :disabled="busy||num*filters.size>=total" @click="num++;load()">Próxima</button></div></section>
  <Details v-if="linked" :row="linked" :admin="true" section="fichas" @close="linked=null" @refresh="load($event)"/>
- <Conflicts v-else-if="selected&&page==='conflitos'" :row="selected" :key="selected.id" :position="(num-1)*filters.size+rows.indexOf(selected)+1" :total="total" :previous="num>1||rows.indexOf(selected)>0" :next="(num-1)*filters.size+rows.indexOf(selected)+1<total" @step="step" @done="finish" @close="selected=null"/>
+ <Conflicts v-else-if="selected&&page==='conflitos'" :row="selected" :key="selected.id" :position="(num-1)*filters.size+rows.indexOf(selected)+1" :total="total" :previous="num>1||rows.indexOf(selected)>0" :next="(num-1)*filters.size+rows.indexOf(selected)+1<total" @step="step" @merged="returnToGuide" @done="finish"  @close="selected=null"/>
  <Details v-else-if="selected" @linked="openLinked"  :key="selected.id" :previous="num>1||rows.indexOf(selected)>0" :next="(num-1)*filters.size+rows.indexOf(selected)+1<total" @step="step" :row="selected" :section="page==='comercial'?'fila':page" :admin="admin" @close="selected=null" @refresh="load($event)"/></template></section>`,
 };

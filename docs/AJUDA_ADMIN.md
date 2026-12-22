@@ -39,3 +39,7 @@ Os roteiros estão em `tools/backend/admin/lessons.js`. Cada passo define seleto
 | Diagnóstico | src/errors.js e admin/support.js |
 
 Execute `npm test --prefix tools/backend` para validar a pré-compilação, a correspondência entre rotas e procedimentos e a busca. A suíte de integração do projeto descartável com TEST_BROWSER=1 cobre as operações com dados fictícios. Para verificar a navegação com o laboratório editorial já iniciado, Chrome e playwright-core disponíveis, rode `node tools/backend/test-help.mjs` na raiz. O teste lê apenas o acesso sintético local, percorre os roteiros por teclado, confere o destaque, pesquisa sem acentos e abre ajuda sobre uma ficha nova sem gravá-la. Não habilita coleta nem altera permissões.
+
+## Cadastros com histórico
+
+Em Duplicidades, abra a [Central de mesclagem](MESCLAGEM.md). Confira os vínculos antes de escolher o principal. Em caso de dúvida, mantenha o par em investigação.

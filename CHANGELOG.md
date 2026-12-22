@@ -2,6 +2,11 @@
 
 ## Em preparação · v0.3.0
 
+### Mesclagem assistida · etapa 7.7
+
+- Comparação por campo, prévia, confirmação, histórico privado e reversão protegida. O cadastro guiado acompanha o principal.
+- Nomes alternativos com revisão editorial, distinção entre origem e ficha comercial e orientação para corrigir erros de cadastro.
+
 ### Assistente de cadastro · etapa 7.6
 
 - Dez etapas com retorno aos formulários, retomada por conta na aba, sugestões simplificadas e guia rápido.

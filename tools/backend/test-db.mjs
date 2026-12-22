@@ -201,8 +201,8 @@ try {
       cnpj,razao:'Empresa simulada',alias:'Loja de teste',reason:'Revisão fictícia',source:'Documento de teste'
     }),contract]);
   await assert.rejects(correct('123'));
-  await assert.rejects(correct('12ABC34501DE35'),{code:'23505'});
-  await assert.rejects(correct('',first.versao,'antigo'),{code:'22023'});
+  await assert.rejects(correct('12ABC34501DE35'),{code:'22023'});
+  await assert.rejects(correct('',first.versao,'antigo'),{code:'TS602'});
   await correct('11222333000181');
   await assert.rejects(correct(''),{code:'40001'});
   const after=await current();
@@ -217,6 +217,7 @@ try {
   console.log('OK identidade, contrato, CNPJ único, histórico, concorrência e permissão');
   await (await import('./test-registry.mjs')).testRegistry(db, identity, admin, reviewer, member);
   await (await import('./editorial/test-db.mjs')).testEditorial(db, identity, admin, reviewer, member);
+  await (await import('./test-merge.mjs')).testMerge(db,identity,admin,reviewer);
   console.log('OK transação, idempotência, conflitos, revisão, auditoria e publicação explícita');
 } finally {
   await db.close();

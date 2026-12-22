@@ -12,7 +12,8 @@ persist(async (event_data) => {
   return data;
 });
 export async function rpc(name, args = {}) {
-  const write =
+  const write = name==='merge_pair' ? !!args.confirmation :
+    name==='resolve_pair' ? !!args.confirmation :
     [
       'check_field',
       'quick_edit',
@@ -25,7 +26,7 @@ export async function rpc(name, args = {}) {
       'stage_candidates',
       'save_work',
       'review_batch',
-      'resolve_pair',
+
       'smart_batch',
       'pair_batch',
     ].includes(name) ||

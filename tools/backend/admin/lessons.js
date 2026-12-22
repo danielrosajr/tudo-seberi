@@ -3,6 +3,7 @@ export const lessons = {
   assistente:['Preparar uma empresa','Para revisar uma unidade por vez, escolha na fila ou retome nesta aba. Salve antes de sair.',[
     ['.assistant h1','Confira onde está.','Abra Assistente de cadastro para continuar uma revisão.','Se não houver etapa salva, comece pela fila.'],
     ['.assistant a','Localize a unidade.','Clique em Escolher na fila e depois em Cadastro guiado na linha desejada.','Confira a cidade. Se houver homônimos, compare os dados antes de aprovar.'],
+    ['.assistant .line','Separe nome público e nomes de origem.','Na etapa 2, revise nomes alternativos, um por linha. Na ficha da etapa 7, use Editar para mudar o nome comercial.','Razão social e fantasia de origem continuam no espelho. Na autorização, marque a pesquisa pública somente com permissão comprovada.'],
     ['.assistant .line','Retome sem repetir decisões.','Use Retomar nesta aba ou avance pelo roteiro. Abra o formulário indicado e confirme só os dados comprovados.','O formulário salvo volta ao roteiro. Avançar não aprova. Sem autorização, salve o progresso e pare.'],
   ]],
   inicio: ['Escolher o trabalho do dia', 'Comece aqui para localizar trabalho acumulado. Abra um total e escolha um registro antes de decidir.', [
@@ -25,6 +26,8 @@ export const lessons = {
   conflitos: ['Confirmar duplicidade ou distinguir lojas parecidas', 'Abra quando um conflito impedir o avanço. Identifique se são duas lojas ou dois cadastros da mesma loja.', [
     ['.filters select','Localize o par ainda aberto.','Escolha a situação e pressione Pesquisar. Abra a linha para comparar A e B.','Se o par não aparecer, retire o filtro de evidência e confira os já resolvidos.'],
     ['tbody button','Evite confundir matriz e filial.','Nos detalhes, confira unidade, cidade, CNPJ, fonte e vínculos. Escolha São distintos para lojas diferentes ou Investigar se faltar prova.','Investigar mantém o conflito aberto. Nomes iguais não bastam para unir registros.'],
+    ['tbody button','Compare vínculos antes de mesclar.','Abra o par e a Central de mesclagem. Escolha o principal, confira os dois lados, marque dados complementares e justifique com a prova da mesma unidade.','Na prévia, confira o secundário e a perda de validade da autorização. Sem prova, volte e escolha Investigar.'],
+    ['tbody button','Revise ou desfaça com segurança.','Filtre por resolvido, abra o par e a Central de mesclagem. Justifique e confira a Prévia da reversão.','Se houver alterações posteriores, pare. Se confirmar a reversão, o conflito reabre e as fichas permanecem privadas.'],
     ['tbody button','Preserve o cadastro certo.','Para a mesma loja, escolha Confirmar correspondência, marque Manter A ou B, justifique e clique em Conferir prévia.','Confira quem será rejeitado. Só confirme se o secundário puder sair da fila. Reabrir pode ser bloqueado por alterações ou vínculos.'],
   ]],
   pares: ['Conferir correspondências em lote', 'Use para comparar pares com critérios comuns. O principal sugerido precisa de confirmação humana.', [

@@ -73,7 +73,7 @@ export const Offers = {
     },
   },
   template: `<section class="box"><h3>Produtos e serviços</h3><Hint topic="ofertas"/>
- <p v-if="error" role="alert">{{error}}</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p>
  <form v-if="form" @submit.prevent="save()">
  <label>Tipo<select v-model="form.kind"><option value="produto">Produto</option><option value="servico">Serviço</option></select></label>
  <Field name="nome" label="Nome da oferta" :required="true" v-model="form.nome" :error="form.nome.includes('|')?'Remova a barra vertical.':''"/>

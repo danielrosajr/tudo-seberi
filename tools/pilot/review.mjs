@@ -6,7 +6,7 @@ export const contract = 'catalog-1';
 const required = ['nome', 'municipio', 'uf', 'categoria'];
 const offers = ['produtos', 'servicos'];
 const contacts = ['telefone', 'whatsapp'];
-const allowed = [...required, ...offers, ...contacts, 'descricao', 'horarios', 'instagram', 'facebook'];
+const allowed = ['palavras_chave', ...required, ...offers, ...contacts, 'descricao', 'horarios', 'instagram', 'facebook'];
 export function check(ok) {
   if (!ok) throw Error('TS-PUB-001 · Prévia inválida ou vencida. Confira a revisão e gere outra prévia.');
 }
@@ -17,7 +17,7 @@ function text(value) {
   return value.trim();
 }
 function field(key, value, grant, lab) {
-  if (offers.includes(key)) {
+  if (offers.includes(key) || key==='palavras_chave') {
     check(Array.isArray(value) && value.length <= 40);
     return value.map(text);
   }

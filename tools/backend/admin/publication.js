@@ -25,8 +25,10 @@ export const Publication = {
       if (r.conflict || r.redundant || r.archived || r.state !== 'aprovado') return 'Resolva a situação cadastral primeiro.';
       if (!r.descricao?.trim()) return 'Complete a descrição comercial na ficha.';
       if (f.checks.length !== Object.keys(labels).length) return 'Conclua todas as conferências.';
-      if (f.owner.trim().length < 3 || !f.method || !f.date || f.date > this.today || f.evidence.trim().length < 4)
-        return 'Confira o responsável, o método, a data e a referência privada.';
+      if (f.owner.trim().length < 3) return 'Responsável pela autorização · informe de 3 a 100 caracteres.';
+      if (!f.method) return 'Método de obtenção · escolha como recebeu a autorização.';
+      if (!f.date || f.date > this.today) return 'Data de obtenção · use uma data já ocorrida, até hoje.';
+      if (f.evidence.trim().length < 4) return 'Referência privada · informe onde está a prova em 4 a 240 caracteres.';
       if (f.expires && f.expires < this.today) return 'Autorização vencida. Registre uma nova autorização.';
       if (f.fields.some(k => ['telefone','whatsapp'].includes(k)) && !f.contacts)
         return 'Confirme a autorização dos contatos comerciais ou desmarque esses campos.';
@@ -168,7 +170,7 @@ export const Publication = {
  <template v-else>
  <p v-if="health.canGenerate">Ensaio fictício · A aprovação editorial prepara a distribuição estática. O botão Publicar da ficha altera somente o guia dinâmico local.</p>
  <p v-else class="box">Preparação privada · Registre a autorização comprovada e aprove cada ficha separadamente. Pronta indica preparação concluída. Exportação e geração estão bloqueadas. Não use Publicar na ficha para preparar o catálogo estático.</p>
- <p v-if="error" ref="alert" tabindex="-1" role="alert">{{error}}</p><p role="status">{{busy?'Conferindo dados…':message}}</p>
+ <p v-if="error" ref="alert" tabindex="-1" role="alert">{{error}} <Correction :message="error"/></p><p role="status">{{busy?'Conferindo dados…':message}}</p>
  <fieldset :disabled="busy" class="editor-controls">
  <button v-if="target" @click="allowed() && $emit('return','')">Voltar ao assistente</button>
  <template v-else><div class="cards"><button v-for="key in indicators"  class="box" :aria-pressed="filter===key" @click="filter=filter===key?'':key;limit=25">
@@ -198,6 +200,8 @@ export const Publication = {
  <p>Salve o progresso antes de editar. Uma nova revisão exige nova autorização.</p>
  <label v-for="(label,key) in labels"><input type="checkbox" v-model="form.checks" :value="key"> {{label}}</label>
  <h3>Campos da ficha pública</h3>
+ <p v-if="card.palavras_chave?.length">Nomes alternativos · {{card.palavras_chave.join(' · ')}}. Marque o grupo apenas se todos forem autorizados para pesquisa.</p>
+ <p v-if="approved">Informação pública autorizada para esta revisão · a aprovação não confirma distribuição.</p>
  <p>Obrigatórios · nome, categoria, município e UF. Selecione apenas o que foi autorizado.</p>
  <div class="grid"><label v-for="(label,key) in fields"><input type="checkbox" v-model="form.fields" :value="key" :disabled="!card[key] || (Array.isArray(card[key]) && !card[key].length)"> {{label}}</label></div>
  <label><input type="checkbox" v-model="form.contacts"> Autorização explícita dos contatos comerciais</label>

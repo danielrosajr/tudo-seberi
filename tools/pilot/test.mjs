@@ -120,3 +120,13 @@ if (process.env.TEST_DECODER === '1') {
   assert.match([...pictures.files].find(([name]) => name.endsWith('~unit-0.html'))[1].toString(), /og:image/);
   console.log('OK recodificação para o catálogo estático com direitos e vínculo verificados');
 }
+
+const named = fixtures('inicial');
+const record = named.records[0];
+const grant = named.grants.get(record.id);
+record.palavras_chave = ['Marca fictícia rara', 'Outra denominação sintética'];
+grant.revision = digest(record);
+const lookup = async () => filterBusinesses(validateRows((await prepare(named,null,{lab:true})).preview), { query:'denominação sintética' });
+assert.equal((await lookup()).length,0);
+grant.fields.push('palavras_chave');
+assert.deepEqual((await lookup()).map(row=>row.id),[record.id]);

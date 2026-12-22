@@ -63,7 +63,7 @@ export const Field = {
  <input v-else :placeholder="example(name)" v-bind="attrs" :list="choices?'list-'+name:null" :inputmode="inputMode" :value="modelValue" @input="change" @change="change" @blur="blur">
  </label><Hint :topic="helpTopic || name" field="yes" :required="required"/>
  <datalist v-if="choices" :id="'list-'+name"><option v-for="item in choices" :value="item"></option></datalist>
- <small :id="'hint-'+name" aria-live="polite"><span v-if="seen&&issue" class="issue">{{issue}}</span>
+ <small :id="'hint-'+name" aria-live="polite"><span v-if="seen&&issue" class="issue">{{label}} · {{issue}}</span>
  <span v-else-if="name==='site'">Adicionamos HTTPS. A validação não confirma que o site existe.</span>
  <span v-if="['descricao','nota','palavras_chave'].includes(name)"> {{[...modelValue].length}} / {{limits[name]}}</span></small></div>`,
 };

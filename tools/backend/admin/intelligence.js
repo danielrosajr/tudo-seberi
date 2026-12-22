@@ -276,7 +276,7 @@ export const Intelligence = {
  <p v-if="!quality">Conflitos, rejeições atuais e duplicados vinculados ficam fora. Sem nome fantasia utilizável ou categoria, confirme os dados antes de criar a ficha. Somente aprovados gera rascunhos sem nova aprovação.</p>
  <button>{{quality?'Aplicar filtros':'Gerar prévia'}}</button></fieldset></form>
  <p v-else-if="!assisted">Exigimos CNPJ completo válido e igual, identidade compatível, sem vínculos, outros pares ou decisões anteriores. Raiz comum não basta. A pontuação orienta a revisão e não mede probabilidade.</p>
- <p v-if="error" role="alert">{{error}} <button @click="load(num)">Consultar novamente</button></p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/> <button @click="load(num)">Consultar novamente</button></p>
  <div v-if="busy" role="status"><progress></progress> {{sending?'Aplicando a transação. Aguarde a confirmação do banco.':'Consultando registros…'}}</div>
  <section v-if="report" role="status" class="box">{{report.repeated?'Operação já registrada':'Operação concluída'}} · {{report.done}} processados · lote {{report.batch}}. Consulte o relatório individual. <span v-if="!pairs">{{report.approved}} aprovados · {{report.drafts}} rascunhos.</span><button @click="load()">Nova consulta</button></section>
  <Quick v-if="review" :review="review" :busy="busy" @save="saveCheck" @cancel="cancel"/>

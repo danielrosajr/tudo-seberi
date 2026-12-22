@@ -207,7 +207,7 @@ export const Profile = {
     },
   },
   template: `<details class="box"><summary>Endereço, links, horários, características e imagens</summary>
- <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status">Processando…</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p><p v-if="busy" role="status">Processando…</p>
  <template v-if="form"><button :disabled="busy" @click="showCard">Visualizar perfil completo</button><BusinessCard v-if="card" :business="card" mode="preview" :detail="true"/>
  <form @submit.prevent="save"><div class="grid"><Field v-for="(label,k) in fields" :label="label" :name="k" v-model="form[k]" :error="validate(k,form[k])"/></div>
  <h3>Horários confirmados</h3><Hint topic="horarios"/><p>Deixe em branco se não confirmado. Use Fechado, Agendamento ou períodos como 08:00-12:00, 14:00-18:00.</p>

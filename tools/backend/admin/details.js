@@ -248,7 +248,7 @@ export const Details = {
  <div class="line"><h2>{{task?'Confirmar ação':edit?'Dados comerciais':'Detalhes'}}</h2><button class="light" :disabled="busy" @click="close()">Fechar</button></div>
  <Guide compact="yes" :page="section"/>
  <p role="status" v-if="busy||loading">Aguarde…</p>
- <p v-if="error"  role="alert">{{error}}</p>
+ <p v-if="error"  role="alert">{{error}} <Correction :message="error"/></p>
  <form v-if="task" @submit.prevent="submit">
  <p>{{task}} · {{form.nome||row.nome}}</p>
  <p v-if="task==='aprovado'">Este candidato passa a aprovado. A ficha comercial ainda precisa ser criada e autorizada. Confira o nome e os conflitos. A reversão por relatório vale apenas para aprovações de triagem em lote e depende da ausência de vínculos.</p>
@@ -273,7 +273,7 @@ export const Details = {
  <Field name="nome" label="Nome da categoria" :required="true" :error="categoryError" v-model="form.nome"/>
  <Field name="parent_id" label="Categoria superior (opcional)" :options="categories.filter(c=>!c.parent_id&&c.id!==row.id)" v-model="form.parent_id"/>
  </template>
- <template v-else><p>Informe apenas dados comerciais autorizados. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
+ <template v-else><p>Informação comercial · poderá aparecer após aprovação. Edite o nome comercial para alterar o nome público. Isso não altera a razão social nem o nome fantasia oficial. Revise a autorização após salvar. Endereço opcional, inclusive linha, estrada ou comunidade sem número.</p>
  <label>Filtrar categorias<input v-model="filter" type="search" placeholder="Ex.: Aurora"></label>
  <Field name="categoria" label="Categoria" :required="true" v-model="form.categoria" :options="options" :error="categoryError"/>
  <p v-if="!loading&&!categories.length">Cadastre uma categoria antes de salvar.</p>

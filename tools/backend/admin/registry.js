@@ -1,5 +1,5 @@
 import { Hint } from './hints.js';
-import { rpc, list } from './api.js';
+import { client, rpc, list } from './api.js';
 export const steps = [
   'Aguardando revisão',
   'Necessita pesquisa',
@@ -15,7 +15,7 @@ export const Registry = {
   emits: ['refresh', 'dirty', 'busy'],
   data: () => ({
     steps,
-    history: [],
+    history: [], merges:[],
     page: 1,
     conflicts: [],
     pairs: 0,
@@ -32,6 +32,9 @@ export const Registry = {
       const { rows, total } = await list('conflitos', { ticket: this.row.id, size: 100 });
       this.conflicts = rows;
       this.pairs = total;
+      const result=await client.rpc('merge_history',{person:this.row.id});
+      if(!result.error) this.merges=result.data;
+      else if(result.error.code!=='PGRST202') this.error='Histórico de mesclagem indisponível. Reabra o cadastro antes de decidir.';
       if (this.row.ficha) this.listing = (await list('fichas', { id: this.row.ficha })).rows[0];
     } catch (e) {
       this.error = e.message;
@@ -98,9 +101,9 @@ export const Registry = {
  <p>Obrigatório · {{row.conflito?'Resolver conflitos':'Sem conflitos abertos'}} · {{row.situacao==='aprovado'?'Aprovação registrada':'Aprovar o candidato'}} · {{row.ficha?'Ficha criada':'Criar ficha'}} · {{row.acompanhamento?.etapa==='Verificado'?'Verificação registrada':'Confirmar fonte e informações'}}</p>
  <small>Recomendado · descrição e contato comercial autorizado. Opcional · horários, fotos e serviços.</small></section>
  <section class="box" v-for="ref in row.referencias"><h3>Referências privadas não verificadas</h3>{{ref.fonte}}<p v-for="(v,k) in ref.valores">{{({fantasia:'Nome fantasia',nome:'Nome de origem',categoria:'Categoria',subcategoria:'Subcategoria',cnae:'CNAE'})[k]}} · {{v}}</p></section><p>Identificação de origem · {{row.base}} · {{row.situacao}}</p>
- <p v-if="error" role="alert">{{error}}</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p>
  <div class="compare">
- <section class="box source-data"><h3>{{row.cadastro?'Receita Federal · espelho histórico':'Outra fonte'}}</h3>
+ <section class="box source-data"><h3>{{row.cadastro?'Dado oficial de origem · espelho histórico da Receita Federal':'Outra fonte'}}</h3>
  <p>{{row.fonte||'Sem fonte'}} · {{row.municipio}} / {{row.uf}}</p>
  <p v-if="row.cadastro">Situação {{row.cadastro}} na fonte · {{row.unidade}} · abertura {{row.abertura}}</p>
  <p>Razão social · {{row.razao||'Sem informação'}}</p><p>Nome fantasia · {{row.fantasia||'Sem informação'}}</p>
@@ -114,7 +117,7 @@ export const Registry = {
  <p>{{row.original}} → {{row.categoria}} {{row.subcategoria}}</p><small>{{row.criterio}}</small>
  <h3>Perfil comercial</h3><p v-if="listing">{{listing.nome}} · {{listing.situacao}} · {{listing.categoria}} · {{listing.descricao}}</p>
  <p v-else>Sem perfil vinculado. Nenhum campo cadastral é copiado automaticamente.</p></section></div>
- <section class="box manual-data"><p>CNPJ atual · {{row.cnpj||'Não informado'}}</p><h3>Verificação manual · dados privados</h3><Hint topic="manual"/>
+ <section class="box manual-data"><p>CNPJ atual · {{row.cnpj||'Não informado'}}</p><h3>Verificação manual · dados privados</h3><p>Registro interno · não aparece no site. Registre fonte e fatos para consultas futuras. O painel guarda data e autor. A conferência geral não valida CNPJ, endereço ou telefone individualmente.</p><Hint topic="manual"/>
  <template v-if="row.acompanhamento"><p>{{row.acompanhamento.etapa}} · {{date(row.acompanhamento.data)}} · {{row.acompanhamento.autor}}</p>
  <p>Fonte · {{row.acompanhamento.fonte}}</p><p>Confirmações · {{row.acompanhamento.confirmado}}</p><p>{{row.acompanhamento.observacoes}}</p><p>Próxima ação · {{row.acompanhamento.proxima}}</p></template>
  <p v-else>Aguardando revisão. Cadastro ativo não confirma atendimento.</p>
@@ -127,6 +130,12 @@ export const Registry = {
  <button class="light" type="button" :disabled="busy" @click="cancel">Cancelar</button></form></section>
  <details><summary>Correspondências · {{pairs}}</summary><p v-for="c in conflicts">{{c.nome}} × {{c.anterior}} · {{c.causa}} · {{c.situacao}}</p>
  <a v-if="pairs" :href="'#/admin/conflitos?ticket='+row.id">Comparar e decidir</a></details>
+ <details v-for="m in merges"><summary>Histórico de mesclagem · {{m.name}} · {{m.undone?'Desfeita':'Ativa'}}</summary>
+ <p>Registro interno · {{m.source}} · {{date(m.created)}} · {{m.actor}} · {{m.reason}}</p>
+ <p v-if="m.undone">{{date(m.undone)}} · {{m.undo_reason}}</p>
+ <p v-if="m.followup">Conferência original · {{m.followup.etapa}} · {{m.followup.fonte}} · {{m.followup.confirmado}} · {{m.followup.autor}} · {{m.followup.data}}</p>
+ <p v-for="w in (m.work||[]).filter(w=>w.kind!=='foto')">{{w.kind}} · {{w.data.canal||w.data.assunto}} · {{w.data.resumo}} · {{date(w.at_time)}} · Autor · {{w.autor||'Sem registro'}} · Responsável · {{w.owner_id}}</p>
+ <a :href="'#/admin/fila?id='+m.secondary">Histórico completo da origem secundária</a> · <a :href="'#/admin/assistente?id='+m.main+'&passo=3'">Revisar no principal</a></details>
  <details><summary>Histórico individual</summary><p v-if="loading">Carregando…</p>
  <p v-for="h in history">{{date(h.data)}} · {{h.acao}} · {{h.autor}} · {{h.decisao}} {{h.classe}} {{h.resultado}} {{h.motivo}} {{h.nota}}
  <span v-if="h.verificacao">{{h.verificacao.etapa}} · {{h.verificacao.fonte}} · {{h.verificacao.confirmado}} · {{h.verificacao.observacoes}} · {{h.verificacao.proxima}}</span></p>

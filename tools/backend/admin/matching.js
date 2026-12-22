@@ -15,7 +15,7 @@ function similar(a,b) {
   return a.slice(i+1)===b.slice(i+(a.length===b.length?1:0)) ||
     (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
 }
-const names = r => [...new Set([r.nome,r.razao,r.fantasia,r.alias,r.legal,r.comercial].filter(Boolean))];
+const names = r => [...new Set([...(r.aliases||[]),r.nome,r.razao,r.fantasia,r.alias,r.legal,r.comercial].filter(Boolean))];
 export function evidence(a,b) {
   const street=words(a.endereco).join(' ');
   const address=street.length>5 && /\d/.test(street) && street===words(b.endereco).join(' ');

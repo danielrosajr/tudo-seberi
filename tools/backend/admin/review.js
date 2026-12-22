@@ -192,7 +192,7 @@ export const Assisted = {
     },
   },
   template: `<section><h2>Revisão assistida</h2><Hint topic="decisao"/><p>Confirme cada identidade com evidências independentes. Nomes parecidos e raiz de CNPJ não bastam. Os pontos sugerem o principal, sem comprovar correspondência.</p>
- <p v-if="error" role="alert">{{error}}</p><p v-if="busy" role="status"><progress></progress> Conferindo decisões…</p>
+ <p v-if="error" role="alert">{{error}} <Correction :message="error"/></p><p v-if="busy" role="status"><progress></progress> Conferindo decisões…</p>
  <Decisions role="status" v-if="report" :entries="report.entries" :result="report" finished="sim"/>
  <fieldset :disabled="busy">
  <Decisions v-if="prepared.length" :entries="prepared" :result="preview" :editing="!!draft" @edit="edit($event.r,$event)" @remove="prepared.splice($event,1);preview=null" @preview="run('preview')" @apply="run('apply')"/>

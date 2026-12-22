@@ -23,3 +23,13 @@ test('Suporte usa somente campos permitidos e separa sessão, permissão e incer
     assert.equal(diagnose({ code }, status).report.codigo, 'TS-' + key);
   assert.match(diagnose({}, 0, 'panel_write', true).message, /incerto/);
 });
+test('Erros estruturados usam regra e campo da lista permitida sem ecoar valores',()=>{
+ const issue=diagnose({code:'22023',message:'TS-FORM-001',details:'{"field":"cnpj","rule":"taken","value":"PRIVADO"}'},400,'assistant_write',true);
+ assert.equal(issue.field,'cnpj');
+ assert.match(issue.message,/CNPJ já utilizado/);
+ assert.match(issue.message,/não salvou/);
+ assert.doesNotMatch(JSON.stringify(issue),/PRIVADO/);
+ const forged=diagnose({code:'22023',message:'TS-FORM-001',details:'{"field":"PRIVADO","rule":"__proto__"}'},400,'merge_pair',true);
+ assert.doesNotMatch(JSON.stringify(forged),/PRIVADO/);
+ assert.equal(forged.field,'');
+});
